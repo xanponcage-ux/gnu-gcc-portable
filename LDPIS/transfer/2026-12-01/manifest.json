@@ -1,0 +1,57 @@
+[
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/app.ts",
+    "Patch": "LDPIS-Backend-src-app.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/routes/LD01S012Route.ts",
+    "Patch": "LDPIS-Backend-src-routes-LD01S012Route.ts.patch",
+    "NewFile": true
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LD01S012Query.ts",
+    "Patch": "LDPIS-Backend-src-repository-LD01S012Query.ts.patch",
+    "NewFile": true
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/controllers/LD01S012Controller.ts",
+    "Patch": "LDPIS-Backend-src-controllers-LD01S012Controller.ts.patch",
+    "NewFile": true
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/models/LD01S012Model.ts",
+    "Patch": "LDPIS-Backend-src-models-LD01S012Model.ts.patch",
+    "NewFile": true
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/routes.js",
+    "Patch": "LDPIS-Frontend-src-routes.js.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Planning/LD01S012.jsx",
+    "Patch": "LDPIS-Frontend-src-views-Planning-LD01S012.jsx.patch",
+    "NewFile": true
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD16S001.jsx",
+    "Patch": "LDPIS-Frontend-src-views-Mill-LD16S001.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD14S001.jsx",
+    "Patch": "LDPIS-Frontend-src-views-Mill-LD14S001.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD15S001.jsx",
+    "Patch": "LDPIS-Frontend-src-views-Mill-LD15S001.jsx.patch"
+  }
+]

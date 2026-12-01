@@ -42,6 +42,7 @@ import LD01S011Route from "./routes/LD01S011Route";
 import LD01S005Route from "./routes/LD01S005Route";
 import LD01S007Route from "./routes/LD01S007Route";
 import LD01S009Route from "./routes/LD01S009Route";
+import LD01S012Route from "./routes/LD01S012Route";
 import LD01S010Route from "./routes/LD01S010Route";
 import LDSC001Route from "./routes/LDSC001Route";
 import LDSC002Route from "./routes/LDSC002Route";
@@ -233,6 +234,7 @@ export class App {
     this.app.use("/api/LD01S010/", LD01S010Route);
     this.app.use("/api/LD01S007/", LD01S007Route);
     this.app.use("/api/LD01S009/", LD01S009Route);
+    this.app.use("/api/LD01S012/", LD01S012Route);
     this.app.use("/api/LDSC001/", LDSC001Route);
     this.app.use("/api/LDSC002/", LDSC002Route);
     this.app.use("/api/LDSC003/", LDSC003Route);
@@ -310,3 +312,4 @@ export class App {
     this.app.use("/api/LDLTS08D/", LDLTS08DRoute);
   }
 }
+
