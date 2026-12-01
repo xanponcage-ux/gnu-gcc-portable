@@ -21,20 +21,9 @@ Use this file for future LDPIS-related runnable instructions and supplementary c
 ```
 Prompt:
 implement the following points.
-1.From Ld09,LD10,LD11,LD12,LD13,LD14,LD15,LD16-S001  Ensure that in the fill data button function there is a mandatory check that shift is selected and is not blank.
+1.At 140; Text: inspector,degree of cleanliness,remarks,visual insp
+2.At 150: text:base manufacturer,base grade,base batch no,hardner manufacturer,hardner grade,hardner batch no,mix paint ratio,inspector,remarks
+3.At 160: text:inspector,remarks
+4.Excel upload in : LD14S001 and LD16S001
+5.Create Internal WIP Linking/De-Linking LD01S012 exactly like LD01S009
 ```
-
-## 2026-11-20 — Mandatory shift before Fill Data
-
-LD09S001 through LD16S001 now reject missing, cleared, empty or whitespace-only shift values at the start of Fill Data, before API requests or table resets. Existing validation and save logic remain unchanged.
-
-Run these PowerShell commands one at a time:
-
-```powershell
-Set-Location "D:\Office Work\Striver\gnu-gcc-portable"
-git pull --ff-only origin main
-& ".\LDPIS\Apply-LD150-To-Office.ps1" -ChangeSet "2026-11-20" -CheckOnly
-& ".\LDPIS\Apply-LD150-To-Office.ps1" -ChangeSet "2026-11-20"
-```
-
-Run the final command only after the preview succeeds. The default office root remains D:\LDP UAT MAY.
