@@ -84,12 +84,12 @@ export default function Maxpanel(props) {
 
         const data = {
           plant: props?.plant?.value ? props.plant.value : "",
-          orderNo: props.orderNo ? props.orderNo : "",
-          item: props.item ? props.item : "",
+          orderNo: props?.orderNo ? props?.orderNo : "",
+          item: props?.item ? props?.item : "",
           matno: props.matno ? props.matno : "",
-          shift: props.shift ? props.shift : "",
+          shift: props?.selectedshift ? props?.selectedshift : "",
           // crdate: props.crdate ? props.crdate : "",  // Ensure crdate is included
-          crdate: props.crdate
+          crdate: props?.crdate
           ? props.crdate
               .toLocaleDateString("en-GB", {
                 day: "2-digit",
@@ -103,6 +103,7 @@ export default function Maxpanel(props) {
           pipeno: props.pipeno ? props.pipeno : "",
           // rmno: props.rmno ? props.rmno : "",  //
         };
+        console.log('data',data.shift);
 
         GetAuthorization().then((token) => {
             const defaultOptions = {
@@ -516,7 +517,7 @@ export default function Maxpanel(props) {
                        <Grid container style={{textAlign: 'left', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black',padding: '4px',borderRight: '1px solid black' }}>
                          <Grid item xs = {0.1}>{<br/>}</Grid>
                          <Grid item xs = {11.9}>ABOVE RESULTS ARE CONFORMING TO SPECIFICATION: {getpanel?.length > 0 ? getpanel[0]?.SPEC : '  '} & QAPNO:{getpanel?.length > 0 ? getpanel[0]?.QAP_NO : '  '} 
-                          {/* AND FOUND SATISFACTORY */}
+                          AND FOUND SATISFACTORY.
                           </Grid>
                        </Grid>
                        <Grid container style={{textAlign: 'left', fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black' }}>

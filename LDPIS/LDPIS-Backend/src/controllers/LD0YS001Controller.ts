@@ -109,135 +109,93 @@ export const insertpipedetails = async (req: Request, res: Response) => {
   try {
     const { newReworkData } = req.body;
 
-    // Collect per-pipe results to return after insertPipeDetails
     const perPipeResults: Array<{
       pipeId: string;
       status: string;
       message: string;
     }> = [];
 
-    // 1) For each row: tempInsert -> Abort immediately on any failure.
+    const successfulPipes: string[] = [];
+
     for (let i = 0; i < newReworkData.length; i++) {
       const row = newReworkData[i];
       const pipeId = row?.pipeId ?? row?.PIPEID ?? "";
 
-      // tempInsert
-      let tempRes: any;
       try {
-        tempRes = await LD0YS001.prototype.tempInsert(row);
+        // STEP 1 : TEMP INSERT
+        const tempRes: any = await LD0YS001.prototype.tempInsert(row);
+
+        const tempFlag = (
+          tempRes?.outBinds?.LS_OUT_FLAG ??
+          tempRes?.outBinds?.ls_out_flag ??
+          ""
+        ).toString();
+
+        if (!tempFlag.startsWith("Y")) {
+          const procedureMessage = tempFlag.replace(/^N-?/, "");
+
+          return res.status(200).json({
+            error: true,
+            message:
+              `Processing stopped. ` +
+              `Successful Pipes: [${successfulPipes.join(", ")}]. ` +
+              `Failed Pipe: ${pipeId}. ` +
+              `Temp Insert Failed. ` +
+              `Procedure Message: ${procedureMessage}`,
+            perPipeResults,
+          });
+        }
+
+        // STEP 2 : INSERT PIPE DETAILS
+        const insertRes: any = await LD0YS001.prototype.insertPipeDetails(row);
+
+        const insertFlag = (
+          insertRes?.outBinds?.LS_OUT_FLAG ??
+          insertRes?.outBinds?.ls_out_flag ??
+          ""
+        ).toString();
+
+        if (!insertFlag.startsWith("Y")) {
+          const procedureMessage = insertFlag.replace(/^N-?/, "");
+
+          return res.status(200).json({
+            error: true,
+            message:
+              `Processing stopped. ` +
+              `Successful Pipes: [${successfulPipes.join(", ")}]. ` +
+              `Failed Pipe: ${pipeId}. ` +
+              `Insert Pipe Details Failed. ` +
+              `Procedure Message: ${procedureMessage}`,
+            perPipeResults,
+          });
+        }
+
+        // BOTH STEPS SUCCESS
+        successfulPipes.push(pipeId);
+
+        perPipeResults.push({
+          pipeId,
+          status: "Y",
+          message: insertFlag,
+        });
       } catch (err: any) {
-        console.log(`Temp insert exception for ${pipeId}:`, err);
         return res.status(200).json({
           error: true,
-          message: `Temp insert exception for ${pipeId}: ${
-            err?.message ?? err
-          }`,
+          message:
+            `Processing stopped. ` +
+            `Successful Pipes: [${successfulPipes.join(", ")}]. ` +
+            `Failed Pipe: ${pipeId}. ` +
+            `Exception: ${err?.message ?? err}`,
           perPipeResults,
         });
       }
-
-      const tempFlag = (
-        tempRes?.outBinds?.ls_out_flag ??
-        tempRes?.outBinds?.LS_OUT_FLAG ??
-        ""
-      ).toString();
-      if (tempFlag.startsWith("N-")) {
-        const message = tempFlag.replace(/^N-/, "");
-        return res.status(200).json({
-          error: true,
-          message: `Temp insert failed for ${pipeId}: ${message}`,
-          perPipeResults,
-        });
-      }
-
-      // Track that temp succeeded for this pipe - final status will come from insertPipeDetails
-      perPipeResults.push({
-        pipeId,
-        status: "PENDING",
-        message: "Temp insert succeeded",
-      });
     }
 
-    // 2) All per-row temp succeeded => call insertPipeDetails
-    let ins_khapoli: any;
-    try {
-      ins_khapoli = await LD0YS001.prototype.insertPipeDetails(newReworkData);
-    } catch (err: any) {
-      console.log("insertPipeDetails exception:", err);
-      return res.status(200).json({
-        error: true,
-        message: `insertPipeDetails exception: ${err?.message ?? err}`,
-        perPipeResults,
-      });
-    }
-
-    const outFlag = (
-      ins_khapoli?.outBinds?.LS_OUT_FLAG ??
-      ins_khapoli?.outBinds?.ls_out_flag ??
-      ""
-    ).toString();
-
-    // Parse out per-pipe outcomes from outFlag. The format can vary; attempt to split by semicolon/newline and map messages to pipeIds when possible.
-    const messages = outFlag
-      .split(/;|\n/)
-      .map((s: string) => s.trim())
-      .filter((s: string) => s.length > 0);
-    const finalResults: Array<{
-      pipeId: string;
-      status: string;
-      message: string;
-    }> = [];
-
-    if (messages.length === 0) {
-      // No detailed messages -> return overall flag
-      return res
-        .status(200)
-        .json({ error: false, overallFlag: outFlag, perPipeResults });
-    }
-
-    // Attempt to associate messages to pipeIds. If messages include pipe identifiers, extract them; otherwise return messages as-is.
-    for (const msg of messages) {
-      // Common message patterns: "Y-<pipeId>-..." or "N-<pipeId>-..." or "Y <pipeId> ...". Try regex to extract leading status and pipe id.
-      const m = msg.match(/^(Y|N)[-:\s]?([^\s:-]+)[:\s-]?(.*)$/i);
-      if (m) {
-        const status = m[1].toUpperCase();
-        const pid = m[2];
-        const rest = (m[3] || "").trim();
-        finalResults.push({ pipeId: pid, status, message: rest || msg });
-      } else {
-        // No pipe id parsed - push as anonymous
-        finalResults.push({
-          pipeId: "",
-          status: msg.startsWith("Y")
-            ? "Y"
-            : msg.startsWith("N")
-            ? "N"
-            : "UNKNOWN",
-          message: msg,
-        });
-      }
-    }
-
-    // If some pipes from perPipeResults did not appear in finalResults, include them with overallFlag status heuristic
-    const knownPipeIds = new Set(
-      finalResults.map((p) => p.pipeId).filter((p) => p)
-    );
-    for (const p of perPipeResults) {
-      if (!knownPipeIds.has(p.pipeId)) {
-        // derive status from overall flag
-        const status = outFlag.startsWith("Y")
-          ? "Y"
-          : outFlag.startsWith("N")
-          ? "N"
-          : "UNKNOWN";
-        finalResults.push({ pipeId: p.pipeId, status, message: outFlag });
-      }
-    }
-
+    // ALL SUCCESS
     return res.status(200).json({
       error: false,
-      overallFlag: outFlag,
-      perPipeResults: finalResults,
+      overallFlag: "Y-SUCCESS",
+      perPipeResults,
     });
   } catch (error) {
     console.log(error);

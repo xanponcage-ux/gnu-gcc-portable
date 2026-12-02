@@ -78,6 +78,7 @@ WHERE TBP_BATCH_NO = '${CHARG}' AND TBP_CD_PROC = 'D' and TBP_SAMPLE_10 = 'YES'`
 
 export const getOrdDetailLD = async (data: any) => {
   try {
+    //comment added in page
     let sql = `SELECT *  
     FROM V_ZCOAT_LAB WHERE
     CHARG = '${data?.orderId}'`;

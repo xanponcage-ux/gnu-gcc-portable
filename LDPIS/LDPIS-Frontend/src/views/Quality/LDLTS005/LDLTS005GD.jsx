@@ -219,6 +219,7 @@ export default function LDLTS005GD(props) {
 
     GetAuthorization().then((token) => {
       // validateUser(token);
+      //COMMENT ADDED
       const defaultOptions = {
         headers: {
           Authorization: "Bearer " + token.accessToken,

@@ -1,4 +1,3 @@
-import { readUpload, downloadTemplate } from "../readLdUpload";
 import MDAlert from "@mui/material/Alert";
 import React, { useEffect, useState, useRef, forwardRef } from "react";
 
@@ -92,41 +91,6 @@ export default function TubePlanning() {
   const [remarks, setRemarks] = useState("");
   const [VIS_INSP, setVIS_INSP] = useState("");
   const [SHIFT, setSHIFT] = useState([]);
-  const [excelRows, setExcelRows] = useState([]);
-  const [excelMessage, setExcelMessage] = useState("");
-  const uploadFields = ["PIPE_NO", "INSPECT_NAME", "REMARKS", "VIS_INSP", "DEGREE_OF_CLEANLINESS", "PIPE_SUR_TEMP", "ROUGHNESS", "DUST_LEVEL", "SALT_LEVEL"];
-  const uploadTextFields = ["PIPE_NO", "INSPECT_NAME", "REMARKS", "VIS_INSP", "DEGREE_OF_CLEANLINESS"];
-  const clearExcelUpload = () => {
-    setExcelRows([]);
-    setExcelMessage("");
-    setLPETable([]);
-    setSelectedLPETable(null);
-  };
-  const handleExcelUpload = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    clearExcelUpload();
-    setLoading(true);
-    try {
-      const rows = await readUpload(file, ["PIPE_NO"], uploadFields);
-      for (const row of rows) {
-        for (const field of uploadFields) {
-          if (row[field] && !uploadTextFields.includes(field) && !Number.isFinite(Number(row[field]))) {
-            throw new Error("Invalid number in " + field + " for pipe " + row.PIPE_NO);
-          }
-        }
-      }
-      setExcelRows(rows);
-      setExcelMessage("Loaded " + rows.length + " pipes. Set required form values, dates and shift, then Fill Data. Excel pipes take priority; nonblank Excel values override the form.");
-    } catch (error) {
-      setExcelMessage(error.message);
-      alertify.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const [selectedShift, setSelectedShift] = React.useState(null);
   const [SHIFT_DATE, setSHIFT_DATE] = useState(null);
   const [result, setResult] = useState("");
@@ -824,11 +788,6 @@ export default function TubePlanning() {
   };
 
   const bindLPEData = async () => {
-    if (!String(selectedShift?.value ?? "").trim()) {
-      alertify.error("Please select Shift");
-      return;
-    }
-
     clearMessage();
     try {
       setLoading(true);
@@ -885,7 +844,7 @@ export default function TubePlanning() {
           : String(ordItem || "").trim()
       );
 
-      if (!excelRows.length && !hasPipeNo && !hasOrderNo && !hasOrderItem) {
+      if (!hasPipeNo && !hasOrderNo && !hasOrderItem) {
         alertify.error(
           "Please select Pipe No or enter both Order No and Order Item"
         );
@@ -893,7 +852,7 @@ export default function TubePlanning() {
         return;
       }
 
-      if (!excelRows.length && !hasPipeNo && hasOrderNo !== hasOrderItem) {
+      if (!hasPipeNo && hasOrderNo !== hasOrderItem) {
         alertify.error("Both Order No and Order Item are required");
         setLoading(false);
         return;
@@ -952,26 +911,11 @@ export default function TubePlanning() {
           : String(ordItem || "").trim(),
       };
 
-      let response;
-      if (excelRows.length) {
-        const data = [];
-        const skipped = [];
-        for (const uploaded of excelRows) {
-          const fetched = await axiosAPI.post("api/LD14S001/getFillData", {
-            STATUS: "FC", PIPE_NO: uploaded.PIPE_NO, RM_BATCH: "", ORDNO: "", ORDITEM: ""
-          }, defaultOptions);
-          if (!Array.isArray(fetched.data)) throw new Error("Invalid pipe lookup response.");
-          const matches = fetched.data.filter(row => String(row.TBP_BATCH_NO).trim() === uploaded.PIPE_NO);
-          if (!matches.length) { skipped.push(uploaded.PIPE_NO); continue; }
-          if (matches.length !== 1) throw new Error("Multiple records found for pipe " + uploaded.PIPE_NO);
-          data.push(matches[0]);
-        }
-        response = {status: 200, data};
-        setExcelMessage("Fetched " + data.length + "/" + excelRows.length + " pipes." +
-          (skipped.length ? " Not found or not eligible: " + skipped.join(", ") : ""));
-      } else {
-        response = await axiosAPI.post("api/LD14S001/getFillData", requestData, defaultOptions);
-      }
+      let response = await axiosAPI.post(
+        "api/LD14S001/getFillData",
+        requestData,
+        defaultOptions
+      );
 
       // console.log("response", response);
       if (response?.status !== 200 || !Array.isArray(response?.data)) {
@@ -985,7 +929,7 @@ export default function TubePlanning() {
       }
       let LPEData = response.data.map((row) => ({
         C_PRC: nxtproc2 ? nxtproc2 : "",
-        N_PRC: row.NEXT_PROC || (excelRows.length ? "" : nxtproc) || "",
+        N_PRC: row.NEXT_PROC || nxtproc || "",
         PIPE_NO: row.TBP_BATCH_NO ? row.TBP_BATCH_NO : "",
         // ASL_NO: "",
         LENGTH: row.TBP_PIPE_LNG_10 ? row.TBP_PIPE_LNG_10 : "0",
@@ -1022,15 +966,6 @@ export default function TubePlanning() {
       }));
 
       // console.log("LPEData", LPEData);
-      const uploadedByPipe = new Map(excelRows.map(row => [row.PIPE_NO, row]));
-      for (const row of LPEData) {
-        const uploaded = uploadedByPipe.get(String(row.PIPE_NO).trim());
-        if (uploaded) {
-          for (const field of uploadFields) {
-            if (field !== "PIPE_NO" && uploaded[field]) row[field] = uploaded[field];
-          }
-        }
-      }
       setLPETable(LPEData);
     } catch (error) {
       // console.log(error);
@@ -1269,7 +1204,7 @@ export default function TubePlanning() {
       field: "DEGREE_OF_CLEANLINESS",
       headerFilterPlaceholder: "search...",
       headerFilter: "input",
-      editor: "input",
+      // editor: "number", editorParams: { step: "any" }, hozAlign: "right",
     },
     {
       title: "Dust Level",
@@ -1609,7 +1544,7 @@ export default function TubePlanning() {
                           >
                             Inspector*
                           </MDTypography>
-                          <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text"
+                          <MDInput
                             label=""
                             name="inspectorname" style={{ backgroundColor: "#dac292" }}
                             value={inspectorname}
@@ -1651,7 +1586,8 @@ export default function TubePlanning() {
                           </MDTypography>
                           <MDInput
                             label=""
-                            name="cutbackfend" type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
+                            name="cutbackfend" 
+                            // type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
                             value={cutbackfend}
                             onChange={(e) => {
                               setCutBackFEnd(e.target.value);
@@ -1672,7 +1608,8 @@ export default function TubePlanning() {
                           </MDTypography>
                           <MDInput
                             label=""
-                            name="cutbacktend" type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
+                            name="cutbacktend" 
+                            // type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
                             value={cutbacktend}
                             onChange={(e) => {
                               setCutBackTEnd(e.target.value);
@@ -1691,9 +1628,10 @@ export default function TubePlanning() {
                           >
                             Degree Of Cleanliness*
                           </MDTypography>
-                          <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text"
+                          <MDInput
                             label=""
-                            name="cutbackanglefend"
+                            name="cutbackanglefend" 
+                            // type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
                             value={cutbackanglefend}
                             onChange={(e) => {
                               setCutBackAngleFEnd(e.target.value);
@@ -1714,7 +1652,8 @@ export default function TubePlanning() {
                           </MDTypography>
                           <MDInput
                             label=""
-                            name="cutbackangletend" type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
+                            name="cutbackangletend" 
+                            // type="number" inputProps={{ step: "any" }} sx={{ backgroundColor: "#fff", "& input": { textAlign: "right" } }}
                             value={cutbackangletend}
                             onChange={(e) => {
                               setCutBackAngleTEnd(e.target.value);
@@ -1797,7 +1736,7 @@ export default function TubePlanning() {
                           >
                             Remarks*
                           </MDTypography>
-                          <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text"
+                          <MDInput
                             label=""
                             name="remarks" style={{ backgroundColor: "#dac292" }}
                             value={remarks}
@@ -1818,7 +1757,7 @@ export default function TubePlanning() {
                           >
                             Visual Inspection*
                           </MDTypography>
-                          <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text"
+                          <MDInput
                             label=""
                             name="VIS_INSP" style={{ backgroundColor: "#dac292" }}
                             value={VIS_INSP}
@@ -1830,12 +1769,6 @@ export default function TubePlanning() {
                         </Grid>
 
                         <Grid item xs={1}>
-                          <div style={{ marginTop: "1rem" }}>
-                            <input aria-label="Upload inspection Excel" type="file" accept=".xlsx,.xls" disabled={loading} onChange={handleExcelUpload} />
-                            <button type="button" disabled={loading} onClick={() => downloadTemplate("LD14S001_Inspection", uploadFields)}>Excel Template</button>
-                            <button type="button" disabled={loading} onClick={clearExcelUpload}>Clear Excel</button>
-                            <div role="status">{excelMessage}</div>
-                          </div>
                           <MDButton
                             style={{ marginTop: "1.5rem" }}
                             size="small"

@@ -13,6 +13,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -23,6 +24,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno
@@ -34,6 +36,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -44,6 +47,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno
@@ -56,6 +60,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -66,6 +71,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno
@@ -78,6 +84,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -88,6 +95,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno
@@ -100,6 +108,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -110,6 +119,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno
@@ -122,6 +132,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -132,6 +143,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno
@@ -144,6 +156,7 @@ export default class LDCR004 {
     item: any,
     matno: any,
     crdate: any,
+shift: any,
     heatno: any,
     pipeno: any
     //   ,rmno: any
@@ -154,6 +167,7 @@ export default class LDCR004 {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // ,rmno

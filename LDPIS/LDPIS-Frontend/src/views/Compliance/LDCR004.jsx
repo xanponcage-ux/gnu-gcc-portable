@@ -141,6 +141,10 @@ export default function LDCR004() {
     setReviewedBy(e.target.value);
   };
 
+ const handleprocedureno = (e) => {
+    setWiNo(e.target.value);
+  };
+
   const handleGainA = (e) => {
     setGainA(e.target.value);
   };
@@ -480,7 +484,7 @@ export default function LDCR004() {
      setInstrumentId3("");
      setInstrumentId4("");
      setInstrumentId5("");
-    //  setWiNo("");
+       setWiNo(""); 
   };
 
   const handleRadioChange = (event) => {
@@ -498,19 +502,19 @@ export default function LDCR004() {
   };
 
   const handleClearAll = () => {
-    console.log("Inside handleClearAll");
-    setSelectedPlant([]);
+    // console.log("Inside handleClearAll");
+    // setSelectedPlant([]);  
     setSelectrepType([]);
     setcrdate(null);
     setOrderNo("");
     setitem("");
     setReviewedBy("");
-    console.log("reviewedBy: ", reviewedBy);
+    // console.log("reviewedBy: ", reviewedBy);
     setInstrumentName("");
     setInstrumentId("");
     setInstrumentName2("");
     setInstrumentId2("");
-    setWiNo("");
+  setWiNo(""); // Corrected: This should be an empty string to clear the field
     setrepairmat("");
   };
 
@@ -718,7 +722,7 @@ export default function LDCR004() {
                         />
                       </Grid>
 
-                      <Grid item xs={1}>
+                      {/* <Grid item xs={1}>
                         <MDTypography
                           fontWeight="regular"
                           fontSize="small"
@@ -734,8 +738,8 @@ export default function LDCR004() {
                           value={printdate}
                           onChange={(date) => setprintdate(date)}
                         />
-                      </Grid>
-                      <Grid item xs={1}>
+                      </Grid> */}
+                      {/* <Grid item xs={1}>
                         <MDTypography
                           fontWeight="regular"
                           fontSize="small"
@@ -753,7 +757,7 @@ export default function LDCR004() {
                           }}
                           value={selectedpShift}
                         />
-                      </Grid>
+                      </Grid> */}
 
                       {/* <Grid item xs={1} style={{ zIndex: 3 }}>
                         <MDTypography
@@ -952,9 +956,9 @@ export default function LDCR004() {
                         </MDTypography>
                         <MDInput
                           name="wiNo"
-                          onChange={(e) => {
-                            setWiNo(e.target.value);
-                          }}
+                          // iseditable="false"
+                          value={wiNo}
+                          onChange={handleprocedureno}
                         />
                       </Grid>
 
@@ -1421,6 +1425,7 @@ export default function LDCR004() {
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1453,6 +1458,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1485,6 +1491,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1517,6 +1524,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1549,6 +1557,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                            selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1581,6 +1590,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1613,6 +1623,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1645,6 +1656,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}
@@ -1677,6 +1689,7 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
+                             selectedshift = {selectedShift?.value}
                             wiNo={wiNo}
 printdate={printdate} 
 printShift={selectedpShift}

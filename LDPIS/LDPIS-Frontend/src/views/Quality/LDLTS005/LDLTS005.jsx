@@ -1241,6 +1241,7 @@ export default function LDLTS005() {
                           ordId={filterData?.saleOrd?.value ?? ""}
                           itemNo={filterData?.item?.value ?? ""}
                           selecteddate={selecteddate?.value ?? ""}
+                          //comment added
                         />
                       )}
                       {tabValue === 1 && (
@@ -1248,6 +1249,7 @@ export default function LDLTS005() {
                           ordId={filterData?.saleOrd?.value ?? ""}
                           itemNo={filterData?.item?.value ?? ""}
                           selecteddate={selecteddate?.value ?? ""}
+                          //comment added
                         />
                       )}
                       {tabValue === 2 && (

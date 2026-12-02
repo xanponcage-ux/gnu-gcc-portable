@@ -825,11 +825,6 @@ export default function TubePlanning() {
 
   
   const bindBlastAppData = async () => {
-    if (!String(selectedShift?.value ?? "").trim()) {
-      alertify.error("Please select Shift");
-      return;
-    }
-
     clearMessage();
     const version = ++formVersion.current;
     try {
@@ -2362,7 +2357,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Base Manufacturer
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={tbpBaseManufacturer} onChange={(e) => { settbpBaseManufacturer(e.target.value); setTableNull(); }} />
+            <MDInput value={tbpBaseManufacturer} onChange={(e) => { settbpBaseManufacturer(e.target.value); setTableNull(); }} />
           </Grid>
 
           {/* 9. Base Grade */}
@@ -2370,7 +2365,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Base Grade
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={Base_Grade} onChange={(e) => { setBase_Grade(e.target.value); setTableNull(); }}/>
+            <MDInput value={Base_Grade} onChange={(e) => { setBase_Grade(e.target.value); setTableNull(); }}/>
           </Grid>
 
           {/* 10. Base Batch No */}
@@ -2378,7 +2373,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Base Batch No
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={Base_Batch_No} onChange={(e) => { setBase_Batch_No(e.target.value); setTableNull(); }} />
+            <MDInput value={Base_Batch_No} onChange={(e) => { setBase_Batch_No(e.target.value); setTableNull(); }} />
           </Grid>
 
           {/* 11. Hardner Manufacturer */}
@@ -2386,7 +2381,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Hardner Manufacturer
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={Hardner_Manf} onChange={(e) => { setHardner_Manf(e.target.value); setTableNull(); }}/>
+            <MDInput value={Hardner_Manf} onChange={(e) => { setHardner_Manf(e.target.value); setTableNull(); }}/>
           </Grid>
 
           {/* 12. Hardner Grade */}
@@ -2394,7 +2389,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Hardner Grade
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={Hardner_Grade} onChange={(e) => { setHardner_Grade(e.target.value); setTableNull(); }}/>
+            <MDInput value={Hardner_Grade} onChange={(e) => { setHardner_Grade(e.target.value); setTableNull(); }}/>
           </Grid>
 
           {/* 13. Hardner Batch No */}
@@ -2402,7 +2397,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
              Hardner Batch No
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={Hardner_Batch_No} onChange={(e) => { setHardner_Batch_No(e.target.value); setTableNull(); }}/>
+            <MDInput value={Hardner_Batch_No} onChange={(e) => { setHardner_Batch_No(e.target.value); setTableNull(); }}/>
           </Grid>
 
           {/* 14. Mix Paint Ratio */}
@@ -2410,7 +2405,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Mix Paint Ratio
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={tbpMixPaintRatio} onChange={(e) => { setTbpMixPaintRatio(e.target.value); setTableNull(); }} />
+            <MDInput value={tbpMixPaintRatio} onChange={(e) => { setTbpMixPaintRatio(e.target.value); setTableNull(); }} />
           </Grid>
 
           {/* 14 (SS Labels both as 14). Inspector */}
@@ -2418,7 +2413,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Inspector *
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={tbpVisualInsp80} onChange={(e) => { setTbpVisualInsp80(e.target.value); setTableNull(); }} />
+            <MDInput value={tbpVisualInsp80} onChange={(e) => { setTbpVisualInsp80(e.target.value); setTableNull(); }} />
           </Grid>
 
           {/* 15. Result */}
@@ -2441,7 +2436,7 @@ const updateData = async () => {
             <MDTypography fontWeight="regular" fontSize="small" textTransform="capitalize" variant="h6" color={"dark"} noWrap>
               Remarks *
             </MDTypography>
-            <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text" value={inspectorRemarks} onChange={(e) => { setInspectorRemarks(e.target.value); setTableNull(); }} />
+            <MDInput value={inspectorRemarks} onChange={(e) => { setInspectorRemarks(e.target.value); setTableNull(); }} />
           </Grid>
 
           {/* 17. Line Speed */}
@@ -2596,5 +2591,4 @@ const updateData = async () => {
     </DashboardLayout>
   );
 }
-
 

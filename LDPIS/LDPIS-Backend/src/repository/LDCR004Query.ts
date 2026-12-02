@@ -26,6 +26,7 @@ export const getinternaldata = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -173,7 +174,11 @@ SELECT    TO_CHAR (t3.tbp_prod_date, 'DD.MM.YYYY')
 
     if (crdate && crdate !== "" && crdate !== null) {
       // sql += ` AND TRUNC(t2.FPT_CRT_DT) = '${crdate}'  `;
-      sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
+      sql += ` AND TRUNC(t3.tbp_prod_date) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
+    }
+
+    if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.tbp_shift IN ('${shift}')  `;
     }
 
     if (heatno && heatno !== "" && heatno !== null) {
@@ -203,6 +208,7 @@ export const getpanelTest = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -282,6 +288,10 @@ AND T3.TEST_TYPE='A'
       sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
     }
 
+        if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.pshift  IN ('${shift}')  `;
+    }
+
     if (heatno && heatno !== "" && heatno !== null) {
       sql += ` AND t2.lom_no_cast IN ('${heatno}')  `;
       // binds["heatno"] = heatno;
@@ -309,6 +319,7 @@ export const getporositytest = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -364,6 +375,10 @@ AND T3.TEST_TYPE='A'
       sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
     }
 
+        if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.pshift IN ('${shift}')  `;
+    }
+
     if (heatno && heatno !== "" && heatno !== null) {
       sql += ` AND t2.lom_no_cast IN ('${heatno}')  `;
       // binds["heatno"] = heatno;
@@ -391,6 +406,7 @@ export const getsgtest = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -445,6 +461,10 @@ AND T3.TEST_TYPE='V'
       sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
     }
 
+        if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.pshift IN ('${shift}')  `;
+    }
+
     // if (heatno && heatno !== "" && heatno !== null) {
     //   sql += ` AND t2.lom_no_cast IN ('${heatno}')  `;
     //   // binds["heatno"] = heatno;
@@ -472,6 +492,7 @@ export const getmixpaint = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -525,6 +546,10 @@ AND T1.ENC_CD_EPA  = ${plant}
       sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
     }
 
+        if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.pshift IN ('${shift}')  `;
+    }
+
 
     if (pipeno && pipeno !== "" && pipeno !== null) {
       sql += ` AND t3.charg = '${pipeno}' `; // changed BETWEEN to =
@@ -548,6 +573,7 @@ export const getpulltest = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -604,6 +630,10 @@ AND T2.LOM_CD_EPA = ${plant}
       sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
     }
 
+        if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.pshift IN ('${shift}')  `;
+    }
+
 
     if (pipeno && pipeno !== "" && pipeno !== null) {
       sql += ` AND t3.charg = '${pipeno}' `; // changed BETWEEN to =
@@ -627,6 +657,7 @@ export const gettaber = async (
   item: any,
   matno: any,
   crdate: any,
+shift: any,
   heatno: any,
   pipeno: any
   // ,rmno: any
@@ -686,6 +717,10 @@ AND T3.TEST_TYPE='W'
     if (crdate && crdate !== "" && crdate !== null) {
       // sql += ` AND TRUNC(t2.FPT_CRT_DT) = '${crdate}'  `;
       sql += ` AND TRUNC(t3.prod_dt) = TO_DATE('${crdate}', 'DD-MON-YYYY') `;
+    }
+
+        if (shift && shift !== "" && shift !== null) {
+      sql += ` AND t3.pshift IN ('${shift}')  `;
     }
 
 

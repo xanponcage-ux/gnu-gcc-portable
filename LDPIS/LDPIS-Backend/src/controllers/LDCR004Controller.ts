@@ -23,6 +23,7 @@ export const getinternaldata = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -34,6 +35,7 @@ export const getinternaldata = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno
@@ -74,6 +76,7 @@ export const getpanelTest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -85,6 +88,7 @@ export const getpanelTest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno
@@ -125,6 +129,7 @@ export const getporositytest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -136,6 +141,7 @@ export const getporositytest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno
@@ -176,6 +182,7 @@ export const getsgtest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -187,6 +194,7 @@ export const getsgtest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno
@@ -227,6 +235,7 @@ export const getmixpaint = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -238,6 +247,7 @@ export const getmixpaint = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno
@@ -278,6 +288,7 @@ export const getpulltest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -289,6 +300,7 @@ export const getpulltest = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno
@@ -329,6 +341,7 @@ export const gettaber = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno,
       // rmno
@@ -340,6 +353,7 @@ export const gettaber = async (req: Request, res: Response) => {
       item,
       matno,
       crdate,
+shift,
       heatno,
       pipeno
       // rmno

@@ -184,6 +184,7 @@ export default function LDLTS005MD(props) {
   };
 
   // Handle display data button
+  //COMMENT ADDED
 
   const handleDisplay = async (ordId, itemNo, selecteddate) => {
     if (ordId === "" || itemNo === "") {

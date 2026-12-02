@@ -55,7 +55,7 @@ export const getCoils = async (data: any) => {
 
 export const saveData = async (data: any) => {
   try {
-    var sql = `call LDPDBA.LDLTB006(
+    var sql = `call LDPDBA.LDLTB005(
       ls_batch         => :ls_batch,
       ls_decision      => :ls_decision,
       ls_coatig_type   => :ls_coatig_type, 

@@ -127,6 +127,7 @@ export default function LDLTS005FD(props) {
   }, [props?.ordId, props?.itemNo , props?.selecteddate]);
 
   const handleClearAll = () => {
+    //COMMENT ADDED
     // setFilterData((prevState) => ({
     //   ...prevState,
     //   saleOrd: null,

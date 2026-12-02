@@ -101,6 +101,7 @@ export default function LDLTS005ED(props) {
       GetAuthorization().then((token) => {
         if (props.ordId ) {
           // handleDisplay(props.ordId,"");
+          //comment added
           handleDisplay(props?.ordId,props?.itemNo,props?.selecteddate);
         }
       });

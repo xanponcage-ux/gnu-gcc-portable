@@ -638,33 +638,78 @@ const rejectOnlyDecisionList = [
       axiosAPI
         .post(url, data, defaultOptions)
         .then((response) => {
-          if (response?.statusText != "" && response?.statusText != "OK") {
-            // ignore
-          } else if (response?.data) {
-            // New controller returns { error: boolean, message?: string, overallFlag?: string, perPipeResults?: [] }
-            if (response.data.error === false) {
-              const msg = "Rework Recorded successfully";
-              setShowSaveMsgSuccess(true);
-              setShowSaveMsgError(false);
-              setSaveMsg(msg);
-              alertify.success(msg);
-              handleClearAll(true);
-            } else {
-              // Error case: prefer response.data.message, otherwise summarise perPipeResults
-              let msg = response.data.message ?? "Operation failed";
-              if ((!msg || msg === "") && Array.isArray(response.data.perPipeResults)) {
-                msg = response.data.perPipeResults
-                  .map((p) => (p.pipeId ? `${p.pipeId}: ${p.status} ${p.message || ""}` : p.message || ""))
-                  .filter(Boolean)
-                  .join("; ");
-              }
-              alertify.error(msg);
-              setShowSaveMsgError(true);
-              setShowSaveMsgSuccess(false);
-              setSaveMsg(msg);
-            }
-          }
-        })
+  if (response?.statusText !== "" && response?.statusText !== "OK") {
+    return;
+  }
+
+  if (!response?.data) {
+    return;
+  }
+
+  const resp = response.data;
+  const msg = resp.message || "Operation completed";
+
+  const perPipeResults = Array.isArray(resp.perPipeResults)
+    ? resp.perPipeResults
+    : [];
+
+  const successCount = perPipeResults.filter(
+    (x) =>
+      x.status === "Y" ||
+      x.status === "SUCCESS"
+  ).length;
+
+  const totalCount = tableData.length;
+
+  // ==========================
+  // CASE 1 : ALL SUCCESS
+  // ==========================
+  if (resp.error === false) {
+    setShowSaveMsgSuccess(true);
+    setShowSaveMsgError(false);
+    setSaveMsg(msg);
+
+    alertify.success(msg);
+
+    // clear everything
+    handleClearAll(true);
+
+    return;
+  }
+
+  // ==========================
+  // CASE 2 : PARTIAL SUCCESS
+  // Some pipes processed before failure
+  // ==========================
+  if (successCount > 0) {
+    setShowSaveMsgError(true);
+    setShowSaveMsgSuccess(false);
+    setSaveMsg(msg);
+
+    alertify.error(msg);
+
+    // ONLY CLEAR TABLE
+    setPipeCreationTableData([]);
+
+    if (pipeCreationTable) {
+      pipeCreationTable.clearData();
+    }
+
+    return;
+  }
+
+  // ==========================
+  // CASE 3 : COMPLETE FAILURE
+  // Nothing succeeded
+  // ==========================
+  setShowSaveMsgError(true);
+  setShowSaveMsgSuccess(false);
+  setSaveMsg(msg);
+
+  alertify.error(msg);
+
+  // DO NOT CLEAR ANYTHING
+})
         .finally(() => {
           setLoading(false);
         });
