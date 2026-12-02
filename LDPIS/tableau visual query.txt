@@ -1,4 +1,4 @@
--- V34 visuals: 91 B2D/B2P, 92 stock categories, 93 stock age,
+-- V36 visuals: 91 B2D/B2P, 92 stock categories, 93 stock age,
 -- 94 pending DO by zone, 95 historical linked FG.
 WITH snapshot AS (
  SELECT MAX(EOP_REPORT_DATE) report_date FROM LDPDBA.T_LDP_ORDER_PROG_MONTH
@@ -17,23 +17,32 @@ WITH snapshot AS (
  WHERE h.EOP_REPORT_DATE=s.report_date AND h.EOP_CD_EPA='0780'
  AND e.ENC_ST_ORDER='A' AND e.ENC_DT_ORD_CREATE > s.report_date-365
  AND e.ENC_DT_ORD_CREATE < TRUNC(s.report_date)+1
-), stock_amounts AS (
- SELECT ROUND(SUM(CASE WHEN p.LOM_CD_STATUS IN
-   (SELECT CD_DESC FROM V_CODES WHERE CD_TYPE='TB040' AND CD_DESC1='FG STOCK')
-   THEN p.LOM_MS_GROSS_CAL ELSE 0 END)/1000) total_mt,
- ROUND(SUM(CASE WHEN p.LOM_ID_ORDER_CUS IS NOT NULL AND TRIM(p.LOM_ID_ORDER_CUS) <> '0'
-   AND p.LOM_CD_STATUS IN ('WB','WE','WI','RD') THEN p.LOM_MS_GROSS_CAL ELSE 0 END)/1000) linked_mt
- FROM V_LDP_PRODN p
-), order_age AS (
- SELECT ENC_CD_EPA, ENC_ID_ORDER, ENC_NO_ITEM, MIN(ENC_DT_ORD_CREATE) created
+), order_status AS (
+ SELECT ENC_CD_EPA, ENC_ID_ORDER, ENC_NO_ITEM, MIN(ENC_DT_ORD_CREATE) created,
+        MAX(CASE WHEN ENC_BILING_BLOCK IS NOT NULL OR ENC_DELV_BLOCK IS NOT NULL
+                 THEN 1 ELSE 0 END) blocked
  FROM V_END_CUST_ORD_EPA GROUP BY ENC_CD_EPA, ENC_ID_ORDER, ENC_NO_ITEM
+), stock_lines AS (
+ SELECT p.LOM_CD_STATUS, p.LOM_MS_GROSS_CAL,
+        CASE WHEN TRIM(p.LOM_ID_ORDER_CUS) <> '0' AND p.LOM_CD_STATUS IN ('WB','WE','WI','RD')
+             THEN NVL(o.blocked,-1) END linked_status
+ FROM V_LDP_PRODN p LEFT JOIN order_status o ON o.ENC_CD_EPA=p.LOM_CD_EPA
+ AND o.ENC_ID_ORDER=p.LOM_ID_ORDER_CUS AND o.ENC_NO_ITEM=p.LOM_ID_ORD_ITEM_CUS
+), stock_amounts AS (
+ SELECT ROUND(NVL(SUM(CASE WHEN LOM_CD_STATUS IN
+   (SELECT CD_DESC FROM V_CODES WHERE CD_TYPE='TB040' AND CD_DESC1='FG STOCK')
+   THEN LOM_MS_GROSS_CAL END),0)/1000) total_mt,
+ ROUND(NVL(SUM(CASE WHEN linked_status IS NOT NULL THEN LOM_MS_GROSS_CAL END),0)/1000) linked_mt,
+ ROUND(NVL(SUM(CASE WHEN linked_status IN (0,1) THEN LOM_MS_GROSS_CAL END),0)/1000) matched_mt,
+ ROUND(NVL(SUM(CASE WHEN linked_status=1 THEN LOM_MS_GROSS_CAL END),0)/1000) blocked_mt
+ FROM stock_lines
 ), fg AS (
  SELECT p.LOM_MS_GROSS_CAL/1000 mt,
  CASE WHEN TRIM(p.LOM_ID_ORDER_CUS) IS NULL OR TRIM(p.LOM_ID_ORDER_CUS)='0' THEN 2 ELSE 1 END category,
  CASE WHEN e.created IS NULL OR TRUNC(e.created) > TRUNC(SYSDATE) THEN 4
  WHEN TRUNC(SYSDATE)-TRUNC(e.created) <= 53 THEN 1
  WHEN TRUNC(SYSDATE)-TRUNC(e.created) <= 100 THEN 2 ELSE 3 END age_band
- FROM V_LDP_PRODN p LEFT JOIN order_age e ON e.ENC_CD_EPA=p.LOM_CD_EPA
+ FROM V_LDP_PRODN p LEFT JOIN order_status e ON e.ENC_CD_EPA=p.LOM_CD_EPA
  AND e.ENC_ID_ORDER=p.LOM_ID_ORDER_CUS AND e.ENC_NO_ITEM=p.LOM_ID_ORD_ITEM_CUS
  WHERE p.LOM_CD_STATUS IN (SELECT CD_DESC FROM V_CODES WHERE CD_TYPE='TB040' AND CD_DESC1='FG STOCK')
 ), order_zones AS (
@@ -50,8 +59,12 @@ SELECT 91 AS "Table Number", 2 AS "Row Number", 1 AS "Column Number", b2d AS "Va
 UNION ALL SELECT 91,2,2,b2p FROM current_orders
 UNION ALL SELECT 91,1,1,b2d FROM historical
 UNION ALL SELECT 91,1,2,b2p FROM historical
-UNION ALL SELECT 92,1,1,GREATEST(NVL(linked_mt,0),0) FROM stock_amounts
-UNION ALL SELECT 92,1,2,GREATEST(NVL(total_mt,0)-NVL(linked_mt,0),0) FROM stock_amounts
-UNION ALL SELECT 93,1,age_band,SUM(mt) FROM fg GROUP BY age_band
+UNION ALL SELECT 92,1,1,blocked_mt FROM stock_amounts
+UNION ALL SELECT 92,1,2,GREATEST(total_mt-linked_mt,0) FROM stock_amounts
+UNION ALL SELECT 92,1,3,matched_mt-blocked_mt FROM stock_amounts
+UNION ALL SELECT 92,1,4,linked_mt-matched_mt FROM stock_amounts WHERE linked_mt <> matched_mt
+UNION ALL SELECT 93,1,b.age_band,NVL(SUM(f.mt),0)
+ FROM (SELECT LEVEL age_band FROM dual CONNECT BY LEVEL <= 3) b
+ LEFT JOIN fg f ON f.age_band=b.age_band GROUP BY b.age_band
 UNION ALL SELECT 94,1,zone_id,SUM(mt) FROM pending GROUP BY zone_id
 UNION ALL SELECT 95,TO_NUMBER(TO_CHAR(s.report_date,'YYYYMMDD')),1,h.fg FROM historical h CROSS JOIN snapshot s
