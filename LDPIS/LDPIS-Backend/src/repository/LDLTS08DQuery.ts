@@ -234,23 +234,35 @@ export const delayAgent = async (plantCode: any, compCode: any) => {
 
 export const delayAgency = async (plantCode: any, line: any) => {
   try {
-    let sql = ` select TDR_CD_GRP,TDR_LEG_DESC from v_delay_reason
-    where TDP_PLANT= :plantCode
-    AND TDR_CD = :line
-    `
+    // let sql = ` select TDR_CD_GRP,TDR_LEG_DESC from v_delay_reason
+    // where TDP_PLANT= :plantCode
+    // AND TDR_CD = :line
+    // `
+    // const binds = {
+    //   plantCode: plantCode,
+    //   line: line
+    // };
+    if (line === 'DELY'){
+        let sql = `SELECT CD_DESC TDR_CD_GRP,CD_DESC1 TDR_LEG_DESC FROM V_CODES
+WHERE CD_TYPE IN (:plantCode)
+ORDER BY TO_NUMBER(CD_VALUE)
+`
+    ;
+    
     const binds = {
       plantCode: plantCode,
-      line: line
+      // line: line
     };
-    console.log('delayAgent=------>',sql, binds)
+    // console.log('delayAgent=------>',sql, binds)
     return await query.executeQuery(sql, binds);
+    }
   } catch (error) {
     throw new Error.InternalServerErrorMsg(error);
   }
 };
 
 //Delay Code Query
-export const delayCode = async (compCode: any, agency: any, plantCode: any, process: any, DA: any ) => {
+export const delayCodeData = async (compCode: any, agency: any, plantCode: any, process: any, DA: any ,sub:any) => {
   try {
     // let sql = `select TDR_STAGE_CD,TDR_DESC from v_delay_reason_dtl
     // where TDR_CD_GRP= :agency
@@ -265,13 +277,15 @@ export const delayCode = async (compCode: any, agency: any, plantCode: any, proc
        where TDR_CD_GRP= :agency || '-' ||TRIM(:DA)
        and tdr_plant_cd= :plantCode
        and TDR_CD_SUB_GRP= :process
+        AND TDR_LINE = :sub
        ORDER BY 
        TO_NUMBER(REGEXP_SUBSTR(TDR_STAGE_CD, '[0-9]+'))`
     const binds = {
       plantCode: plantCode,
       DA : DA, 
       agency: agency,
-      process: process
+      process: process,
+      sub:sub
     };
     console.log('------------------__>',sql, binds);
     return await query.executeQuery(sql, binds);

@@ -471,20 +471,20 @@ export default function LDCR004() {
 
   const handlerepTypeChange = (value) => {
     setSelectrepType(value);
-     setselectedunit("");
-     setInstrumentName("");
-     setInstrumentName1("");
-     setInstrumentName2("");
-     setInstrumentName3("");
-     setInstrumentName4("");
-     setInstrumentName5("");
-     setInstrumentId("");
-     setInstrumentId1("");
-     setInstrumentId2("");
-     setInstrumentId3("");
-     setInstrumentId4("");
-     setInstrumentId5("");
-       setWiNo(""); 
+    setselectedunit("");
+    setInstrumentName("");
+    setInstrumentName1("");
+    setInstrumentName2("");
+    setInstrumentName3("");
+    setInstrumentName4("");
+    setInstrumentName5("");
+    setInstrumentId("");
+    setInstrumentId1("");
+    setInstrumentId2("");
+    setInstrumentId3("");
+    setInstrumentId4("");
+    setInstrumentId5("");
+    setWiNo("");
   };
 
   const handleRadioChange = (event) => {
@@ -503,7 +503,7 @@ export default function LDCR004() {
 
   const handleClearAll = () => {
     // console.log("Inside handleClearAll");
-    // setSelectedPlant([]);  
+    // setSelectedPlant([]);
     setSelectrepType([]);
     setcrdate(null);
     setOrderNo("");
@@ -514,9 +514,19 @@ export default function LDCR004() {
     setInstrumentId("");
     setInstrumentName2("");
     setInstrumentId2("");
-  setWiNo(""); // Corrected: This should be an empty string to clear the field
+    setWiNo(""); // Corrected: This should be an empty string to clear the field
     setrepairmat("");
+    setprintdate(null); // Clear printdate
+    setSelectedpShift(null); // Clear print shift
   };
+
+  // Define the condition for rendering Print Date and Print Shift
+  const shouldShowPrintFields =
+    selectedrepType?.value === "4I" || // Taber Abrasion Test
+    selectedrepType?.value === "4F" || // Porosity Test
+    selectedrepType?.value === "4G" || // Pull of adhesion and Cross cut test
+    selectedrepType?.value === "4H" || // Specific Gravity Test
+    selectedrepType?.value === "4E"; // Panel Report
 
   return (
     <DashboardLayout>
@@ -711,7 +721,7 @@ export default function LDCR004() {
                           color={"dark"}
                           noWrap
                         >
-                          Shift*
+                          Coating Shift*
                         </MDTypography>
                         <ReactSelect
                           options={ShiftType}
@@ -722,205 +732,46 @@ export default function LDCR004() {
                         />
                       </Grid>
 
-                      {/* <Grid item xs={1}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          Print Date<span style={{ color: "red" }}>*</span>
-                        </MDTypography>
-                        <MonthPicker
-                          name="printdate"
-                          value={printdate}
-                          onChange={(date) => setprintdate(date)}
-                        />
-                      </Grid> */}
-                      {/* <Grid item xs={1}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          Print Shift*
-                        </MDTypography>
-                        <ReactSelect
-                          options={printShift}
-                          onChange={(e) => {
-                            handlepShiftChange(e);
-                          }}
-                          value={selectedpShift}
-                        />
-                      </Grid> */}
-
-                      {/* <Grid item xs={1} style={{ zIndex: 3 }}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          Heat No
-                        </MDTypography>
-                        <MDInput
-                          name="HeatNo"
-                          iseditable="false"
-                          value={heatno}
-                          onChange={handleheatnoChange}
-                        />
-                      </Grid> */}
-
-                      {/* <Grid item xs={1.5} style={{ zIndex: 3 }}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          Pipe No
-                        </MDTypography>
-                        <MDInput
-                          name="Pipeno"
-                          iseditable="false"
-                          value={pipeno}
-                          onChange={handlepipenoChange}
-                        />
-                      </Grid> */}
-
-                      {selectedrepType?.value === "2" && (
-                        <Grid item xs={6}>
-                          <FormControl>
-                            <FormLabel id="demo-row-radio-buttons-group-label-Test-Method">
-                              Test Method
-                            </FormLabel>
-                            <RadioGroup
-                              row
-                              aria-labelledby="demo-row-radio-buttons-group-label-Test-Method"
-                              name="row-radio-buttons-group-Test-Method"
-                              value={valueRadio}
-                              onChange={handleRadioChange}
+                      {/* Conditional rendering for Print Date and Print Shift */}
+                      {shouldShowPrintFields && (
+                        <>
+                          <Grid item xs={1}>
+                            <MDTypography
+                              fontWeight="regular"
+                              fontSize="small"
+                              textTransform="capitalize"
+                              variant="h6"
+                              color={"dark"}
                               noWrap
                             >
-                              <FormControlLabel
-                                value="1"
-                                control={<Radio />}
-                                label="ASTM A 370 Latest Edition"
-                              />
-                              <FormControlLabel
-                                value="2"
-                                control={<Radio />}
-                                label="IS 1608-1 Latest Edition"
-                              />
-                              <FormControlLabel
-                                value="3"
-                                control={<Radio />}
-                                label="ISO 6892-1 Latest Edition"
-                              />
-                            </RadioGroup>
-                          </FormControl>
-                        </Grid>
-                      )}
-
-                      {selectedrepType?.value === "4" && (
-                        <Grid item xs={6}>
-                          <MDTypography
-                            fontWeight="regular"
-                            fontSize="small"
-                            textTransform="capitalize"
-                            variant="h6"
-                            color={"dark"}
-                            noWrap
-                          >
-                            Specimen Size
-                          </MDTypography>
-                          <ReactSelect
-                            id="Specimen"
-                            options={Specimen}
-                            value={selectedSpecimen}
-                            onChange={setSelectedSpecimen}
-                          />
-                        </Grid>
-                      )}
-                      {(selectedrepType?.value === "9" ||
-                        selectedrepType?.value === "18") && (
-                        <Grid item xs={6}>
-                          <FormControl>
-                            <FormLabel id="demo-row-radio-buttons-group-label-Printing-Option">
-                              Printing Option
-                            </FormLabel>
-                            <RadioGroup
-                              row
-                              aria-labelledby="demo-row-radio-buttons-group-label-Printing-Option"
-                              name="row-radio-buttons-group-Printing-Option"
-                              value={printoption}
-                              onChange={handleprintoptionchange}
+                              Print Date<span style={{ color: "red" }}>*</span>
+                            </MDTypography>
+                            <MonthPicker
+                              name="printdate"
+                              value={printdate}
+                              onChange={(date) => setprintdate(date)}
+                            />
+                          </Grid>
+                          <Grid item xs={1}>
+                            <MDTypography
+                              fontWeight="regular"
+                              fontSize="small"
+                              textTransform="capitalize"
+                              variant="h6"
+                              color={"dark"}
                               noWrap
                             >
-                              <FormControlLabel
-                                value="R"
-                                control={<Radio />}
-                                label="Round Pipe"
-                              />
-                              <FormControlLabel
-                                value="S"
-                                control={<Radio />}
-                                label="Section Pipe"
-                              />
-                            </RadioGroup>
-                          </FormControl>
-                        </Grid>
-                      )}
-
-                      {(selectedrepType?.value === "13" ||
-                        selectedrepType?.value === "14") && (
-                        <Grid item xs={3}>
-                          <MDTypography
-                            fontWeight="regular"
-                            fontSize="small"
-                            textTransform="capitalize"
-                            variant="h6"
-                            color={"dark"}
-                            noWrap
-                          >
-                            Gain (AUT)
-                          </MDTypography>
-                          <MDInput
-                            name="GainA"
-                            iseditable="false"
-                            onChange={handleGainA}
-                          />
-                        </Grid>
-                      )}
-
-                      {(selectedrepType?.value === "13" ||
-                        selectedrepType?.value === "14") && (
-                        <Grid item xs={3}>
-                          <MDTypography
-                            fontWeight="regular"
-                            fontSize="small"
-                            textTransform="capitalize"
-                            variant="h6"
-                            color={"dark"}
-                            noWrap
-                          >
-                            Gain (MUT-Angle Probe)
-                          </MDTypography>
-                          <MDInput
-                            name="GainM"
-                            iseditable="false"
-                            onChange={handleGainM}
-                          />
-                        </Grid>
+                              Print Shift*
+                            </MDTypography>
+                            <ReactSelect
+                              options={printShift}
+                              onChange={(e) => {
+                                handlepShiftChange(e);
+                              }}
+                              value={selectedpShift}
+                            />
+                          </Grid>
+                        </>
                       )}
 
                       <Grid item xs={1.5}>
@@ -961,30 +812,6 @@ export default function LDCR004() {
                           onChange={handleprocedureno}
                         />
                       </Grid>
-
-                      {/* {selectedrepType?.value === "2G" && (
-                        <>
-                          <Grid item xs={2}>
-                            <MDTypography
-                              fontWeight="regular"
-                              fontSize="small"
-                              textTransform="capitalize"
-                              variant="h6"
-                              color={"dark"}
-                              noWrap
-                            >
-                              Repair Material
-                              <span style={{ color: "red" }}>*</span>
-                            </MDTypography>
-                            <MDInput
-                              name="repairmat"
-                              onChange={(e) => {
-                                setrepairmat(e.target.value);
-                              }}
-                            />
-                          </Grid>
-                        </>
-                      )} */}
 
                       <Grid item xs={1}>
                         <MDButton
@@ -1151,7 +978,7 @@ export default function LDCR004() {
                               }
                             />
                           </Grid>
-                            <Grid item xs={2.5}>
+                          <Grid item xs={2.5}>
                             <TextField
                               fullWidth
                               label="Instrument Name 4"
@@ -1187,7 +1014,7 @@ export default function LDCR004() {
                               onChange={(e) => setInstrumentId3(e.target.value)}
                             />
                           </Grid>
-                            <Grid item xs={2.5}>
+                          <Grid item xs={2.5}>
                             <TextField
                               fullWidth
                               label="Instrument ID 4"
@@ -1276,16 +1103,15 @@ export default function LDCR004() {
                       )}
 
                       {/*  2  Instrument Name & Instrument IDs For blasting report */}
-                      {
-                      (selectedrepType?.value === "4H" ||
+                      {(selectedrepType?.value === "4H" ||
                         // selectedrepType?.value === "3E" ||
                         selectedrepType?.value === "4F" ||
                         selectedrepType?.value === "4I" ||
                         selectedrepType?.value === "3H" ||
                         // selectedrepType?.value === "3I" ||
-                        selectedrepType?.value === "3J"||
-                       selectedrepType?.value === "3M"||
-                      selectedrepType?.value === "3L") && (
+                        selectedrepType?.value === "3J" ||
+                        selectedrepType?.value === "3M" ||
+                        selectedrepType?.value === "3L") && (
                         <Grid container spacing={2} mt={1}>
                           <Grid item xs={12}>
                             <MDTypography variant="h6">
@@ -1335,9 +1161,8 @@ export default function LDCR004() {
                       )}
 
                       {/*  1  Instrument Name & Instrument IDs For blasting report */}
-                      {(selectedrepType?.value === "3C"||
-                        selectedrepType?.value === "3I"
-                      ) && (
+                      {(selectedrepType?.value === "3C" ||
+                        selectedrepType?.value === "3I") && (
                         // selectedrepType?.value === "3D" ||
                         // selectedrepType?.value === "3E" ||
                         // selectedrepType?.value === "3F" ||
@@ -1425,10 +1250,10 @@ export default function LDCR004() {
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1458,10 +1283,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1491,10 +1316,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1524,10 +1349,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1557,10 +1382,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                            selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1590,10 +1415,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1623,10 +1448,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1656,10 +1481,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1674,7 +1499,7 @@ printShift={selectedpShift}
                           />
                         )}
 
-                         {modalType === "TABER" && (
+                        {modalType === "TABER" && (
                           <Maxtaber
                             open={isModalOpen}
                             close={handleCloseModal}
@@ -1689,10 +1514,10 @@ printShift={selectedpShift}
                             pipeno={pipeno}
                             rmno={rmno}
                             crdate={crdate}
-                             selectedshift = {selectedShift?.value}
+                            selectedshift={selectedShift?.value}
                             wiNo={wiNo}
-printdate={printdate} 
-printShift={selectedpShift}
+                            printdate={printdate}
+                            printShift={selectedpShift}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}

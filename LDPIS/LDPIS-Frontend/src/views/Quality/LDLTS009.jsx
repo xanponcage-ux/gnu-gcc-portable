@@ -104,6 +104,7 @@ export default function LDLTS009() {
     REM1: "", // REM1
 
     // Viscosity Test Section (NEW FIELDS)
+    PSNO: "",
     EPOXYBATCH: "",
     HARDNERBATCH: "",
     MAT_DESC: "",
@@ -503,11 +504,16 @@ setFormData((prev) => ({
     }
   };
 
-  useEffect(() => {
-    if (formData.CHARG?.value) {
-      handleCheckData();
-    }
-  }, [formData.CHARG]);
+useEffect(() => {
+  const batchId = formData?.CHARG?.value || "";
+
+  // if (batchId?.length > 8) {
+     if (tabValue === 1 && batchId.length > 8) {
+    handleCheckData();
+  } else if (tabValue === 0) {
+    handleCheckData();
+  }
+}, [formData?.CHARG]);
 
   // Handle input changes for MDInput fields
   const handleInputChange = (e) => {
@@ -564,6 +570,7 @@ setFormData((prev) => ({
       REM1: "",
 
       // Viscosity Test fields (NEW)
+      PSNO: "",
       EPOXYBATCH: "",
       HARDNERBATCH: "",
       MAT_DESC: "",
@@ -616,10 +623,10 @@ setFormData((prev) => ({
         headers: { Authorization: "Bearer " + token.accessToken },
       };
       const url = "api/LDLTS009/getDetails"; // New A endpoint
-      console.log(formData.CHARG, "formData.CHARG");
+      console.log(formData.PSNO, "formData.PSNO");
       const data = {
         CHARG: formData.CHARG?.value,
-        PSNO: formData.PSNO || "",
+        // PSNO: formData?.PSNO || "",
       };
 
       const response = await axiosAPI.post(url, data, defaultOptions);
@@ -664,6 +671,7 @@ setFormData((prev) => ({
 
           // Viscosity Test fields (NEW)
           EPOXYBATCH: "",
+          PSNO: "",
           HARDNERBATCH: "",
           MAT_DESC: "",
           MAT_DESC1: "",
@@ -748,7 +756,7 @@ if (
         ...prev,
         RPTNO: fetchedData.RPTNO || "",
         // CHARG: fetchedData.CHARG || "", // Already set by user input
-        // PSNO: fetchedData.PSNO || "", // Already set by user input
+        PSNO: fetchedData.PSNO || "", // Already set by user input
         CREATED_DT: formatDateToInput(fetchedData.CREATED_DT),
         PROD_DT: formatDateToInput(fetchedData.PROD_DT),
 SHIFT: fetchedData.SHIFT
@@ -796,6 +804,8 @@ PSHIFT: fetchedData.PSHIFT
         REM1: fetchedData.REM1 || "",
 
         // Viscosity Test Section (NEW)
+        //Process Sheet No.
+        PSNO:fetchedData?.PSNO || "",
         EPOXYBATCH: fetchedData.EPOXYBATCH || "",
         HARDNERBATCH: fetchedData.HARDNERBATCH || "",
         MAT_DESC: fetchedData.MAT_DESC || "",
@@ -919,6 +929,21 @@ const handleSave = async () => {
   }
 }
 
+// Viscosity Test validation
+if (tabValue === 1) {
+  if (!formData.CREATED_DT) {
+    alertify.error("Shift Date is mandatory.");
+    setLoading(false);
+    return;
+  }
+
+  if (!formData.SHIFT) {
+    alertify.error("E Shift is mandatory.");
+    setLoading(false);
+    return;
+  }
+}
+
   setLoading(true);
   try {
     const token = await GetAuthorization();
@@ -980,18 +1005,28 @@ const handleSave = async () => {
     };
 
     // Base data that is always sent (Header and Instrument Used)
-    let dataToSend = {
-      MANDT: "600",
-      PLANT: serverDetails.Plant || "0780",
-      CHARG: formData.CHARG?.value,
-      PSNO: formData.PSNO || "",
-      TEST_TYPE: tabValue === 1 ? "V" : testType,
+let dataToSend = {
+  MANDT: "600",
+  PLANT: serverDetails.Plant || "0780",
+  CHARG: formData.CHARG?.value,
+  PSNO: formData?.PSNO || "",
+  TEST_TYPE: tabValue === 1 ? "V" : testType,
+  RPTNO: formData.RPTNO,
 
-      RPTNO: formData.RPTNO,
-      CREATED_DT: formatDateToBackend(formData.CREATED_DT),
-      PROD_DT: formatDateToBackend(formData.PROD_DT),
-PSHIFT: formData.PSHIFT?.value || null,
-SHIFT: formData.SHIFT?.value || null,
+  // Date/Shift Mapping
+  CREATED_DT: formatDateToBackend(formData.CREATED_DT),
+
+  PROD_DT:
+    tabValue === 1
+      ? formatDateToBackend(formData.CREATED_DT) // Shift Date
+      : formatDateToBackend(formData.PROD_DT),   // Date of Process
+
+  PSHIFT:
+    tabValue === 1
+      ? formData.SHIFT?.value || null            // E Shift
+      : formData.PSHIFT?.value || null,          // Shift
+
+  SHIFT: formData.SHIFT?.value || null,          // E Shift
 
       // Instrument Used Section (Common - always included)
       SRNO: formData.SRNO,
@@ -1507,10 +1542,10 @@ if (tabValue === 0){
                             <MDInput
                               fullWidth
                               id="PSNO"
-                              value={formData.PSNO}
+                              value={formData?.PSNO}
                               onChange={handleInputChange}
                               disabled={isReadWriteAccess}
-                              visible={false}
+                              // visible={false}
                             />
                           </Grid>
                         </Grid>

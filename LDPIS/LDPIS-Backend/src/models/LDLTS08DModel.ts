@@ -125,8 +125,8 @@ function equipData(plantCode: any, compCode: any, p_line: any) {
 function addReasonData(plantCode: any, compCode: any) {
   return sqlQueries.addReasonData(plantCode, compCode);
 }
-function delayCode(compCode: any, agency: any, plantCode: any, process: any,DA: any) {
-  return sqlQueries.delayCode(compCode, agency, plantCode, process,DA);
+function delayCodeData(compCode: any, agency: any, plantCode: any, process: any,DA: any,sub:any) {
+  return sqlQueries.delayCodeData(compCode, agency, plantCode, process,DA,sub);
 }
 
 function delayCodeft(compCode: any, agency: any, plantCode: any, process: any,DA: any) {
@@ -367,7 +367,7 @@ export const LDLTS08D = {
   equipData,
   addReasonData,
   insertDelayData,
-  delayCode,
+  delayCodeData,
   delayCodeft,
   delayCodedisplay,
   delayAgent,

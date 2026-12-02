@@ -189,7 +189,7 @@ export default function Maxpanel(props) {
   }
   `;
   
-    const rowsPerPage = 1;
+    const rowsPerPage = 2;
     const numPages = Math.max(1, Math.ceil(getpanel?.length / rowsPerPage));
 
 //   const qrValue = () => {
@@ -254,7 +254,7 @@ export default function Maxpanel(props) {
            </MDTypography>
          </MDBox>
           ) : (
-          <MDBox px={3} py={1} 
+          <MDBox px={2.8} py={1} 
           
           ref={componentRef}
           style={{ display: 'block' }}>
@@ -296,7 +296,7 @@ export default function Maxpanel(props) {
                             variant="h1"
                             color={"dark"}
                             noWrap
-                            style={{ textAlign: 'center', marginTop: '65px', fontSize: '16px', color: 'black', fontFamily: "Times New Roman" }}
+                            style={{ textAlign: 'center', marginTop: '60px', fontSize: '17px', color: 'black', fontFamily: "Times New Roman" }}
                           >
                            PIPE COATING DIVISION <br />
                            FIELD TEST REPORT
@@ -313,7 +313,7 @@ export default function Maxpanel(props) {
                         </Grid>
                         <Grid item xs={12}>
                           <Grid container>
-                            <Grid item xs={1.5} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',borderLeft: '1px solid black',padding: '3px' }}>
+                            <Grid item xs={1.5} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',borderLeft: '1px solid black',padding: '3px' }}>
                               <p>Client        </p>  
                               <p>Project Name         </p>
                               <p>PO.No.         </p>
@@ -328,7 +328,7 @@ export default function Maxpanel(props) {
                               
                               <p>Type of Coating  </p>
                             </Grid>
-                            <Grid item xs={5} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderleft: '1px solid black' }}>
+                            <Grid item xs={5} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderleft: '1px solid black' }}>
                               <p>: {getpanel?.length > 0 ? getpanel[0].MARK_CUST_NAME : ' '} </p>
                               <p>: {getpanel?.length > 0 ? getpanel[0].PROJECT_NAME : ' '}  </p>
                               <p>: {getpanel?.length > 0 ? getpanel[0].PO_REF_NO : ' '}</p>
@@ -341,7 +341,7 @@ export default function Maxpanel(props) {
                               <p>: {getpanel?.length > 0 ? getpanel[0].TYPE_OF_COATING : ' '}  </p>
                             </Grid>
 
-                            <Grid item xs={1.5} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black', padding: '3px' }}>
+                            <Grid item xs={1.5} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black', padding: '3px' }}>
                               <p>Report No</p>
                               <p>Date & Shift           </p>
                               {/* <p>Acceptance Criteria</p> */}
@@ -351,7 +351,7 @@ export default function Maxpanel(props) {
                               <p>Procedure/WI No.     </p>
                               <p>Production Date   </p>
                             </Grid>
-                            <Grid item xs={4} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderRight: '1px solid black' }}>
+                            <Grid item xs={4} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderRight: '1px solid black' }}>
                               <p>: {getpanel?.length > 0  ? `${getpanel[0].REP_NO}-${pageIndex + 1}`: ' '} </p>
                               <p>: {getpanel?.length > 0  ? getpanel[0].DATE_SHIFT : ' '} </p>
                               {/* <p>: {getpanel?.length > 0 ? getpanel[0].ACCEPTANCE_CRITERIA : ' '}  </p> */}
@@ -368,138 +368,244 @@ export default function Maxpanel(props) {
 
                     <Grid container xs = {12} >
 
-                      <Grid item xs={0.5}  style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>SR. NO.</Grid>
-                      <Grid item xs={2}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>PIPE NO./ MATERIALDESCRIPTION </Grid>
-                      <Grid item xs={2}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>TEST DESCRIPTION</Grid>
-                      <Grid item xs={1.25} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>REFERENCE STANDARD</Grid>
-                      <Grid item xs={3}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>ACCEPTANCE CRITERIA</Grid>
-                      <Grid item xs={2.25} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>RESULT</Grid>  
+                      <Grid item xs={0.4}  style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>SR. NO.</Grid>
+                      <Grid item xs={1.75}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>PIPE NO./ MATERIALDESCRIPTION </Grid>
+                      <Grid item xs={1.75}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>TEST DESCRIPTION</Grid>
+                      <Grid item xs={1.15} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>REFERENCE STANDARD</Grid>
+                      <Grid item xs={2.8}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>ACCEPTANCE CRITERIA</Grid>
+                      <Grid item xs={3.15} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>RESULT</Grid>  
                       <Grid item xs={1}    style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>REMARKS</Grid>  
               
                       {getpanel
-                                      .slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage)
-                                      .map((dataRow, i) => (
-          <Grid key={`data-${pageIndex}-${i}`} container>
-                                      {/* <Grid item xs={0.5}style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{pageIndex * rowsPerPage + i + 1}</Grid> */}
-                                      <Grid item xs={0.5} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
-                                       <Grid container>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {pageIndex * rowsPerPage + i + 1}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {pageIndex * rowsPerPage + i + 2}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {pageIndex * rowsPerPage + i + 3}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>
-                                              {pageIndex * rowsPerPage + i + 4}
-                                              </Grid>
-                                       </Grid>
-                                      </Grid>
-          
-                                      <Grid item xs={2} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{dataRow.CHARG !== null ? "PIPE NO : " + dataRow.CHARG : <br />}</Grid>
-          
-                                      <Grid item xs={2} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
-                                       <Grid container>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                            {dataRow.AD_TEST1 !== null ? dataRow.AD_TEST1 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BE_TEST2 !== null ? dataRow.BE_TEST2 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BU_TEST3 !== null ? dataRow.BU_TEST3 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>
-                                              {dataRow.CU_TEST4 !== null ? dataRow.CU_TEST4 : <br />}
-                                              </Grid>
-                                       </Grid>
-                                      </Grid>
-                                      <Grid item xs={1.25} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
-                                       <Grid container>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                            {dataRow.REF_STD_AD_1 !== null ? dataRow.REF_STD_AD_1 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.REF_STD_BE_2 !== null ? dataRow.REF_STD_BE_2 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.REF_STD_BU_3 !== null ? dataRow.REF_STD_BU_3 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>
-                                              {dataRow.REF_STD_CU_4 !== null ? dataRow.REF_STD_CU_4 : <br />}
-                                              </Grid>
-                                       </Grid>
-                                      </Grid>
-                                      {/* <Grid item xs={3}   style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_ASL_NO_80 !== null ? dataRow.TBP_ASL_NO_80 : <br />}</Grid> */}
-                                      {/* <Grid item xs={1.25}   style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_PIPTMP_BECRM_110 !== null ? Number(dataRow.TBP_PIPTMP_BECRM_110).toFixed(0) : <br />}</Grid> */}
-                                       <Grid item xs={3} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
-                                       <Grid container>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                            {dataRow.AD_ACCEPT_CRET_1 !== null ? dataRow.AD_ACCEPT_CRET_1 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BE_ACCEPT_CRET_2 !== null ? dataRow.BE_ACCEPT_CRET_2 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BU_ACCEPT_CRET_3 !== null ? dataRow.BU_ACCEPT_CRET_3 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>
-                                              {dataRow.CU_ACCEPT_CRET_4 !== null ? dataRow.CU_ACCEPT_CRET_4 : <br />}
-                                              </Grid>
-                                       </Grid>
-                                      </Grid>
-                                      {/* <Grid item xs={2}   style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_CHRM_VISUAL_110 !== null ? dataRow.TBP_CHRM_VISUAL_110 : <br />}</Grid> */}
-                                       <Grid item xs={2.25} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
-                                       <Grid container>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                            {dataRow.AD_TEST_RESULT1 !== null ? dataRow.AD_TEST_RESULT1 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BE_TEST_RESULT2 !== null ? dataRow.BE_TEST_RESULT2 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BU_TEST_RESULT3 !== null ? dataRow.BU_TEST_RESULT3 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>
-                                              {dataRow.CU_TEST_RESULT4 !== null ? dataRow.CU_TEST_RESULT4 : <br />}
-                                              </Grid>
-                                       </Grid>
-                                        </Grid>
-                                      {/* <Grid item xs={1.25}style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.CHRO_SOL_TEMP !== null ? Number(dataRow.CHRO_SOL_TEMP).toFixed(0) : <br />}</Grid> */}
-                                     <Grid item xs={1} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
-                                       <Grid container>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                            {dataRow.AD_REMARKS1 !== null ? dataRow.AD_REMARKS1 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BE_REMARKS2 !== null ? dataRow.BE_REMARKS2 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '3px'}}>
-                                             {dataRow.BU_REMARKS3 !== null ? dataRow.BU_REMARKS3 : <br />}
-                                             </Grid>
-                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>
-                                              {dataRow.CU_REMARKS4 !== null ? dataRow.CU_REMARKS4 : <br />}
-                                              </Grid>
-                                       </Grid>
-                                        </Grid>
-                                      
-                                   </Grid>
-                                ))}
+                                                          .slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage)
+                                                          .map((dataRow, i) => (
+                              <Grid key={`data-${pageIndex}-${i}`} container>
+                                                          {/* <Grid item xs={0.4}style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{pageIndex * rowsPerPage + i + 1}</Grid> */}
+                                                          <Grid item xs={0.4} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                                           <Grid container>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 
+                                                                 {(pageIndex * rowsPerPage + i) * 4 + 1}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                {(pageIndex * rowsPerPage + i) * 4 + 2}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {(pageIndex * rowsPerPage + i) * 4 + 3}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                                                  {(pageIndex * rowsPerPage + i) * 4 + 4}
+                                                                  </Grid>
+                                                           </Grid>
+                                                          </Grid>
+                              
+                                                          <Grid item xs={1.75} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{dataRow.CHARG !== null ? "PIPE NO : " + dataRow.CHARG : <br />}</Grid>
+                              
+                                                          <Grid item xs={1.75} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                                           <Grid container>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                {dataRow.AD_TEST1 !== null ? dataRow.AD_TEST1 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BE_TEST2 !== null ? dataRow.BE_TEST2 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BU_TEST3 !== null ? dataRow.BU_TEST3 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                                                  {dataRow.CU_TEST4 !== null ? dataRow.CU_TEST4 : <br />}
+                                                                  </Grid>
+                                                           </Grid>
+                                                          </Grid>
+                                                          <Grid item xs={1.15} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                                           <Grid container>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                {dataRow.REF_STD_AD_1 !== null ? dataRow.REF_STD_AD_1 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.REF_STD_BE_2 !== null ? dataRow.REF_STD_BE_2 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.REF_STD_BU_3 !== null ? dataRow.REF_STD_BU_3 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                                                  {dataRow.REF_STD_CU_4 !== null ? dataRow.REF_STD_CU_4 : <br />}
+                                                                  </Grid>
+                                                           </Grid>
+                                                          </Grid>
+                                                          {/* <Grid item xs={2.8}   style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_ASL_NO_80 !== null ? dataRow.TBP_ASL_NO_80 : <br />}</Grid> */}
+                                                          {/* <Grid item xs={1.15}   style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_PIPTMP_BECRM_110 !== null ? Number(dataRow.TBP_PIPTMP_BECRM_110).toFixed(0) : <br />}</Grid> */}
+                                                           <Grid item xs={2.8} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                                           <Grid container>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                {dataRow.AD_ACCEPT_CRET_1 !== null ? dataRow.AD_ACCEPT_CRET_1 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BE_ACCEPT_CRET_2 !== null ? dataRow.BE_ACCEPT_CRET_2 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BU_ACCEPT_CRET_3 !== null ? dataRow.BU_ACCEPT_CRET_3 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                                                  {dataRow.CU_ACCEPT_CRET_4 !== null ? dataRow.CU_ACCEPT_CRET_4 : <br />}
+                                                                  </Grid>
+                                                           </Grid>
+                                                          </Grid>
+                                                          {/* <Grid item xs={2}   style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_CHRM_VISUAL_110 !== null ? dataRow.TBP_CHRM_VISUAL_110 : <br />}</Grid> */}
+                                                           <Grid item xs={3.15} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                                           <Grid container>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                {dataRow.AD_TEST_RESULT1 !== null ? dataRow.AD_TEST_RESULT1 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BE_TEST_RESULT2 !== null ? dataRow.BE_TEST_RESULT2 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BU_TEST_RESULT3 !== null ? dataRow.BU_TEST_RESULT3 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                                                  {dataRow.CU_TEST_RESULT4 !== null ? dataRow.CU_TEST_RESULT4 : <br />}
+                                                                  </Grid>
+                                                           </Grid>
+                                                            </Grid>
+                                                          {/* <Grid item xs={1.15}style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.CHRO_SOL_TEMP !== null ? Number(dataRow.CHRO_SOL_TEMP).toFixed(0) : <br />}</Grid> */}
+                                                         <Grid item xs={1} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                                           <Grid container>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                {dataRow.AD_REMARKS1 !== null ? dataRow.AD_REMARKS1 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BE_REMARKS2 !== null ? dataRow.BE_REMARKS2 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                                                 {dataRow.BU_REMARKS3 !== null ? dataRow.BU_REMARKS3 : <br />}
+                                                                 </Grid>
+                                                                 <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                                                  {dataRow.CU_REMARKS4 !== null ? dataRow.CU_REMARKS4 : <br />}
+                                                                  </Grid>
+                                                           </Grid>
+                                                            </Grid>
+                                                          
+                                                       </Grid>
+                                                    ))}
           
           
           {Array.from({ length: Math.max(0, rowsPerPage - getpanel.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage).length) }).map((_, i) => (
                                       <Grid key={`empty-${pageIndex}-${i}`} container>
           
-                                      <Grid item xs={0.5}  style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={2}    style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={2}    style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={1.25} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={3}    style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={2.25} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={1}    style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-          
+                                      <Grid item xs={0.4} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                                      <Grid item xs={1.75} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                                      <Grid item xs={1.75} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                                                                            <Grid item xs={1.15} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                                 <Grid item xs={2.8} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                                 <Grid item xs={3.15} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                                                                       <Grid item xs={1} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                       <Grid container>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' ,borderTop : '1px solid black', padding: '4px'}}>
+                                              {<br />}
+                                             </Grid>
+                                             <Grid item xs={12} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '4px'}}>
+                                               {<br />}
+                                              </Grid>
+                                       </Grid>
+                                      </Grid>
+                          
                                       
                                    </Grid>
                                 ))}
@@ -514,14 +620,14 @@ export default function Maxpanel(props) {
                                <Grid item xs = {12}>{<br/>}</Grid>
                               
                        </Grid> */}
-                       <Grid container style={{textAlign: 'left', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black',padding: '4px',borderRight: '1px solid black' }}>
+                       <Grid container style={{textAlign: 'left', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black',padding: '6px',borderRight: '1px solid black' }}>
                          <Grid item xs = {0.1}>{<br/>}</Grid>
                          <Grid item xs = {11.9}>ABOVE RESULTS ARE CONFORMING TO SPECIFICATION: {getpanel?.length > 0 ? getpanel[0]?.SPEC : '  '} & QAPNO:{getpanel?.length > 0 ? getpanel[0]?.QAP_NO : '  '} 
                           AND FOUND SATISFACTORY.
                           </Grid>
                        </Grid>
                        <Grid container style={{textAlign: 'left', fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black' }}>
-                      <Grid item xs={12}   style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '2px',  textAlign: 'Center' }}>INSTRUMENT USED</Grid>
+                      <Grid item xs={12}   style={{ fontSize: '12px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',  textAlign: 'Center' }}>INSTRUMENT USED</Grid>
                       <Grid item xs={0.75} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '4px',  textAlign: 'Center' }}>SR No.</Grid>
                       <Grid item xs={5.75} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '4px',  textAlign: 'Center' }}>INSTRUMENT NAME</Grid>
                       <Grid item xs={5.5}  style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '4px'  ,  textAlign: 'Center' }}>INSTRUMENT ID/SERIAL NO.</Grid>
@@ -545,9 +651,14 @@ export default function Maxpanel(props) {
                     <Grid container style={{  textAlign: 'left',fontSize: '11px', color: 'black', fontFamily: "Times New Roman",fontWeight: "bold"}}>
                       
                           <Grid container style={{textAlign: 'left', fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold' }}>
-                               <Grid item xs={6.5}   style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '2px',  textAlign: 'Center' }}>INSPECTED BY</Grid>
-                               <Grid item xs={5.5}   style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '2px'  ,  textAlign: 'Center' }}>ACCEPTED BY</Grid>
+                               <Grid item xs={6.5}   style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',  textAlign: 'Center' }}>INSPECTED BY</Grid>
+                               <Grid item xs={5.5}   style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px'  ,  textAlign: 'Center' }}>ACCEPTED BY</Grid>
                           </Grid>
+                       <Grid item xs = {12}><br/></Grid>
+                       <Grid item xs = {12}><br/></Grid>
+                       <Grid item xs = {12}><br/></Grid>
+                       <Grid item xs = {12}><br/></Grid>
+                       <Grid item xs = {12}><br/></Grid>
                        <Grid item xs = {12}><br/></Grid>
                        <Grid item xs = {12}><br/></Grid>
                        <Grid item xs = {12}><br/></Grid>

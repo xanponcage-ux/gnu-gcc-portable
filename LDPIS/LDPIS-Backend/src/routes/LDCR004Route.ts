@@ -13,6 +13,12 @@ LDCR004Route.route("/getinternaldata").post(
   authenticationMiddleware.bearer,
   controller.getinternaldata
 );
+
+LDCR004Route.route("/getinternaldata160").post(
+  authenticationMiddleware.bearer,
+  controller.getinternaldata160
+);
+
 LDCR004Route.route("/getpanelTest").post(
   authenticationMiddleware.bearer,
   controller.getpanelTest

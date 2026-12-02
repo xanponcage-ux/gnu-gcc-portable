@@ -190,7 +190,7 @@ export default function Maxpull(props) {
   }
   `;
 
-  const rowsPerPage = 4; // As per PDF, 4 test rows per page
+  const rowsPerPage = 12; // As per PDF, 4 test rows per page
 
   // Transform getpulltest data to match PDF table structure
   const transformedTableData = [];
@@ -311,7 +311,7 @@ export default function Maxpull(props) {
                             variant="h1"
                             color={"dark"}
                             noWrap
-                            style={{ textAlign: 'center', marginTop: '55px', fontSize: '16px', color: 'black', fontFamily: "Times New Roman" }}
+                            style={{ textAlign: 'center', marginTop: '35px', fontSize: '16px', color: 'black', fontFamily: "Times New Roman" }}
                           >
                             PIPE COATING DIVISION <br />
                             FIELD TEST REPORT
@@ -335,7 +335,7 @@ export default function Maxpull(props) {
                               <p>Pipe Size           </p>
                               <p>Type of Coating  </p>
                             </Grid>
-                            <Grid item xs={5} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black', padding: '3px', borderLeft: '1px solid black' }}>
+                            <Grid item xs={5} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black', padding: '3px',}}>
                               <p>: {getpulltest?.length > 0 ? getpulltest[0].CLIENT : ' '} </p>
                               <p>: {getpulltest?.length > 0 ? getpulltest[0].PROJECT_NAME : ' '}  </p>
                               <p>: {getpulltest?.length > 0 ? getpulltest[0].PO_REF_NO : ' '}</p>
@@ -364,12 +364,12 @@ export default function Maxpull(props) {
                                 <Grid container xs={12}>
                                   {/* Table Headers */}
                                   <Grid item xs={0.5} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>SR. NO.</Grid>
-                                  <Grid item xs={3} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>PIPE NO./ MATERIAL DESCRIPTION </Grid>
-                                  <Grid item xs={3} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>TEST DESCRIPTION</Grid>
-                                  <Grid item xs={1.25} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>REFERENCE STANDARD</Grid>
-                                  <Grid item xs={2} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>ACCEPTANCE CRITERIA</Grid>
-                                  <Grid item xs={1.25} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>RESULT</Grid>
-                                  <Grid item xs={1} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>REMARKS</Grid>
+                                  <Grid item xs={1.75} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>PIPE NO./ MATERIAL DESCRIPTION </Grid>
+                                  <Grid item xs={2} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>TEST DESCRIPTION</Grid>
+                                  <Grid item xs={2} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>REFERENCE STANDARD</Grid>
+                                  <Grid item xs={3} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>ACCEPTANCE CRITERIA</Grid>
+                                  <Grid item xs={1.5} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>RESULT</Grid>
+                                  <Grid item xs={1.25} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>REMARKS</Grid>
 
                                   {/* Table Data Rows */}
                                   {transformedTableData
@@ -377,12 +377,12 @@ export default function Maxpull(props) {
                                     .map((displayRow, i) => (
                                       <Grid key={`data-${pageIndex}-${i}`} container>
                                         <Grid item xs={0.5} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{pageIndex * rowsPerPage + i + 1}</Grid>
-                                        <Grid item xs={3} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.pipeNoMat || <br />}</Grid>
-                                        <Grid item xs={3} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.testDesc || <br />}</Grid>
-                                        <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.refStandard || <br />}</Grid>
-                                        <Grid item xs={2} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.acceptanceCriteria || <br />}</Grid>
-                                        <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.result || <br />}</Grid>
-                                        <Grid item xs={1} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.remarks || <br />}</Grid>
+                                        <Grid item xs={1.75} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.pipeNoMat || <br />}</Grid>
+                                        <Grid item xs={2} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.testDesc || <br />}</Grid>
+                                        <Grid item xs={2} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.refStandard || <br />}</Grid>
+                                        <Grid item xs={3} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.acceptanceCriteria || <br />}</Grid>
+                                        <Grid item xs={1.5} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.result || <br />}</Grid>
+                                        <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{displayRow.remarks || <br />}</Grid>
                                       </Grid>
                                     ))}
 
@@ -390,12 +390,12 @@ export default function Maxpull(props) {
                                   {Array.from({ length: Math.max(0, rowsPerPage - transformedTableData.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage).length) }).map((_, i) => (
                                     <Grid key={`empty-${pageIndex}-${i}`} container>
                                       <Grid item xs={0.5} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={3} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={3} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                                      <Grid item xs={1.75} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
                                       <Grid item xs={2} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                                      <Grid item xs={2} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                                      <Grid item xs={3} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                                      <Grid item xs={1.5} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
                                       <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
-                                      <Grid item xs={1} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
                                     </Grid>
                                   ))}
                                 </Grid>
@@ -405,7 +405,7 @@ export default function Maxpull(props) {
                             {/* "ABOVE RESULTS ARE CONFORMING..." Section */}
                             <Grid container style={{ textAlign: 'left', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '4px', borderRight: '1px solid black' }}>
                               <Grid item xs={0.1}>{<br />}</Grid>
-                              <Grid item xs={11.9}>ABOVE RESULTS ARE CONFORMING TO SPECIFICATION: {getpulltest?.length > 0 ? getpulltest[0]?.SPEC : '  '} & QAPNO:{getpulltest?.length > 0 ? getpulltest[0]?.QAP_NO : '  '}
+                              <Grid item xs={11.9}>ABOVE RESULTS ARE CONFORMING TO SPECIFICATION: {getpulltest?.length > 0 ? getpulltest[0]?.SPEC : '  '} & QAPNO:{getpulltest?.length > 0 ? getpulltest[0]?.QAP_NO + ' ' : '  '}
                                AND FOUND SATISFACTORY .
                               </Grid>
                             </Grid>
@@ -441,6 +441,10 @@ export default function Maxpull(props) {
                               <Grid item xs={12}><br /></Grid>
                               <Grid item xs={12}><br /></Grid>
                               <Grid item xs={12}><br /></Grid>
+                               <Grid item xs={12}><br /></Grid>
+                              <Grid item xs={12}><br /></Grid>
+                               <Grid item xs={12}><br /></Grid>
+                               <Grid item xs={12}><br /></Grid>
                               <Grid item xs={6} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', padding: '2px', textAlign: 'Center' }}> {props?.reviewedBy} <br /> (QC ENGINEER)</Grid>
                               <Grid item xs={6} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', padding: '2px', textAlign: 'Center' }}> TPIA / CLIENT<br /></Grid>
                             </Grid>

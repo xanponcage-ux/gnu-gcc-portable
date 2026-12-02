@@ -30,6 +30,31 @@ shift,
       // ,rmno
     );
   }
+
+    getinternaldata160(
+    plant: any,
+    orderNo: any,
+    item: any,
+    matno: any,
+    crdate: any,
+shift: any,
+    heatno: any,
+    pipeno: any
+    //   ,rmno: any
+  ) {
+    return repository.getinternaldata160(
+      plant,
+      orderNo,
+      item,
+      matno,
+      crdate,
+shift,
+      heatno,
+      pipeno
+      // ,rmno
+    );
+  }
+
   getpanelTest(
     plant: any,
     orderNo: any,

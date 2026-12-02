@@ -833,23 +833,25 @@ export const delayAgency = async (req: Request, res: Response) => {
 };
 
 //Delay Code
-export const delayCode = async (req: Request, res: Response) => {
+export const delayCodeData = async (req: Request, res: Response) => {
   try {
     var plantCode = req.body.plantCode;
     var compCode = req.body.compCode;
     var agency = req.body.agency;
     let process = req.body.p_line;
     let DA = req.body.DA;
+    let sub = req.body.sub;
 
 
     //execute query
     // console.log('DA CONTROLLER',DA);
-    const results: any = await LDLTS08D.delayCode(
+    const results: any = await LDLTS08D.delayCodeData(
       compCode,
       agency,
       plantCode,
       process,
-      DA
+      DA,
+      sub
       // p_line
     );
     const list: any = [];

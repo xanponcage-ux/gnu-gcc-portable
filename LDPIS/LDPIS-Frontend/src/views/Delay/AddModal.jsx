@@ -394,10 +394,23 @@ export default function MaxWidthDialog(props) {
       };
       setLoading(true);
       var url = "api/LDLTS08D/delayAgency";    //Delay Agency
+
+
+      let flag = 'DELY1';
+      console.log(selectedProcessLine?.label);
+      if (selectedProcessLine?.label === 'LCOT - LDP Coating'){
+ flag = "DELY1"
+      } else if (selectedProcessLine?.label === 'LHFW - LDP HFW'){
+         flag = "DELY2"
+      } else {
+        flag = "DELY1"
+      }
       var data = {
-      plantCode: selectedPlant?.value || "0780",
-      // line: value
-      line: value?.substring(0, 4)
+      // plantCode: selectedPlant?.value || "0780",
+            // line: value?.substring(0, 4)
+      plantCode: flag,
+      line: "DELY"
+
               // compCode: serverDetails.Company,
         // locationPlant: serverDetails.Plant,
       };
@@ -437,12 +450,14 @@ export default function MaxWidthDialog(props) {
       };
 
       var url = "api/LDLTS08D/delayCodeData";   //Delay Code
+      console.log(selectedResource.label);
       var data = {
         plantCode: selectedPlant?.value || "0780",
         compCode: serverDetails.Company,
         agency: selectedAgent ? selectedAgent?.value : "",
         p_line: selectedProcessLine ? selectedProcessLine.value : "",
         DA: DA,
+        sub: selectedResource.label ? selectedResource.label.substring(0, 4) : "",
       };
 
 console.log('data',data);

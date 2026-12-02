@@ -84,7 +84,7 @@ postsRoute
   .route("/delayCodeData")
   .post(
     authenticationMiddleware.bearer,
-    controller.delayCode
+    controller.delayCodeData
   );
 
   postsRoute
