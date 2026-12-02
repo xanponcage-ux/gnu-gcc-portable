@@ -1,0 +1,20 @@
+diff --git a/LDPIS/LDPIS-Backend/src/repository/LD0YS001Query.ts b/LDPIS/LDPIS-Backend/src/repository/LD0YS001Query.ts
+index 12f7946..205a217 100644
+--- a/LDPIS/LDPIS-Backend/src/repository/LD0YS001Query.ts
++++ b/LDPIS/LDPIS-Backend/src/repository/LD0YS001Query.ts
+@@ -82,7 +82,14 @@ export const getPipeInfo = async (data: any) => {
+   try {
+     console.log("rmBatch: ", data?.RM_BATCH);
+     let sql = `SELECT LOM_ID_BATCH, LOM_ID_PAR_COIL_NO,LOM_MS_PIECE_ACTL, 
+-    LOM_SEC1, LOM_SEC2,LOM_LENGTH,LOM_ID_ORDER_CUS,
++    (SELECT TO_CHAR(MAX(g.TBP_PROD_DATE), 'DD-MON-YYYY')
++                 FROM V_BARE_PDO g
++                WHERE g.TBP_CD_PROC = 'G'
++                  AND g.TBP_BATCH_NO = t.TBP_BATCH_NO
++                  AND g.TBP_BATCH_PROC_NO = (SELECT MAX(g1.TBP_BATCH_PROC_NO)
++                       FROM V_BARE_PDO g1 WHERE g1.TBP_BATCH_NO = g.TBP_BATCH_NO
++                         AND g1.TBP_CD_PROC = 'G')) AS PROD_DATE_150,
++               LOM_SEC1, LOM_SEC2,LOM_LENGTH,LOM_ID_ORDER_CUS,
+     LOM_ID_ORD_ITEM_CUS,LOM_NO_MATNR,TBP_REMARK,LOM_SEC1 WALL_THICK_END,
+                  TBP_DEPTH_10 DEPTH_MM, TBP_WIDTHS_10 WIDTH_MM,LOM_CD_CURR_PROC CURR_PROC,
+                  (SELECT GEOMETRY

@@ -1,0 +1,24 @@
+diff --git a/LDPIS/LDPIS-Frontend/src/views/Mill/LD16S001.jsx b/LDPIS/LDPIS-Frontend/src/views/Mill/LD16S001.jsx
+index 364b306..31394c2 100644
+--- a/LDPIS/LDPIS-Frontend/src/views/Mill/LD16S001.jsx
++++ b/LDPIS/LDPIS-Frontend/src/views/Mill/LD16S001.jsx
+@@ -867,6 +867,7 @@ export default function TubePlanning() {
+         N_PRC: row.NEXT_PROC || (excelRows.length ? "" : nxtproc) || "",
+         TBP_DIA_END_10:Number(row.TBP_DIA_END_10 || 0),
+         PIPE_NO: row.TBP_BATCH_NO || "",
++        PROD_DATE_150: row.PROD_DATE_150 || "",
+         ASL_NO: row.ASL_NO || "",
+ 
+         FIELD_NO: row.TBP_FLD_NO_130 ?? "",
+@@ -1243,6 +1244,11 @@ export default function TubePlanning() {
+       headerFilter: "input",
+       // width: 80,
+     },
++    {
++      title: "150 Production Date",
++      field: "PROD_DATE_150",
++      headerFilter: "input",
++    },
+     {
+       title: "Pipe No",
+       field: "PIPE_NO",

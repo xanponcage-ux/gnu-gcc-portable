@@ -1,3 +1,4 @@
+import { readUpload, downloadTemplate } from "../readLdUpload";
 import React, { useEffect, useState } from "react";
 // @mui material components
 import Grid from "@mui/material/Grid";
@@ -230,7 +231,40 @@ export default function LDLTS010() {
     setTable(null);
   };
 
+  const [uploadMessage, setUploadMessage] = useState("");
+  const uploadDecisions = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const plant = selectedPlant?.value;
+    if (!plant) { alertify.error("Please select Plant ID"); return; }
+    setLoading(true);
+    setTableData([]);
+    setTable(null);
+    setUploadMessage("");
+    try {
+      const rows = await readUpload(file, ["BATCH_ID"], ["BATCH_ID"], { PIPE_NO: "BATCH_ID" });
+      const { accessToken } = await GetAuthorization();
+      const options = { headers: { Authorization: "Bearer " + accessToken } };
+      const found = [], skipped = [];
+      for (const { BATCH_ID } of rows) {
+        const { data } = await axiosAPI.post("api/LDLTS010/getcoils", { plant, batchId: BATCH_ID }, options);
+        if (!Array.isArray(data)) throw new Error("Invalid lookup response for " + BATCH_ID);
+        const matches = data.filter(row => String(row.BATCH_ID).trim() === BATCH_ID);
+        if (matches.length > 1) throw new Error("Multiple records found for " + BATCH_ID);
+        if (matches.length) found.push({ ...matches[0], DECISION: "PASS" });
+        else skipped.push(BATCH_ID);
+      }
+      setTableData(found);
+      setUploadMessage("Loaded " + found.length + "/" + rows.length + " batches." +
+        (skipped.length ? " Not found or not in HQ: " + skipped.join(", ") : ""));
+    } catch (error) {
+      setUploadMessage(error.response?.data?.message || error.message || "Upload failed");
+    } finally { setLoading(false); }
+  };
+
   const fetchTableData = () => {
+    setUploadMessage("");
     console.log("Inside fetchTableData");
     setLoading(true);
     GetAuthorization().then((token) => {
@@ -502,6 +536,11 @@ export default function LDLTS010() {
       field: "PROD_DT",
       headerFilter: "input",
       headerFilterPlaceholder: "search...",
+    },
+    {
+      title: "150 Production Date",
+      field: "PROD_DATE_150",
+      headerFilter: "input",
     },
     {
       title: "Batch ID",
@@ -828,6 +867,7 @@ export default function LDLTS010() {
   };
 
   const handleClearAll = (newToken = false) => {
+    setUploadMessage("");
     setSelectedPlant([]);
     setBatchId("");
     setMBatch("");
@@ -987,6 +1027,11 @@ export default function LDLTS010() {
                           }} />
                         </Grid>
 
+                        <Grid item xs={12}>
+                          <button type="button" onClick={() => downloadTemplate("LDLTS010_Pipe_Decision", ["BATCH_ID"])}>Excel Template</button>
+                          <input aria-label="Upload pipe decisions" type="file" accept=".xlsx,.xls" disabled={loading} onChange={uploadDecisions} />
+                          <div role="status">{uploadMessage}</div>
+                        </Grid>
                         <Grid item xs={1}>
                           <MDButton
                             style={{ marginTop: "1.5rem" }}

@@ -35,3 +35,15 @@ use query:SELECT TBP_PROD_DATE
                )
 3.
 ```
+
+## December 2 — Internal decision upload and 150 production dates
+
+Select the plant, download the BATCH_ID template, and enter one pipe per row (format IDs as Excel Text for leading zeros). Upload looks up HQ batches, lists skipped IDs, and loads eligible rows with PASS for review. Select rows and save normally. The 150 Production Date column uses the latest process G sequence; missing dates stay blank.
+
+Run from CMD:
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+git pull --ff-only origin main
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\LDPIS\Apply-LD150-To-Office.ps1" -ChangeSet "2026-12-02-decision" -CheckOnly
+```
+After checks pass, repeat the last command without -CheckOnly. Restart/rebuild the backend and frontend as usual. This change set is incremental to 2026-12-02.

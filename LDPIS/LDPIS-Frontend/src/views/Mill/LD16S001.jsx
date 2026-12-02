@@ -867,6 +867,7 @@ export default function TubePlanning() {
         N_PRC: row.NEXT_PROC || (excelRows.length ? "" : nxtproc) || "",
         TBP_DIA_END_10:Number(row.TBP_DIA_END_10 || 0),
         PIPE_NO: row.TBP_BATCH_NO || "",
+        PROD_DATE_150: row.PROD_DATE_150 || "",
         ASL_NO: row.ASL_NO || "",
 
         FIELD_NO: row.TBP_FLD_NO_130 ?? "",
@@ -1242,6 +1243,11 @@ export default function TubePlanning() {
       field: "N_PRC",
       headerFilter: "input",
       // width: 80,
+    },
+    {
+      title: "150 Production Date",
+      field: "PROD_DATE_150",
+      headerFilter: "input",
     },
     {
       title: "Pipe No",

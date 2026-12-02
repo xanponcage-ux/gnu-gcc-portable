@@ -1,0 +1,32 @@
+[
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LD0YS001Query.ts",
+    "Patch": "LD0YS001Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LD16S001Query.ts",
+    "Patch": "LD16S001Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LDLTS010Query.ts",
+    "Patch": "LDLTS010Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD0YS001.jsx",
+    "Patch": "LD0YS001.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD16S001.jsx",
+    "Patch": "LD16S001.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Quality/LDLTS010.jsx",
+    "Patch": "LDLTS010.jsx.patch"
+  }
+]

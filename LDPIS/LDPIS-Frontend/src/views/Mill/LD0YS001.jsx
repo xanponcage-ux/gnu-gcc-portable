@@ -463,6 +463,7 @@ const rejectOnlyDecisionList = [
         const data = {
           PIPEID: new_pipeid,
           SOURCE_PIPE: sourcePipe,
+          PROD_DATE_150: pipeInfo.PROD_DATE_150 || "",
           CURR_PROC: pipeInfo?.CURR_PROC,
           // RESULT: RESULT.value,
           NEXT_STATION: isQualityOperationD(pipeInfo?.CURR_PROC) ? "G" : "F",
@@ -801,6 +802,11 @@ const rejectOnlyDecisionList = [
       headerFilter: "input",
       headerFilterPlaceholder: "search...",
       editor: false,
+    },
+    {
+      title: "150 Production Date",
+      field: "PROD_DATE_150",
+      headerFilter: "input",
     },
     {
       title: "Pipe Id",

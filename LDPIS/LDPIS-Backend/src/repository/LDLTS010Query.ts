@@ -16,7 +16,14 @@ export const getCoils = async (data: any) => {
        LOM_TDC_ACTL TDC, LOM_CD_EPA PLANT, LOM_NO_MATNR MAT_NO,
        LOM_PLANNED_PROC PLAN_PROC, LOM_PASSED_PROC PASS_PROC, LOM_SAMPL_TAG SAMPLE_TAG,
        LOM_TAGGED_BATCH TAGGED_BATCH,
-       (SELECT a.TBP_ASL_NO_80 FROM V_BARE_PDO a
+       (SELECT TO_CHAR(MAX(g.TBP_PROD_DATE), 'DD-MON-YYYY')
+                 FROM V_BARE_PDO g
+                WHERE g.TBP_CD_PROC = 'G'
+                  AND g.TBP_BATCH_NO = p.LOM_ID_BATCH
+                  AND g.TBP_BATCH_PROC_NO = (SELECT MAX(g1.TBP_BATCH_PROC_NO)
+                       FROM V_BARE_PDO g1 WHERE g1.TBP_BATCH_NO = g.TBP_BATCH_NO
+                         AND g1.TBP_CD_PROC = 'G')) AS PROD_DATE_150,
+               (SELECT a.TBP_ASL_NO_80 FROM V_BARE_PDO a
          WHERE a.TBP_BATCH_NO = LOM_ID_BATCH AND a.TBP_PLANT_CD = LOM_CD_EPA
            AND a.TBP_CD_PROC = '8'
            AND a.TBP_BATCH_PROC_NO = (SELECT MAX(x.TBP_BATCH_PROC_NO) FROM V_BARE_PDO x
@@ -28,7 +35,7 @@ export const getCoils = async (data: any) => {
            AND f.TBP_BATCH_PROC_NO = (SELECT MAX(x.TBP_BATCH_PROC_NO) FROM V_BARE_PDO x
              WHERE x.TBP_BATCH_NO = f.TBP_BATCH_NO AND x.TBP_PLANT_CD = f.TBP_PLANT_CD AND x.TBP_CD_PROC = 'E')
            AND ROWNUM = 1) AS FIELD_NO
-       FROM V_LDP_PRODN
+       FROM V_LDP_PRODN p
        WHERE LOM_CD_EPA = :plant AND LOM_CD_STATUS = :status`;
 
     const binds: any = { plant: String(data.plant ?? "").trim(), status: "HQ" };

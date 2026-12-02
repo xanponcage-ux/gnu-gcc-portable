@@ -1,0 +1,24 @@
+diff --git a/LDPIS/LDPIS-Frontend/src/views/Mill/LD0YS001.jsx b/LDPIS/LDPIS-Frontend/src/views/Mill/LD0YS001.jsx
+index e409ba7..97f6b9e 100644
+--- a/LDPIS/LDPIS-Frontend/src/views/Mill/LD0YS001.jsx
++++ b/LDPIS/LDPIS-Frontend/src/views/Mill/LD0YS001.jsx
+@@ -463,6 +463,7 @@ const rejectOnlyDecisionList = [
+         const data = {
+           PIPEID: new_pipeid,
+           SOURCE_PIPE: sourcePipe,
++          PROD_DATE_150: pipeInfo.PROD_DATE_150 || "",
+           CURR_PROC: pipeInfo?.CURR_PROC,
+           // RESULT: RESULT.value,
+           NEXT_STATION: isQualityOperationD(pipeInfo?.CURR_PROC) ? "G" : "F",
+@@ -802,6 +803,11 @@ const rejectOnlyDecisionList = [
+       headerFilterPlaceholder: "search...",
+       editor: false,
+     },
++    {
++      title: "150 Production Date",
++      field: "PROD_DATE_150",
++      headerFilter: "input",
++    },
+     {
+       title: "Pipe Id",
+       field: "PIPEID",
