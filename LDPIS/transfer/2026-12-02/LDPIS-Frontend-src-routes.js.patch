@@ -1,0 +1,25 @@
+diff --git a/LDPIS/LDPIS-Frontend/src/routes.js b/LDPIS/LDPIS-Frontend/src/routes.js
+index e6da77c..5ac61d6 100644
+--- a/LDPIS/LDPIS-Frontend/src/routes.js
++++ b/LDPIS/LDPIS-Frontend/src/routes.js
+@@ -30,6 +30,7 @@ import LDSM021 from "views/DataExchange/LDSM021";
+ import LDSM022 from "views/DataExchange/LDSM022";
+ import LD01S007 from "views/Planning/LD01S007";
+ import LD01S009 from "views/Planning/LD01S009";
++import LD01S012 from "views/Planning/LD01S012";
+ import LDSM032 from "views/Planning/LDSM032";
+ import LDSM034 from "views/Quality/LDSM034";
+ import LDSM067 from "views/Quality/LDSM067";
+@@ -248,6 +249,12 @@ const routes = [
+             route: "/LD01S009",
+             component: <LD01S009 />,
+           },
++          {
++            name: "Internal WIP Linking/De-Linking",
++            route: "/LD01S012",
++            component: <LD01S012 />,
++          },
++
+         ],
+       },
+     ],

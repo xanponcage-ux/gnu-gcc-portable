@@ -45,3 +45,15 @@ git pull --ff-only origin main
 ```
 
 Run the final command after preview succeeds. Default OfficeRoot: D:\LDP UAT MAY. Restart the backend after applying new route files.
+
+## 2026-12-02 — Rebuilt against the refreshed office source
+
+Use this change set instead of December 1 for the refreshed office checkout. In CMD:
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+git pull --ff-only origin main
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\LDPIS\Apply-LD150-To-Office.ps1" -ChangeSet "2026-12-02" -CheckOnly
+```
+
+After the preview passes, repeat the last command without -CheckOnly. Restart the backend for LD01S012.

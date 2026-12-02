@@ -1,3 +1,4 @@
+import { readUpload, downloadTemplate } from "../readLdUpload";
 import React, { useEffect, useState, useRef } from "react";
 
 // @mui material components
@@ -62,6 +63,41 @@ export default function TubePlanning() {
   const [custName, setCustName] = useState("");
 
   const [SHIFT_DATE, setSHIFT_DATE] = useState(null);
+  const [excelRows, setExcelRows] = useState([]);
+  const [excelMessage, setExcelMessage] = useState("");
+  const uploadFields = ["PIPE_NO", "INSPECT_NAME", "REMARKS", "INT_FIELD_NO", "ROUGHNESS", "DFT_F1", "DFT_F2", "DFT_F3", "DFT_F4", "DFT_T1", "DFT_T2", "DFT_T3", "DFT_T4", "CUT_F", "CUT_T", "VISUAL", "OLT_W1", "FINAL_STATION", "OLT_TESTB1", "OLT_TESTB2", "OLT_TESTB3"];
+  const uploadTextFields = ["PIPE_NO", "INSPECT_NAME", "REMARKS", "INT_FIELD_NO", "VISUAL", "FINAL_STATION"];
+  const clearExcelUpload = () => {
+    setExcelRows([]);
+    setExcelMessage("");
+    setThickTable([]);
+    setSelectedThickTable(null);
+  };
+  const handleExcelUpload = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    clearExcelUpload();
+    setLoading(true);
+    try {
+      const rows = await readUpload(file, ["PIPE_NO"], uploadFields);
+      for (const row of rows) {
+        for (const field of uploadFields) {
+          if (row[field] && !uploadTextFields.includes(field) && !Number.isFinite(Number(row[field]))) {
+            throw new Error("Invalid number in " + field + " for pipe " + row.PIPE_NO);
+          }
+        }
+      }
+      setExcelRows(rows);
+      setExcelMessage("Loaded " + rows.length + " pipes. Set required form values, dates and shift, then Fill Data. Excel pipes take priority; nonblank Excel values override the form.");
+    } catch (error) {
+      setExcelMessage(error.message);
+      alertify.error(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const [selectedShift, setSelectedShift] = useState(null);
 
   const [nxtproc, setNxtproc] = useState("");
@@ -748,7 +784,7 @@ export default function TubePlanning() {
       const hasOrderNo = Boolean(String(ordNo || "").trim());
       const hasOrderItem = Boolean(String(ordItem || "").trim());
 
-      if (!hasPipeNo && !hasOrderNo && !hasOrderItem) {
+      if (!excelRows.length && !hasPipeNo && !hasOrderNo && !hasOrderItem) {
         alertify.error(
           "Please select Pipe No or enter both Order No and Order Item"
         );
@@ -756,7 +792,7 @@ export default function TubePlanning() {
         return;
       }
 
-      if (!hasPipeNo && hasOrderNo !== hasOrderItem) {
+      if (!excelRows.length && !hasPipeNo && hasOrderNo !== hasOrderItem) {
         alertify.error("Both Order No and Order Item are required");
         setLoading(false);
         return;
@@ -792,13 +828,28 @@ export default function TubePlanning() {
 
       };
 
-      const response = await axiosAPI.post(
-        "api/LD16S001/getFillData",
-        requestData,
-        defaultOptions
-      );
+      let response;
+      if (excelRows.length) {
+        const data = [];
+        const skipped = [];
+        for (const uploaded of excelRows) {
+          const fetched = await axiosAPI.post("api/LD16S001/getFillData", {
+            STATUS: "HC", PIPE_NO: uploaded.PIPE_NO, RM_BATCH: "", ORDNO: "", ORDITEM: ""
+          }, defaultOptions);
+          if (!Array.isArray(fetched.data)) throw new Error("Invalid pipe lookup response.");
+          const matches = fetched.data.filter(row => String(row.TBP_BATCH_NO).trim() === uploaded.PIPE_NO);
+          if (!matches.length) { skipped.push(uploaded.PIPE_NO); continue; }
+          if (matches.length !== 1) throw new Error("Multiple records found for pipe " + uploaded.PIPE_NO);
+          data.push(matches[0]);
+        }
+        response = {status: 200, data};
+        setExcelMessage("Fetched " + data.length + "/" + excelRows.length + " pipes." +
+          (skipped.length ? " Not found or not eligible: " + skipped.join(", ") : ""));
+      } else {
+        response = await axiosAPI.post("api/LD16S001/getFillData", requestData, defaultOptions);
+      }
 
-      if (response.status !== 200 || !response.data) {
+      if (response.status !== 200 || !Array.isArray(response.data)) {
         throw new Error("Invalid response from API");
       }
 
@@ -813,7 +864,7 @@ export default function TubePlanning() {
 
       const tableRows = response.data.map((row) => ({
         C_PRC: nxtproc2 || "",
-        N_PRC: row.NEXT_PROC || nxtproc || "",
+        N_PRC: row.NEXT_PROC || (excelRows.length ? "" : nxtproc) || "",
         TBP_DIA_END_10:Number(row.TBP_DIA_END_10 || 0),
         PIPE_NO: row.TBP_BATCH_NO || "",
         ASL_NO: row.ASL_NO || "",
@@ -874,6 +925,15 @@ export default function TubePlanning() {
         TBP_BATCH_NO: row.TBP_BATCH_NO || "",
       }));
 
+      const uploadedByPipe = new Map(excelRows.map(row => [row.PIPE_NO, row]));
+      for (const row of tableRows) {
+        const uploaded = uploadedByPipe.get(String(row.PIPE_NO).trim());
+        if (uploaded) {
+          for (const field of uploadFields) {
+            if (field !== "PIPE_NO" && uploaded[field]) row[field] = uploaded[field];
+          }
+        }
+      }
       setThickTable(tableRows);
     } catch (error) {
       console.error(error);
@@ -1855,7 +1915,7 @@ export default function TubePlanning() {
                           >
                             Inspector *
                           </MDTypography>
-                          <MDInput
+                          <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text"
                             name="inspectorname"
                             value={inspectorname}
                             onChange={(e) => {
@@ -2223,7 +2283,7 @@ export default function TubePlanning() {
                           >
                             Remarks *
                           </MDTypography>
-                          <MDInput
+                          <MDInput sx={{ backgroundColor: "#fff4e5" }} type="text"
                             name="remarks"
                             value={remarks}
                             onChange={(e) => {
@@ -2234,6 +2294,12 @@ export default function TubePlanning() {
                         </Grid>
 
                         <Grid item xs={1}>
+                          <div style={{ marginTop: "1rem" }}>
+                            <input aria-label="Upload inspection Excel" type="file" accept=".xlsx,.xls" disabled={loading} onChange={handleExcelUpload} />
+                            <button type="button" disabled={loading} onClick={() => downloadTemplate("LD16S001_Inspection", uploadFields)}>Excel Template</button>
+                            <button type="button" disabled={loading} onClick={clearExcelUpload}>Clear Excel</button>
+                            <div role="status">{excelMessage}</div>
+                          </div>
                           <MDButton
                             style={{ marginTop: "1.5rem" }}
                             size="small"
