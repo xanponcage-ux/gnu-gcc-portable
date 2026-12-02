@@ -27,7 +27,6 @@ use query:SELECT TBP_PROD_DATE
              FROM v_bare_pdo t
              WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no --(main query batch no)
-               AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
