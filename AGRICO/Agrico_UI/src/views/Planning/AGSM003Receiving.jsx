@@ -84,7 +84,7 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
   useEffect(() => {
     setSelectedCount(0);
     if (!result.rows.length) return;
-    const selectable = filters.view === "intransit" && !readOnly;
+    const selectable = filters.view === "intransit";
     const fields = [...new Set([
       ...Object.keys(fieldTitles).filter(field => result.columns.includes(field)),
       ...result.columns,
@@ -102,7 +102,7 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     }));
     if (selectable) columns.unshift({
       formatter: "rowSelection", titleFormatter: "rowSelection", hozAlign: "center",
-      headerSort: false, width: 45, cellClick: (event, cell) => cell.getRow().toggleSelect(),
+      download: false, headerSort: false, frozen: true, width: 45,
     });
     const instance = new Tabulator(tableElement.current, {
       data: result.rows, columns, height: 420, layout: "fitDataFill",
@@ -114,7 +114,7 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
       table.current = null;
       instance.destroy();
     };
-  }, [result, filters, readOnly]);
+  }, [result, filters]);
 
   const changeFilter = (field, value) => {
     setFilters({ ...filters, [field]: value });
@@ -225,6 +225,9 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
                   <MDButton color="info" size="small" onClick={save} disabled={busy || readOnly}>
                     Save selected rows
                   </MDButton>
+                )}
+                {filters.view === "intransit" && readOnly && (
+                  <MDTypography variant="caption" display="block">Read-only access: you can select rows, but cannot save.</MDTypography>
                 )}
                 <MDTypography variant="body2" role="status" color={failed ? "error" : "success"}>{message}</MDTypography>
                 <MDTypography variant="caption">

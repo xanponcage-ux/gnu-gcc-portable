@@ -1,0 +1,160 @@
+{
+  "hunks": [
+    [
+      [
+        " ",
+        "  useEffect(() => {"
+      ],
+      [
+        " ",
+        "    setSelectedCount(0);"
+      ],
+      [
+        " ",
+        "    if (!result.rows.length) return;"
+      ],
+      [
+        "-",
+        "    const selectable = filters.view === \"intransit\" && !readOnly;"
+      ],
+      [
+        "+",
+        "    const selectable = filters.view === \"intransit\";"
+      ],
+      [
+        " ",
+        "    const fields = [...new Set(["
+      ],
+      [
+        " ",
+        "      ...Object.keys(fieldTitles).filter(field => result.columns.includes(field)),"
+      ],
+      [
+        " ",
+        "      ...result.columns,"
+      ]
+    ],
+    [
+      [
+        " ",
+        "      } : {}),"
+      ],
+      [
+        " ",
+        "    }));"
+      ],
+      [
+        " ",
+        "    if (selectable) columns.unshift({"
+      ],
+      [
+        "-",
+        "      formatter: \"rowSelection\", titleFormatter: \"rowSelection\", hozAlign: \"center\","
+      ],
+      [
+        "-",
+        "      headerSort: false, width: 45, cellClick: (event, cell) => cell.getRow().toggleSelect(),"
+      ],
+      [
+        "+",
+        "      formatter: \"rowSelection\", titleFormatter: \"rowSelection\", hozAlign: \"center\","
+      ],
+      [
+        "+",
+        "      download: false, headerSort: false, frozen: true, width: 45,"
+      ],
+      [
+        " ",
+        "    });"
+      ],
+      [
+        " ",
+        "    const instance = new Tabulator(tableElement.current, {"
+      ],
+      [
+        " ",
+        "      data: result.rows, columns, height: 420, layout: \"fitDataFill\","
+      ]
+    ],
+    [
+      [
+        " ",
+        "      table.current = null;"
+      ],
+      [
+        " ",
+        "      instance.destroy();"
+      ],
+      [
+        " ",
+        "    };"
+      ],
+      [
+        "-",
+        "  }, [result, filters, readOnly]);"
+      ],
+      [
+        "+",
+        "  }, [result, filters]);"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        " ",
+        "  const changeFilter = (field, value) => {"
+      ],
+      [
+        " ",
+        "    setFilters({ ...filters, [field]: value });"
+      ]
+    ],
+    [
+      [
+        " ",
+        "                    Save selected rows"
+      ],
+      [
+        " ",
+        "                  </MDButton>"
+      ],
+      [
+        " ",
+        "                )}"
+      ],
+      [
+        "-",
+        "                <MDTypography variant=\"body2\" role=\"status\" color={failed ? \"error\" : \"success\"}>{message}</MDTypography>"
+      ],
+      [
+        "+",
+        "                {filters.view === \"intransit\" && readOnly && ("
+      ],
+      [
+        "+",
+        "                  <MDTypography variant=\"caption\" display=\"block\">Read-only access: you can select rows, but cannot save.</MDTypography>"
+      ],
+      [
+        "+",
+        "                )}"
+      ],
+      [
+        "+",
+        "                <MDTypography variant=\"body2\" role=\"status\" color={failed ? \"error\" : \"success\"}>{message}</MDTypography>"
+      ],
+      [
+        " ",
+        "                <MDTypography variant=\"caption\">"
+      ],
+      [
+        " ",
+        "                  {busy ? \"Loading...\" : `${result.rows.length} rows; ${selectedCount} selected`}"
+      ],
+      [
+        " ",
+        "                </MDTypography>"
+      ]
+    ]
+  ]
+}

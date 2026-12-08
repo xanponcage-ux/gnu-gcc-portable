@@ -22,7 +22,7 @@ export interface ReceivingRow {
 export const getReceivingCoils = async (filters: ReceivingFilters) => {
   // V_* names are the existing Agrico synonyms, not database views.
   let sql = filters.view === "received"
-    ? "SELECT * FROM V_INPUT_COIL_AG WHERE EIC_CD_EPA = :Plant"
+    ? "SELECT * FROM V_INPUT_COIL_AG WHERE EIC_READ_FLAG NOT LIKE 'N' AND EIC_CD_EPA = :Plant"
     : "SELECT * FROM V_INPUT_COIL_INT_AG WHERE EIC_READ_FLAG = 'N' AND EIC_CD_EPA = :Plant";
   const binds: any = { Plant: filters.Plant };
   if (filters.invoiceDate) {

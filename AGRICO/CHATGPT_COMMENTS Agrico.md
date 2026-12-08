@@ -119,3 +119,16 @@ A live Oracle integration test and the complete office application builds still 
 
 For the office check: open AGSM003, double-click an invoice, select a subset and save. Confirm that one ten-digit transaction is used for that subset, the procedure runs once, the success message appears, and the received coils are visible from `V_INPUT_COIL_AG`. Also verify that an account with read-only access still cannot save.
 
+
+## 2026-12-08 — AGSM003 row selection and Received filter correction
+
+- In-transit uses the same frozen first-column Tabulator row-selection and select-all formatters as the other Agrico screens. Checkboxes are visible for both read-write and read-only users; Save remains disabled and guarded for read-only users. Received is not selectable.
+- Received uses `V_INPUT_COIL_AG WHERE EIC_READ_FLAG NOT LIKE 'N' AND EIC_CD_EPA = :Plant`; In-transit and the save-side unread-record validation are unchanged. Oracle `NOT LIKE` excludes NULL flags.
+- The existing seven-file bundle is intentionally unchanged. If you have not applied it, apply `2026-12-08-agsm003` first. Then apply the two-file follow-up from Windows CMD after updating the rough checkout to latest main:
+
+```cmd
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-08-agsm003-selection
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-08-agsm003-selection
+```
+
+Static checks and forward/repeated patch checks passed; actual browser interaction, full application builds and live Oracle verification remain to be performed in the office environment.

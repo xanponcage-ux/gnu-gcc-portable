@@ -1,0 +1,17 @@
+{
+  "changeSet": "2026-12-08-agsm003-selection",
+  "files": [
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM003Receiving.jsx",
+      "Patch": "01-AGSM003Receiving.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM003ReceivingQuery.ts",
+      "Patch": "02-AGSM003ReceivingQuery.json",
+      "NewFile": false
+    }
+  ]
+}
