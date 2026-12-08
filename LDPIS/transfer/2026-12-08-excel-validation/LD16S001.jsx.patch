@@ -29,16 +29,13 @@ diff --git a/LDPIS/LDPIS-Frontend/src/views/Mill/LD16S001.jsx b/LDPIS/LDPIS-Fron
        ) {
          alertify.error("All fields marked * are mandatory. Kindly fill.");
          setLoading(false);
-@@ -879,7 +881,7 @@
+@@ -879,12 +881,12 @@
  
          ROUGHNESS: roughness || "",
  
 -        DFT_F1: dftF1 || "",
 +        DFT_F1: dftF1 ?? "",
          DFT_F2: dftF2 || "",
-         DFT_F3: dftF3 || "",
-         DFT_F4: dftF4 || "",
-@@ -884,7 +886,7 @@
          DFT_F3: dftF3 || "",
          DFT_F4: dftF4 || "",
  

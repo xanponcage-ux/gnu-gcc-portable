@@ -1843,12 +1843,6 @@ export default function TubePlanning() {
                         </Grid>
 
                         <Grid item xs={1}>
-                          <div style={{ marginTop: "1rem" }}>
-                            <input aria-label="Upload inspection Excel" type="file" accept=".xlsx,.xls" disabled={loading} onChange={handleExcelUpload} />
-                            <button type="button" disabled={loading} onClick={() => downloadTemplate("LD14S001_Inspection", uploadFields)}>Excel Template</button>
-                            <button type="button" disabled={loading} onClick={clearExcelUpload}>Clear Excel</button>
-                            <div role="status">{excelMessage}</div>
-                          </div>
                           <MDButton
                             style={{ marginTop: "1.5rem" }}
                             size="small"
@@ -1857,6 +1851,18 @@ export default function TubePlanning() {
                           >
                             Fill Data
                           </MDButton>
+                        </Grid>
+                        <Grid item xs={12}>
+                          <MDTypography variant="body2">Upload inspection Excel. Blank inspection cells use screen defaults.</MDTypography>
+                          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px" }}>
+                            <input aria-label="Upload inspection Excel" type="file" accept=".xlsx,.xls"
+                              disabled={loading} onChange={handleExcelUpload} style={{ maxWidth: "100%" }} />
+                            <MDButton size="small" color="info" disabled={loading}
+                              onClick={() => downloadTemplate("LD14S001_Inspection", uploadFields)}>Download Template</MDButton>
+                            <MDButton size="small" color="secondary" disabled={loading}
+                              onClick={clearExcelUpload}>Clear Upload</MDButton>
+                            <div role="status" title={excelMessage} style={{ flex: "1 1 180px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.75rem" }}>{excelMessage}</div>
+                          </div>
                         </Grid>
                         <Grid item xs={12}><MDTypography variant="caption"><span style={{backgroundColor:"#dac292",padding:"2px 6px"}}>Text field</span>{"  "}<span style={{backgroundColor:"#fff",border:"1px solid #ccc",padding:"2px 6px"}}>Numeric field</span></MDTypography></Grid>
                       </Grid>
