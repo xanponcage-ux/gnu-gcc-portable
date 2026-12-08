@@ -5,7 +5,7 @@ import oracledb from "oracledb";
 
 export const GetProcess = async (Plant: any) => {
   try {
-    let sql = `Select EPL_CD_PROCESS, EPL_CD_PROCESS||' - '||EPL_PROC_LINE_DESC EPL_PROC_LINE_DESC FROM AGRIDBA.V_EPA_PROC_LINE_AG WHERE EPL_CD_EPA= :0 AND EPL_CD_PROCESS <>'V' ORDER BY EPL_NO_PROC_SEQ, EPL_CD_PROCESS`;
+    let sql = `Select EPL_CD_PROCESS, EPL_CD_PROCESS||' - '||EPL_PROC_LINE_DESC EPL_PROC_LINE_DESC FROM AGRIDBA.T_EPA_PROC_LINE_AG WHERE EPL_CD_EPA= :0 AND EPL_CD_PROCESS <>'V' ORDER BY EPL_NO_PROC_SEQ, EPL_CD_PROCESS`;
     let binds = [`${Plant}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
@@ -15,7 +15,7 @@ export const GetProcess = async (Plant: any) => {
 
 export const getMatGrp = async (Plant: any) => {
   try {
-    var sql = `select distinct(ENC_PRINT_SPEC) MAT_GRP from AGRIDBA.V_END_CUST_ORD_EPA_AG WHERE ENC_CD_EPA=:plant AND ENC_PRINT_SPEC IS NOT NULL`;
+    var sql = `select distinct(ENC_PRINT_SPEC) MAT_GRP from AGRIDBA.T_END_CUST_ORD_EPA_AG WHERE ENC_CD_EPA=:plant AND ENC_PRINT_SPEC IS NOT NULL`;
 
     let binds = {
       plant: Plant,
@@ -65,7 +65,7 @@ export const getProdInqData = async (
                     SELECT
                         substr(cd_desc, 1, 18)
                     FROM
-                        AGRIDBA.V_CODES_AG
+                        AGRIDBA.T_CODES_AG
                     WHERE
                         cd_type = 'EPA196'
                         AND cd_value = eom_cd_epa
@@ -81,7 +81,7 @@ export const getProdInqData = async (
             SELECT
                 cd_desc
             FROM
-                AGRIDBA.V_CODES_AG
+                AGRIDBA.T_CODES_AG
             WHERE
                 cd_value = eom_cd_status
                 AND cd_type = 'E0001'
@@ -115,7 +115,7 @@ export const getProdInqData = async (
             SELECT
                 enc_order_type
             FROM
-                AGRIDBA.V_END_CUST_ORD_EPA_AG
+                AGRIDBA.T_END_CUST_ORD_EPA_AG
             WHERE
                 enc_cd_epa = eom_cd_epa
                 AND enc_id_order = eom_id_order_cus
@@ -128,7 +128,7 @@ export const getProdInqData = async (
             SELECT
                 enc_cust_name
             FROM
-                AGRIDBA.V_END_CUST_ORD_EPA_AG
+                AGRIDBA.T_END_CUST_ORD_EPA_AG
             WHERE
                 enc_cd_epa = eom_cd_epa
                 AND enc_id_order = eom_id_order_cus
@@ -138,7 +138,7 @@ export const getProdInqData = async (
             SELECT
                 enc_no_tracking
             FROM
-                AGRIDBA.V_END_CUST_ORD_EPA_AG
+                AGRIDBA.T_END_CUST_ORD_EPA_AG
             WHERE
                 enc_cd_epa = eom_cd_epa
                 AND enc_id_order = eom_id_order_cus
@@ -164,7 +164,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_cd_qlty_actl
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -173,7 +173,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_tdc_actl
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -182,7 +182,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_sec1
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -191,7 +191,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_sec2
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -200,7 +200,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_ms_piece_actl
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -209,7 +209,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_mk_customer
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -220,7 +220,7 @@ export const getProdInqData = async (
             SELECT
                 enc_ship_to_prty_desc
             FROM
-                AGRIDBA.V_END_CUST_ORD_EPA_AG
+                AGRIDBA.T_END_CUST_ORD_EPA_AG
             WHERE
                 enc_cd_epa = eom_cd_epa
                 AND enc_id_order = eom_id_order_cus
@@ -233,7 +233,7 @@ export const getProdInqData = async (
             SELECT
                 maktx
             FROM
-                AGRIDBA.V_MAKT_AG
+                AGRIDBA.T_MAKT_AG
             WHERE
                 mandt = '600'
                 AND matnr = eom_no_matnr
@@ -242,7 +242,7 @@ export const getProdInqData = async (
             SELECT
                 nvl(length, 0)
             FROM
-                AGRIDBA.V_YMPCT_TUB_MATL_AG
+                AGRIDBA.T_YMPCT_TUB_MATL_AG
             WHERE
                 mandt = '600'
                 AND matnr = b.ewi_sfg_matnr
@@ -253,7 +253,7 @@ export const getProdInqData = async (
             SELECT
                 maktx
             FROM
-                AGRIDBA.V_YMPCT_TUB_MATL_AG
+                AGRIDBA.T_YMPCT_TUB_MATL_AG
             WHERE
                 mandt = '600'
                 AND matnr = b.ewi_sfg_matnr
@@ -262,7 +262,7 @@ export const getProdInqData = async (
             SELECT
                 SUM(eom_ms_gross_cal)
             FROM
-                AGRIDBA.V_EPA_PRODN_AG d
+                AGRIDBA.T_EPA_PRODN_AG d
             WHERE
                 eom_cd_epa = c.eom_cd_epa
                 AND eom_id_batch = c.eom_id_batch
@@ -271,7 +271,7 @@ export const getProdInqData = async (
                     SELECT
                         substr(cd_desc, 1, 18)
                     FROM
-                        AGRIDBA.V_CODES_AG
+                        AGRIDBA.T_CODES_AG
                     WHERE
                         cd_type = 'EPA196'
                         AND cd_value = d.eom_cd_epa
@@ -282,7 +282,7 @@ export const getProdInqData = async (
             SELECT
                 SUM(eom_ms_gross_cal)
             FROM
-                AGRIDBA.V_EPA_PRODN_AG d
+                AGRIDBA.T_EPA_PRODN_AG d
             WHERE
                 eom_cd_epa = c.eom_cd_epa
                 AND eom_id_batch = c.eom_id_batch
@@ -291,7 +291,7 @@ export const getProdInqData = async (
                     SELECT
                         substr(cd_desc, 1, 18)
                     FROM
-                        AGRIDBA.V_CODES_AG
+                        AGRIDBA.T_CODES_AG
                     WHERE
                         cd_type = 'EPA196'
                         AND cd_value = d.eom_cd_epa
@@ -302,7 +302,7 @@ export const getProdInqData = async (
             SELECT
                 SUM(eom_ms_gross_cal)
             FROM
-                AGRIDBA.V_EPA_PRODN_AG d
+                AGRIDBA.T_EPA_PRODN_AG d
             WHERE
                 eom_cd_epa = c.eom_cd_epa
                 AND eom_id_batch = c.eom_id_batch
@@ -311,7 +311,7 @@ export const getProdInqData = async (
                     SELECT
                         substr(cd_desc, 1, 18)
                     FROM
-                        AGRIDBA.V_CODES_AG
+                        AGRIDBA.T_CODES_AG
                     WHERE
                         cd_type = 'EPA196'
                         AND cd_value = d.eom_cd_epa
@@ -326,7 +326,7 @@ export const getProdInqData = async (
             SELECT
                 maktx
             FROM
-                AGRIDBA.V_MAKT_AG
+                AGRIDBA.T_MAKT_AG
             WHERE
                 mandt = '600'
                 AND matnr = ewi_sfg_matnr
@@ -336,7 +336,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_no_matnr
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -344,7 +344,7 @@ export const getProdInqData = async (
             SELECT
                 eom_no_matnr
             FROM
-                AGRIDBA.V_EPA_PRODN_AG
+                AGRIDBA.T_EPA_PRODN_AG
             WHERE
                 eom_id_batch = c.EOM_ID_BATCH
         )
@@ -352,7 +352,7 @@ export const getProdInqData = async (
             SELECT DISTINCT
                 eic_no_matnr
             FROM
-                AGRIDBA.V_INPUT_COIL_AG
+                AGRIDBA.T_INPUT_COIL_AG
             WHERE
                 eic_cd_epa = epr_cd_epa
                 AND eic_id_coil = eom_id_first_par
@@ -362,7 +362,7 @@ export const getProdInqData = async (
             SELECT
                 maktx
             FROM
-                AGRIDBA.V_MAKT_AG
+                AGRIDBA.T_MAKT_AG
             WHERE
                 mandt = '600'
                 AND matnr = (
@@ -371,7 +371,7 @@ export const getProdInqData = async (
                                 SELECT DISTINCT
                                     eic_no_matnr
                                 FROM
-                                    AGRIDBA.V_INPUT_COIL_AG
+                                    AGRIDBA.T_INPUT_COIL_AG
                                 WHERE
                                     eic_cd_epa = epr_cd_epa
                                     AND eic_id_coil = eom_id_first_par
@@ -380,7 +380,7 @@ export const getProdInqData = async (
                                 SELECT
                                     eom_no_matnr
                                 FROM
-                                    AGRIDBA.V_EPA_PRODN_AG
+                                    AGRIDBA.T_EPA_PRODN_AG
                                 WHERE
                                     eom_id_batch = c.EOM_ID_BATCH
                                     AND ROWNUM = 1
@@ -389,7 +389,7 @@ export const getProdInqData = async (
                                 SELECT DISTINCT
                                     eic_no_matnr
                                 FROM
-                                    AGRIDBA.V_INPUT_COIL_AG
+                                    AGRIDBA.T_INPUT_COIL_AG
                                 WHERE
                                     eic_cd_epa = epr_cd_epa
                                     AND eic_id_coil = eom_id_first_par
@@ -406,7 +406,7 @@ export const getProdInqData = async (
             SELECT
                 maktx
             FROM
-                AGRIDBA.V_MAKT_AG
+                AGRIDBA.T_MAKT_AG
             WHERE
                 mandt = '600'
                 AND matnr = (
@@ -420,7 +420,7 @@ export const getProdInqData = async (
               SELECT
                   enc_no_matnr
               FROM
-                  AGRIDBA.V_END_CUST_ORD_EPA_AG
+                  AGRIDBA.T_END_CUST_ORD_EPA_AG
               WHERE
                   enc_cd_epa = eom_cd_epa
                   AND enc_id_order = eom_id_order_cus
@@ -430,14 +430,14 @@ export const getProdInqData = async (
               SELECT
                   maktx
               FROM
-                  AGRIDBA.V_MAKT_AG
+                  AGRIDBA.T_MAKT_AG
               WHERE
                   mandt = '600'
                   AND matnr = (
                       SELECT
                           enc_no_matnr
                       FROM
-                          AGRIDBA.V_END_CUST_ORD_EPA_AG
+                          AGRIDBA.T_END_CUST_ORD_EPA_AG
                       WHERE
                           enc_cd_epa = eom_cd_epa
                           AND enc_id_order = eom_id_order_cus
@@ -449,7 +449,7 @@ export const getProdInqData = async (
             SELECT
                 pph_product
             FROM
-                AGRIDBA.V_EPA_PROC_PATH_AG
+                AGRIDBA.T_EPA_PROC_PATH_AG
             WHERE
                 pph_cd_epa = eom_cd_epa
                 AND pph_cd_proc_path = eom_planned_proc
@@ -460,7 +460,7 @@ export const getProdInqData = async (
             SELECT
                 eic_ms_gross_actl
             FROM
-                AGRIDBA.V_INPUT_COIL_AG d
+                AGRIDBA.T_INPUT_COIL_AG d
             WHERE
                 c.eom_id_first_par = d.eic_id_coil
         ) mother_batch_wt,
@@ -477,13 +477,13 @@ export const getProdInqData = async (
                EOM_OPER_COMMENT OP_REMARK,
                EOM_SCRAP_REMARKS COMM_REMARK,
                ENC_PRINT_SPEC MatGrp,
-               NVL ((SELECT spec FROM AGRIDBA.V_YMPCT_TUB_MATL_AG WHERE mandt = '600' AND matnr = eom_no_matnr AND ROWNUM = 1), '') spec,
-               (SELECT  EIC_TDC_ACTL FROM AGRIDBA.V_INPUT_COIL_AG WHERE eic_cd_epa = epr_cd_epa AND eic_id_coil = eom_id_first_par) EIC_TDC_ACTL
+               NVL ((SELECT spec FROM AGRIDBA.T_YMPCT_TUB_MATL_AG WHERE mandt = '600' AND matnr = eom_no_matnr AND ROWNUM = 1), '') spec,
+               (SELECT  EIC_TDC_ACTL FROM AGRIDBA.T_INPUT_COIL_AG WHERE eic_cd_epa = epr_cd_epa AND eic_id_coil = eom_id_first_par) EIC_TDC_ACTL
                FROM
-        AGRIDBA.V_EPA_LINE_PRODN_AG   a,
-        AGRIDBA.V_WORK_INST_AG        b,
-        AGRIDBA.V_EPA_PRODN_AG        c,
-        AGRIDBA.V_END_CUST_ORD_EPA_AG d                
+        AGRIDBA.T_EPA_LINE_PRODN_AG   a,
+        AGRIDBA.T_WORK_INST_AG        b,
+        AGRIDBA.T_EPA_PRODN_AG        c,
+        AGRIDBA.T_END_CUST_ORD_EPA_AG d                
     WHERE
         epr_id_batch = eom_id_batch
         AND epr_cd_epa = eom_cd_epa
@@ -505,7 +505,7 @@ export const getProdInqData = async (
 
     if (pname && pname != "") {
       sql +=
-        " AND eom_planned_proc IN ( SELECT pph_cd_proc_path FROM AGRIDBA.V_EPA_PROC_PATH_AG WHERE pph_cd_epa = eom_cd_epa AND pph_product_nm = :Pname )";
+        " AND eom_planned_proc IN ( SELECT pph_cd_proc_path FROM AGRIDBA.T_EPA_PROC_PATH_AG WHERE pph_cd_epa = eom_cd_epa AND pph_product_nm = :Pname )";
       Object.assign(binds, { Pname: pname });
     }
     if (Process && Process != "") {
@@ -552,10 +552,10 @@ export const getProdInqData = async (
         } else if (prodType === 1) {
           //sql += " AND eom_cd_qlty_actl = 'SCRP' " Comment on 07-02-2024 for Commercial
           sql +=
-            " AND eom_cd_qlty_actl = 'SCRP' AND eom_cd_st_actl != '6' AND EOM_NO_MATNR NOT IN ( SELECT CD_DESC FROM AGRIDBA.V_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) ";
+            " AND eom_cd_qlty_actl = 'SCRP' AND eom_cd_st_actl != '6' AND EOM_NO_MATNR NOT IN ( SELECT CD_DESC FROM AGRIDBA.T_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) ";
         } else if (prodType === 3) {
           sql +=
-            " AND ((EOM_CD_st_ACTL = '6' and epr_slit_sec='C') OR (EOM_NO_MATNR IN (SELECT CD_DESC FROM AGRIDBA.V_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) AND EOM_CD_st_ACTL <> '6'))";
+            " AND ((EOM_CD_st_ACTL = '6' and epr_slit_sec='C') OR (EOM_NO_MATNR IN (SELECT CD_DESC FROM AGRIDBA.T_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) AND EOM_CD_st_ACTL <> '6'))";
         }
       }
     }
@@ -630,7 +630,7 @@ export const getProdInqData = async (
                       SELECT
                           substr(cd_desc, 1, 18)
                       FROM
-                          AGRIDBA.V_CODES_AG
+                          AGRIDBA.T_CODES_AG
                       WHERE
                           cd_type = 'EPA196'
                           AND cd_value = eom_cd_epa
@@ -646,7 +646,7 @@ export const getProdInqData = async (
               SELECT
                   cd_desc
               FROM
-                  AGRIDBA.V_CODES_AG
+                  AGRIDBA.T_CODES_AG
               WHERE
                   cd_value = eom_cd_status
                   AND cd_type = 'E0001'
@@ -680,7 +680,7 @@ export const getProdInqData = async (
               SELECT
                   enc_order_type
               FROM
-                  AGRIDBA.V_END_CUST_ORD_EPA_AG
+                  AGRIDBA.T_END_CUST_ORD_EPA_AG
               WHERE
                   enc_cd_epa = eom_cd_epa
                   AND enc_id_order = eom_id_order_cus
@@ -693,7 +693,7 @@ export const getProdInqData = async (
               SELECT
                   enc_cust_name
               FROM
-                  AGRIDBA.V_END_CUST_ORD_EPA_AG
+                  AGRIDBA.T_END_CUST_ORD_EPA_AG
               WHERE
                   enc_cd_epa = eom_cd_epa
                   AND enc_id_order = eom_id_order_cus
@@ -703,7 +703,7 @@ export const getProdInqData = async (
               SELECT
                   enc_no_tracking
               FROM
-                  AGRIDBA.V_END_CUST_ORD_EPA_AG
+                  AGRIDBA.T_END_CUST_ORD_EPA_AG
               WHERE
                   enc_cd_epa = eom_cd_epa
                   AND enc_id_order = eom_id_order_cus
@@ -729,7 +729,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_cd_qlty_actl
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -738,7 +738,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_tdc_actl
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -747,7 +747,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_sec1
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -756,7 +756,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_sec2
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -765,7 +765,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_ms_piece_actl
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -774,7 +774,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_mk_customer
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -785,7 +785,7 @@ export const getProdInqData = async (
               SELECT
                   enc_ship_to_prty_desc
               FROM
-                  AGRIDBA.V_END_CUST_ORD_EPA_AG
+                  AGRIDBA.T_END_CUST_ORD_EPA_AG
               WHERE
                   enc_cd_epa = eom_cd_epa
                   AND enc_id_order = eom_id_order_cus
@@ -798,7 +798,7 @@ export const getProdInqData = async (
               SELECT
                   maktx
               FROM
-                  AGRIDBA.V_MAKT_AG
+                  AGRIDBA.T_MAKT_AG
               WHERE
                   mandt = '600'
                   AND matnr = eom_no_matnr
@@ -807,7 +807,7 @@ export const getProdInqData = async (
               SELECT
                   nvl(length, 0)
               FROM
-                  AGRIDBA.V_YMPCT_TUB_MATL_AG
+                  AGRIDBA.T_YMPCT_TUB_MATL_AG
               WHERE
                   mandt = '600'
                   AND matnr = b.ewi_sfg_matnr
@@ -818,7 +818,7 @@ export const getProdInqData = async (
               SELECT
                   maktx
               FROM
-                  AGRIDBA.V_YMPCT_TUB_MATL_AG
+                  AGRIDBA.T_YMPCT_TUB_MATL_AG
               WHERE
                   mandt = '600'
                   AND matnr = b.ewi_sfg_matnr
@@ -827,7 +827,7 @@ export const getProdInqData = async (
               SELECT
                   SUM(eom_ms_gross_cal)
               FROM
-                  AGRIDBA.V_EPA_PRODN_AG d
+                  AGRIDBA.T_EPA_PRODN_AG d
               WHERE
                   eom_cd_epa = c.eom_cd_epa
                   AND eom_id_batch = c.eom_id_batch
@@ -836,7 +836,7 @@ export const getProdInqData = async (
                       SELECT
                           substr(cd_desc, 1, 18)
                       FROM
-                          AGRIDBA.V_CODES_AG
+                          AGRIDBA.T_CODES_AG
                       WHERE
                           cd_type = 'EPA196'
                           AND cd_value = d.eom_cd_epa
@@ -847,7 +847,7 @@ export const getProdInqData = async (
               SELECT
                   SUM(eom_ms_gross_cal)
               FROM
-                  AGRIDBA.V_EPA_PRODN_AG d
+                  AGRIDBA.T_EPA_PRODN_AG d
               WHERE
                   eom_cd_epa = c.eom_cd_epa
                   AND eom_id_batch = c.eom_id_batch
@@ -856,7 +856,7 @@ export const getProdInqData = async (
                       SELECT
                           substr(cd_desc, 1, 18)
                       FROM
-                          AGRIDBA.V_CODES_AG
+                          AGRIDBA.T_CODES_AG
                       WHERE
                           cd_type = 'EPA196'
                           AND cd_value = d.eom_cd_epa
@@ -867,7 +867,7 @@ export const getProdInqData = async (
               SELECT
                   SUM(eom_ms_gross_cal)
               FROM
-                  AGRIDBA.V_EPA_PRODN_AG d
+                  AGRIDBA.T_EPA_PRODN_AG d
               WHERE
                   eom_cd_epa = c.eom_cd_epa
                   AND eom_id_batch = c.eom_id_batch
@@ -876,7 +876,7 @@ export const getProdInqData = async (
                       SELECT
                           substr(cd_desc, 1, 18)
                       FROM
-                          AGRIDBA.V_CODES_AG
+                          AGRIDBA.T_CODES_AG
                       WHERE
                           cd_type = 'EPA196'
                           AND cd_value = d.eom_cd_epa
@@ -891,7 +891,7 @@ export const getProdInqData = async (
               SELECT
                   maktx
               FROM
-                  AGRIDBA.V_MAKT_AG
+                  AGRIDBA.T_MAKT_AG
               WHERE
                   mandt = '600'
                   AND matnr = ewi_sfg_matnr
@@ -901,7 +901,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_no_matnr
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -909,7 +909,7 @@ export const getProdInqData = async (
               SELECT
                   eom_no_matnr
               FROM
-                  AGRIDBA.V_EPA_PRODN_AG
+                  AGRIDBA.T_EPA_PRODN_AG
               WHERE
                   eom_id_batch = c.EOM_ID_BATCH
           )
@@ -917,7 +917,7 @@ export const getProdInqData = async (
               SELECT DISTINCT
                   eic_no_matnr
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG
+                  AGRIDBA.T_INPUT_COIL_AG
               WHERE
                   eic_cd_epa = epr_cd_epa
                   AND eic_id_coil = eom_id_first_par
@@ -927,7 +927,7 @@ export const getProdInqData = async (
               SELECT
                   maktx
               FROM
-                  AGRIDBA.V_MAKT_AG
+                  AGRIDBA.T_MAKT_AG
               WHERE
                   mandt = '600'
                   AND matnr = (
@@ -936,7 +936,7 @@ export const getProdInqData = async (
                                   SELECT DISTINCT
                                       eic_no_matnr
                                   FROM
-                                      AGRIDBA.V_INPUT_COIL_AG
+                                      AGRIDBA.T_INPUT_COIL_AG
                                   WHERE
                                       eic_cd_epa = epr_cd_epa
                                       AND eic_id_coil = eom_id_first_par
@@ -945,7 +945,7 @@ export const getProdInqData = async (
                                   SELECT
                                       eom_no_matnr
                                   FROM
-                                      AGRIDBA.V_EPA_PRODN_AG
+                                      AGRIDBA.T_EPA_PRODN_AG
                                   WHERE
                                       eom_id_batch = c.EOM_ID_BATCH
                                       AND ROWNUM = 1
@@ -954,7 +954,7 @@ export const getProdInqData = async (
                                   SELECT DISTINCT
                                       eic_no_matnr
                                   FROM
-                                      AGRIDBA.V_INPUT_COIL_AG
+                                      AGRIDBA.T_INPUT_COIL_AG
                                   WHERE
                                       eic_cd_epa = epr_cd_epa
                                       AND eic_id_coil = eom_id_first_par
@@ -971,7 +971,7 @@ export const getProdInqData = async (
             SELECT
                 maktx
             FROM
-                AGRIDBA.V_MAKT_AG
+                AGRIDBA.T_MAKT_AG
             WHERE
                 mandt = '600'
                 AND matnr = (
@@ -985,7 +985,7 @@ export const getProdInqData = async (
                 SELECT
                     enc_no_matnr
                 FROM
-                    AGRIDBA.V_END_CUST_ORD_EPA_AG
+                    AGRIDBA.T_END_CUST_ORD_EPA_AG
                 WHERE
                     enc_cd_epa = eom_cd_epa
                     AND enc_id_order = eom_id_order_cus
@@ -995,14 +995,14 @@ export const getProdInqData = async (
                 SELECT
                     maktx
                 FROM
-                    AGRIDBA.V_MAKT_AG
+                    AGRIDBA.T_MAKT_AG
                 WHERE
                     mandt = '600'
                     AND matnr = (
                         SELECT
                             enc_no_matnr
                         FROM
-                            AGRIDBA.V_END_CUST_ORD_EPA_AG
+                            AGRIDBA.T_END_CUST_ORD_EPA_AG
                         WHERE
                             enc_cd_epa = eom_cd_epa
                             AND enc_id_order = eom_id_order_cus
@@ -1014,7 +1014,7 @@ export const getProdInqData = async (
               SELECT
                   pph_product
               FROM
-                  AGRIDBA.V_EPA_PROC_PATH_AG
+                  AGRIDBA.T_EPA_PROC_PATH_AG
               WHERE
                   pph_cd_epa = eom_cd_epa
                   AND pph_cd_proc_path = eom_planned_proc
@@ -1025,7 +1025,7 @@ export const getProdInqData = async (
               SELECT
                   eic_ms_gross_actl
               FROM
-                  AGRIDBA.V_INPUT_COIL_AG d
+                  AGRIDBA.T_INPUT_COIL_AG d
               WHERE
                   c.eom_id_first_par = d.eic_id_coil
           ) mother_batch_wt,
@@ -1043,9 +1043,9 @@ export const getProdInqData = async (
                  EOM_SCRAP_REMARKS COMM_REMARK,
                   '' MatGrp
                  FROM
-          AGRIDBA.V_EPA_LINE_PRODN_AG   a,
-          AGRIDBA.V_WORK_INST_AG        b,
-          AGRIDBA.V_EPA_PRODN_AG        c               
+          AGRIDBA.T_EPA_LINE_PRODN_AG   a,
+          AGRIDBA.T_WORK_INST_AG        b,
+          AGRIDBA.T_EPA_PRODN_AG        c               
       WHERE
           epr_id_batch = eom_id_batch
           AND epr_cd_epa = eom_cd_epa
@@ -1064,7 +1064,7 @@ export const getProdInqData = async (
 
       if (pname && pname != "") {
         sql +=
-          " AND eom_planned_proc IN ( SELECT pph_cd_proc_path FROM AGRIDBA.V_EPA_PROC_PATH_AG WHERE pph_cd_epa = eom_cd_epa AND pph_product_nm = :Pname )";
+          " AND eom_planned_proc IN ( SELECT pph_cd_proc_path FROM AGRIDBA.T_EPA_PROC_PATH_AG WHERE pph_cd_epa = eom_cd_epa AND pph_product_nm = :Pname )";
         Object.assign(binds, { Pname: pname });
       }
 
@@ -1100,10 +1100,10 @@ export const getProdInqData = async (
       ) {
         if (prodType === 1) {
           sql +=
-            " AND eom_cd_qlty_actl = 'SCRP' AND eom_cd_st_actl != '6' AND EOM_NO_MATNR NOT IN ( SELECT CD_DESC FROM AGRIDBA.V_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) ";
+            " AND eom_cd_qlty_actl = 'SCRP' AND eom_cd_st_actl != '6' AND EOM_NO_MATNR NOT IN ( SELECT CD_DESC FROM AGRIDBA.T_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) ";
         } else if (prodType === 3) {
           sql +=
-            "AND ((EOM_CD_st_ACTL = '6' and epr_slit_sec='C') OR (EOM_NO_MATNR IN (SELECT CD_DESC FROM AGRIDBA.V_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) AND EOM_CD_st_ACTL <> '6'))";
+            "AND ((EOM_CD_st_ACTL = '6' and epr_slit_sec='C') OR (EOM_NO_MATNR IN (SELECT CD_DESC FROM AGRIDBA.T_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) AND EOM_CD_st_ACTL <> '6'))";
         } else sql += " AND eom_cd_qlty_actl= 'SCRP' ";
       }
       //   if (prodType && prodType != "") {
@@ -1112,10 +1112,10 @@ export const getProdInqData = async (
       //     } else if (prodType === 1) {
       //       //sql += " AND eom_cd_qlty_actl = 'SCRP' " Comment on 07-02-2024 for Commercial
       //       sql +=
-      //         " AND eom_cd_qlty_actl = 'SCRP' AND eom_cd_st_actl != '6' AND EOM_NO_MATNR NOT IN ( SELECT CD_DESC FROM AGRIDBA.V_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) ";
+      //         " AND eom_cd_qlty_actl = 'SCRP' AND eom_cd_st_actl != '6' AND EOM_NO_MATNR NOT IN ( SELECT CD_DESC FROM AGRIDBA.T_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) ";
       //     } else if (prodType === 3) {
       //       sql +=
-      //         " AND ((EOM_CD_st_ACTL = '6' and epr_slit_sec='C') OR (EOM_NO_MATNR IN (SELECT CD_DESC FROM AGRIDBA.V_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) AND EOM_CD_st_ACTL <> '6'))";
+      //         " AND ((EOM_CD_st_ACTL = '6' and epr_slit_sec='C') OR (EOM_NO_MATNR IN (SELECT CD_DESC FROM AGRIDBA.T_CODES_AG WHERE CD_TYPE='TB045' AND CD_VALUE =EOM_CD_EPA) AND EOM_CD_st_ACTL <> '6'))";
       //     }
       //   }
       if (ThickMin == "" && ThickMax && ThickMax != "") {

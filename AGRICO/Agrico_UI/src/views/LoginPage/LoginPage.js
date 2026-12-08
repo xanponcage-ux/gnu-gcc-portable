@@ -24,7 +24,7 @@ import "../alertifyjs.css";
 import axiosAPI from "../../axiosAPI";
 import serverDetails from "../../variables/serverDetails";
 import logo from "../../assets/img/Tata_White.png";
-const agricoLogo = process.env.REACT_APP_AGRICO_LOGO_URL || "https://images.seeklogo.com/logo-png/30/1/tata-agrico-logo-png_seeklogo-302741.png";
+import agricoLogo from "../../assets/Logo/agricologo.jpg";
 import BasicLayout from "layouts/authentication/components/BasicLayout";
 
 import ReactSelect from "components/Select/ReactSelect";
@@ -131,8 +131,7 @@ export default function LoginPage(props) {
       sessionId: sId,
       ...(isNewReq && { newPasscode: newPin.join("") }),
     };
-    var t = process.env.REACT_APP_AGRINXT_LOGIN_KEY;
-    if (!t) { setLoading(false); alertify.error("Login configuration is missing"); return; }
+    var t = "21144S3984CEF5c659C44ZCK37299B4208375IG7DC792A30";
     var CryptoJS = require("crypto-js");
     var key = CryptoJS.MD5(t).toString();
     var encrypted = CryptoJS.TripleDES.encrypt(JSON.stringify(paramData), key);
@@ -275,8 +274,7 @@ export default function LoginPage(props) {
     setLoading(true);
     var url = "api/users/genaratePasscode";
     var text = username + ":" + password;
-    var t = process.env.REACT_APP_AGRINXT_LOGIN_KEY;
-    if (!t) { setLoading(false); alertify.error("Login configuration is missing"); return; }
+    var t = "21144S3984CEF5c659C44ZCK37299B4208375IG7DC792A30";
     var CryptoJS = require("crypto-js");
     var key = CryptoJS.MD5(t).toString();
     var encrypted = CryptoJS.TripleDES.encrypt(text, key);
@@ -507,9 +505,9 @@ export default function LoginPage(props) {
                       onClick={
                         !loading
                           ? () => {
-                              setIsNewGen(false);
-                              setIsNewReq(false);
-                            }
+                            setIsNewGen(false);
+                            setIsNewReq(false);
+                          }
                           : null
                       }
                     >

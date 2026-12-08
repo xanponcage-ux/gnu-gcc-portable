@@ -9,53 +9,48 @@ export const insert = async (user: User) => {
     const sql = "INSERT INTO Users SET ?";
     return await query.executeQuery(sql, user);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
-
 
 export const list = async () => {
   try {
     const sql = "SELECT * FROM Users";
     return await query.executeQuery(sql);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
 export const getById = async (id: string) => {
   try {
     var userId = id as string;
-    const sql = `SELECT count(1) FROM v_users where USR_ID_USERS= :userId
+    const sql = `SELECT count(1) FROM V_USERS_AG where USR_ID_USERS= :userId
     AND USR_ACTIVE_ST='A'`;
     const binds = [`${userId}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
-
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
-
 
 export const getCompCode = async (plCode: string) => {
   try {
     var plantCode = plCode as string;
-    const sql = ` select distinct tpm_company_cd from  TUBEDBA.T_plant_master where TPM_PLANT_CD= :plantCode`;
+    const sql = ` select distinct tpm_company_cd from  AGRIDBA.T_plant_master where TPM_PLANT_CD= :plantCode`;
     const binds = [`${plantCode}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
-
-;
 
 export const edit = async (user: User, id: number) => {
   try {
     const sql = `UPDATE Users SET ? WHERE id=${id}`;
     return await query.executeQuery(sql, user);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -64,7 +59,7 @@ export const remove = async (id: number) => {
     const sql = `DELETE FROM Users WHERE id=${id}`;
     return await query.executeQuery(sql);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -73,20 +68,23 @@ export const searchEmail = async (email: string) => {
     const sql = `SELECT * FROM Users WHERE email = '${email}'`;
     return await query.executeQuery(sql);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
-export const updatePasscode = async (id: string, code: string, status: string) => {
+export const updatePasscode = async (
+  id: string,
+  code: string,
+  status: string
+) => {
   try {
     const sql = `
-    UPDATE V_USERS SET USR_PASSCODE=TUBEDBA.F_PASS_ENCRYPT(:0), USR_PCODE_NEW_FL=:1
-    WHERE USR_ID_USERS=:2`
+    UPDATE V_USERS_AG SET USR_PASSCODE=AGRIDBA.F_PASS_ENCRYPT(:0), USR_PCODE_NEW_FL=:1
+    WHERE USR_ID_USERS=:2`;
     let binds = [`${code}`, `${status}`, `${id}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
-
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -103,29 +101,30 @@ export const sendEmail = async (id: string, msg: string, sub: string) => {
       sgadesc: msg ?? "",
       subj: sub ?? "",
       LS_OUT_FLAG: {
-        type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500
-      }
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      },
       // PS_F_ERR_MSG: { type: oracledb.STRING, dir: oracledb.BIND_OUT,maxSize: 500, }
-    }
+    };
     return await query.executeQuery(sql, binds);
   } catch (error) {
-
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
 export const getPasscode = async (id: string, field: string) => {
   try {
-    let sql
+    let sql;
     if (field) {
-      sql = `SELECT ${field} FROM V_USERS WHERE USR_ID_USERS = :0`;
+      sql = `SELECT ${field} FROM V_USERS_AG WHERE USR_ID_USERS = :0`;
     } else {
-      sql = `SELECT * FROM V_USERS WHERE USR_ID_USERS = :0`;
+      sql = `SELECT * FROM V_USERS_AG WHERE USR_ID_USERS = :0`;
     }
     let binds = [`${id}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -137,7 +136,7 @@ export const getUserAccess = async () => {
 
     return await query.executeQuery(sql);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -146,8 +145,7 @@ export const changePassword = async (userId: string, password: string) => {
     let sql = `ALTER USER "${userId}" IDENTIFIED BY "${password}"`;
     return await query.executeQuery(sql);
   } catch (error) {
-
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -173,20 +171,20 @@ export const changePasswordDb = async (req: any) => {
 
 export const downTime = async () => {
   try {
-    let sql = `SELECT COUNT(1) FROM V_CODES WHERE CD_TYPE='TB015' AND CD_VALUE='Y'`;
+    let sql = `SELECT COUNT(1) FROM V_CODES_AG WHERE CD_TYPE='AG003' AND CD_VALUE='Y'`;
     return await query.executeQuery(sql);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
 export const execQueryScreenAccess = async (req: any) => {
   try {
-    let sql = `SELECT COUNT(1) FROM v_codes WHERE cd_type = 'TB037' AND cd_value = :0`;
+    let sql = `SELECT COUNT(1) FROM V_CODES_AG WHERE cd_type = 'TB037' AND cd_value = :0`;
     let binds = [`${req.body.user}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -195,30 +193,29 @@ export const execQuery = async (req: any) => {
     let sql = req;
     return await query.testExecuteQuery(sql);
   } catch (error: any) {
-    throw new Error.InternalServerErrorMsg(error)
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
 export const confirmExecQuery = async (req: any) => {
   try {
     let sql = req;
-    console.log(sql)
+    console.log(sql);
     return await query.testExecuteQuery(sql);
   } catch (error: any) {
-    console.log(error)
-    throw new Error.InternalServerErrorMsg(error)
+    console.log(error);
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
 export const testConnection = async () => {
   try {
-    let sql = `SELECT * FROM V_CODES`;
+    let sql = `SELECT * FROM V_CODES_AG`;
     return await query.testExecuteQuery(sql);
   } catch (error) {
     return error;
   }
 };
-
 
 export const checkPasswordExpiry = async (req: any) => {
   try {
@@ -230,7 +227,7 @@ FROM
     USER_USERS`;
     return await query.executeQuery(sql);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 
@@ -258,7 +255,7 @@ export const authDetails = async (
   plantCd: string
 ) => {
   try {
-    var sql = `call TUBEDBA.P_VALID_AUTH(
+    var sql = `call AGRIDBA.P_VALID_AUTH_AG(
         PS_PNO => :PS_PNO,
         PS_SCREEN_ID  => :PS_SCREEN_ID,  
         PS_AUTH_USER_TSM => :PS_AUTH_USER_TSM,      
@@ -272,12 +269,36 @@ export const authDetails = async (
     const binds = {
       PS_PNO: PS_PNO,
       PS_SCREEN_ID: PS_SCREEN_ID,
-      PS_AUTH_MAX_ROLINE: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 },
-      PS_AUTH_USER_TSM: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 },
-      PS_AUTH_USER_SCR: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 },
-      PS_AUTH_USER_LINE: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 },
-      LS_READ_WRITE_FLAG: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 }, //This flag will identify user access page view & Update
-      PS_F_ERR_MSG: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 }
+      PS_AUTH_MAX_ROLINE: {
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      },
+      PS_AUTH_USER_TSM: {
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      },
+      PS_AUTH_USER_SCR: {
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      },
+      PS_AUTH_USER_LINE: {
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      },
+      LS_READ_WRITE_FLAG: {
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      }, //This flag will identify user access page view & Update
+      PS_F_ERR_MSG: {
+        type: oracledb.STRING,
+        dir: oracledb.BIND_OUT,
+        maxSize: 500,
+      },
     };
 
     return await query.executeQuery(sql, binds);
@@ -294,6 +315,6 @@ export const authStr = async (ls_str: string) => {
 
     return await query.executeQuery(sql, binds);
   } catch (error) {
-    throw new Error.InternalServerError("Error");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };

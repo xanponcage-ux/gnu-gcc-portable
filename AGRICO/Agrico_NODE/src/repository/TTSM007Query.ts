@@ -7,7 +7,7 @@ export const getBUnitCd = async (plant: any) => {
   try {
     var sql;
     sql = `SELECT DISTINCT EPL_CD_COMP COMP_CODE , EPL_BUSINESS_UNIT BUSI_UNIT
-     FROM AGRIDBA.V_EPA_PROC_LINE_AG
+     FROM AGRIDBA.T_EPA_PROC_LINE_AG
      WHERE EPL_cD_EPA=:plant
      AND ROWNUM=1`;
     let binds = {
@@ -19,21 +19,19 @@ export const getBUnitCd = async (plant: any) => {
   }
 };
 
-
 export const getGroupPlant = async (id: any) => {
   try {
     const sql = `SELECT DISTINCT EGP_CD_EPA|| ' - ' || EGP_EPA_DESC EGP_CD_EPA,EGP_CD_EPA,EPL_BUSINESS_UNIT,EPL_CD_COMP FROM V_EPA_GROUP_PLANT , v_epa_proc_line WHERE EGP_CD_EPA = EPL_CD_EPA AND UPPER(EGP_GRP_USER)= :0 AND  EPL_ACTIVE_PLANT_FL='A' ORDER BY 1`;
     let binds = [`${id}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
-
     throw new Error.InternalServerError("Error!");
   }
 };
 
 export const GetOrdTyp = async (plant: any) => {
   try {
-    const sql = `SELECT DISTINCT ENC_ORDER_TYPE FROM AGRIDBA.V_END_CUST_ORD_EPA_AG WHERE ENC_CD_EPA = :0`;
+    const sql = `SELECT DISTINCT ENC_ORDER_TYPE FROM AGRIDBA.T_END_CUST_ORD_EPA_AG WHERE ENC_CD_EPA = :0`;
     let binds = [`${plant}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
@@ -43,7 +41,7 @@ export const GetOrdTyp = async (plant: any) => {
 
 export const GetProdCat = async (req: any) => {
   try {
-    const sql = `Select distinct CD_DESC From AGRIDBA.V_CODES_AG Where cd_type='EPA339' ORDER BY 1`;
+    const sql = `Select distinct CD_DESC From AGRIDBA.T_CODES_AG Where cd_type='EPA339' ORDER BY 1`;
     return await query.executeQuery(sql);
   } catch (error) {
     throw new Error.InternalServerError("Error!");
@@ -52,7 +50,7 @@ export const GetProdCat = async (req: any) => {
 
 export const GetCustDesc = async (plant: any) => {
   try {
-    const sql = `SELECT DISTINCT ENC_CD_END_CUST,ENC_CD_END_CUST||' - '||ENC_CUST_NAME ENC_CUST_NAME FROM AGRIDBA.V_END_CUST_ORD_EPA_AG WHERE ENC_CD_EPA= :0 AND  ENC_ST_ORDER='A' AND TRIM(ENC_CD_END_CUST) IS NOT NULL ORDER BY 1`;
+    const sql = `SELECT DISTINCT ENC_CD_END_CUST,ENC_CD_END_CUST||' - '||ENC_CUST_NAME ENC_CUST_NAME FROM AGRIDBA.T_END_CUST_ORD_EPA_AG WHERE ENC_CD_EPA= :0 AND  ENC_ST_ORDER='A' AND TRIM(ENC_CD_END_CUST) IS NOT NULL ORDER BY 1`;
     let binds = [`${plant}`];
     return await query.executeQuery(sql, binds);
   } catch (error) {
@@ -62,14 +60,27 @@ export const GetCustDesc = async (plant: any) => {
 
 const dateFormat = (OrddtFr: string) => {
   const varDate = new Date(OrddtFr);
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   const yyyy = varDate.getFullYear();
   let mm = varDate.getMonth(); // Months start at 0!
   let dd = varDate.getDate();
   let fdate: any = varDate.getDate();
-  if (dd < 10) fdate = '0' + dd;
-  return fdate + '-' + monthNames[mm].toUpperCase() + '-' + yyyy
-}
+  if (dd < 10) fdate = "0" + dd;
+  return fdate + "-" + monthNames[mm].toUpperCase() + "-" + yyyy;
+};
 
 export const GetOrderDT = async (
   Customer: any,
@@ -89,7 +100,6 @@ export const GetOrderDT = async (
   WidthTo: any
 ) => {
   try {
-
     var sql = `SELECT
     enc_cd_epa            plant,
     enc_id_order          orderid,
@@ -185,8 +195,8 @@ FROM
 WHERE
     enc_cd_epa = :plant `;
     let binds = {
-      Plant: Plant
-    }
+      Plant: Plant,
+    };
     if (Customer && Customer !== "") {
       sql += `AND  enc_cD_END_CUST =NVL( :Customer,enc_cD_END_CUST) `;
       binds["Customer"] = Customer;
@@ -210,7 +220,6 @@ WHERE
     if (OrdStAs && OrdStAs !== "") {
       sql += `AND enc_st_order = :OrdStAs `;
       binds["OrdStAs"] = OrdStAs;
-
     }
     if (OrdTyp && OrdTyp !== "") {
       sql += `AND enc_order_type = nvl(:OrdTyp, enc_order_type) `;
@@ -269,10 +278,9 @@ export const GetOrderDT_Tubes = async (
   WidthTo: any,
   LengthFrm: any,
   LengthTo: any,
-  SlitPlan: any,
+  SlitPlan: any
 ) => {
   try {
-
     var sql = `
     SELECT
         enc_cd_epa            plant,
@@ -359,8 +367,8 @@ export const GetOrderDT_Tubes = async (
         enc_cd_epa = :Plant `;
 
     let binds = {
-      Plant: Plant
-    }
+      Plant: Plant,
+    };
     if (Customer && Customer !== "") {
       sql += `AND  enc_cD_END_CUST =NVL( :Customer,enc_cD_END_CUST) `;
       binds["Customer"] = Customer;
@@ -384,7 +392,6 @@ export const GetOrderDT_Tubes = async (
     if (OrdStAs && OrdStAs !== "") {
       sql += `AND enc_st_order = :OrdStAs `;
       binds["OrdStAs"] = OrdStAs;
-
     }
     if (OrdTyp && OrdTyp !== "") {
       sql += `AND enc_order_type = nvl(:OrdTyp, enc_order_type) `;
@@ -402,18 +409,23 @@ export const GetOrderDT_Tubes = async (
       sql += `AND enc_id_order = lpad(nvl(:Order1, enc_id_order), 10, '0') `;
       binds["Order1"] = Order1;
     }
-    if ((LengthFrm && Array.isArray(LengthFrm) && LengthFrm.length > 1) || (LengthTo && Array.isArray(LengthTo) && LengthTo.length > 1)) {
-      if ((LengthFrm && Array.isArray(LengthFrm) && LengthFrm.length > 1)) {
-        sql += `AND enc_length_max in(` + LengthFrm.join(',') + `) `;
+    if (
+      (LengthFrm && Array.isArray(LengthFrm) && LengthFrm.length > 1) ||
+      (LengthTo && Array.isArray(LengthTo) && LengthTo.length > 1)
+    ) {
+      if (LengthFrm && Array.isArray(LengthFrm) && LengthFrm.length > 1) {
+        sql += `AND enc_length_max in(` + LengthFrm.join(",") + `) `;
         // binds["LengthFrm"] = LengthFrm.join(',');
-      } else if ((LengthTo && Array.isArray(LengthTo) && LengthTo.length > 1)) {
-        sql += `AND enc_length_max in(` + LengthTo.join(',') + `) `;
+      } else if (LengthTo && Array.isArray(LengthTo) && LengthTo.length > 1) {
+        sql += `AND enc_length_max in(` + LengthTo.join(",") + `) `;
         // binds["LengthTo"] = LengthTo.join(',');
       }
     } else {
       if (LengthFrm.length > 1 && LengthFrm !== "") {
         sql += `AND enc_length_min >= nvl(:LengthFrm, enc_length_min) `;
-        binds["LengthFrm"] = Array.isArray(LengthFrm) ? LengthFrm[0] : LengthFrm;
+        binds["LengthFrm"] = Array.isArray(LengthFrm)
+          ? LengthFrm[0]
+          : LengthFrm;
       }
       if (LengthTo.length > 1 && LengthTo !== "") {
         sql += `AND enc_length_max <= nvl(:LengthTo, enc_length_max) `;
@@ -421,12 +433,15 @@ export const GetOrderDT_Tubes = async (
       }
     }
 
-    if ((ThickFr && Array.isArray(ThickFr) && ThickFr.length > 1) || (ThickTo && Array.isArray(ThickTo) && ThickTo.length > 1)) {
-      if ((ThickFr && Array.isArray(ThickFr) && ThickFr.length > 1)) {
-        sql += `AND enc_sec1_max in(` + ThickFr.join(',') + `) `;
+    if (
+      (ThickFr && Array.isArray(ThickFr) && ThickFr.length > 1) ||
+      (ThickTo && Array.isArray(ThickTo) && ThickTo.length > 1)
+    ) {
+      if (ThickFr && Array.isArray(ThickFr) && ThickFr.length > 1) {
+        sql += `AND enc_sec1_max in(` + ThickFr.join(",") + `) `;
         // binds["ThickFr"] = ThickFr.join(',');
-      } else if ((ThickTo && Array.isArray(ThickTo) && ThickTo.length > 1)) {
-        sql += `AND enc_sec1_max in(` + ThickTo.join(',') + `) `;
+      } else if (ThickTo && Array.isArray(ThickTo) && ThickTo.length > 1) {
+        sql += `AND enc_sec1_max in(` + ThickTo.join(",") + `) `;
         // binds["ThickTo"] = ThickTo.join(',');
       }
     } else {
@@ -440,12 +455,15 @@ export const GetOrderDT_Tubes = async (
       }
     }
 
-    if ((WidthFr && Array.isArray(WidthFr) && WidthFr.length > 1) || (WidthTo && Array.isArray(WidthTo) && WidthTo.length > 1)) {
-      if ((WidthFr && Array.isArray(WidthFr) && WidthFr.length > 1)) {
-        sql += `AND enc_sec2_max in(` + WidthFr.join(',') + `) `;
+    if (
+      (WidthFr && Array.isArray(WidthFr) && WidthFr.length > 1) ||
+      (WidthTo && Array.isArray(WidthTo) && WidthTo.length > 1)
+    ) {
+      if (WidthFr && Array.isArray(WidthFr) && WidthFr.length > 1) {
+        sql += `AND enc_sec2_max in(` + WidthFr.join(",") + `) `;
         // binds["WidthFr"] = WidthFr.join(',');
-      } else if ((WidthTo && Array.isArray(WidthTo) && WidthTo.length > 1)) {
-        sql += `AND enc_sec2_max in(` + WidthTo.join(',') + `) `;
+      } else if (WidthTo && Array.isArray(WidthTo) && WidthTo.length > 1) {
+        sql += `AND enc_sec2_max in(` + WidthTo.join(",") + `) `;
         // binds["WidthTo"] = WidthTo.join(',');
       }
     } else {
@@ -483,8 +501,8 @@ export const getOdia = async (plant: string) => {
       ORDER BY 1 DESC
       `;
     const binds = {
-      plant: plant
-    }
+      plant: plant,
+    };
     return await query.executeQuery(sql, binds);
   } catch (error) {
     throw new Error.InternalServerError("Error!");
@@ -506,8 +524,8 @@ export const getThickList = async (plant: string) => {
       ORDER BY 1 DESC
       `;
     const binds = {
-      plant: plant
-    }
+      plant: plant,
+    };
     return await query.executeQuery(sql, binds);
   } catch (error) {
     throw new Error.InternalServerError("Error!");
@@ -530,8 +548,8 @@ export const getlengthList = async (plant: string) => {
           
       `;
     const binds = {
-      plant: plant
-    }
+      plant: plant,
+    };
     return await query.executeQuery(sql, binds);
   } catch (error) {
     throw new Error.InternalServerError("Error!");

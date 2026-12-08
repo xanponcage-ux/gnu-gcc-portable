@@ -89,10 +89,26 @@ export class App {
     //this.enableCors();
     var https = require("https");
     var fs = require("fs");
+    var path = require("path");
+
+    // Initialize Oracle Instant Client from environment when provided (useful for Windows builds)
+    if (process.env.AGRINXT_ORACLE_DRIVER_PATH) {
+      try {
+        const libDir = path.normalize(process.env.AGRINXT_ORACLE_DRIVER_PATH);
+        if (oracledb.initOracleClient) {
+          oracledb.initOracleClient({ libDir });
+          console.log("Initialized Oracle Instant Client from:", libDir);
+        }
+      } catch (err) {
+        console.warn("Failed to initialize Oracle Instant Client:", err);
+      }
+    }
+
+    const sslDir = process.env.AGRINXT_SSL_PATH || "/etc/ssl";
     var https_options = {
-      key: fs.readFileSync("/etc/ssl/wildcorptslnew.key"),
-      cert: fs.readFileSync("/etc/ssl/ServerCertificate.crt"),
-      ca: [fs.readFileSync("/etc/ssl/ChainCert.crt")],
+      key: fs.readFileSync(path.join(sslDir, "wildcorptslnew.key")),
+      cert: fs.readFileSync(path.join(sslDir, "ServerCertificate.crt")),
+      ca: [fs.readFileSync(path.join(sslDir, "ChainCert.crt"))],
     };
 
     https.createServer(https_options, this.app).listen(`${env.appport}`, () => {
@@ -128,17 +144,17 @@ export class App {
     );
 
     // ✅ Handle JSON parse errors
-    this.app.use((err: any, req: any, res: any, next: any) => {
-      if (err instanceof SyntaxError && 'body' in err) {
-        console.error("Invalid JSON:", err.message);
+    // this.app.use((err: any, req: any, res: any, next: any) => {
+    //   if (err instanceof SyntaxError && 'body' in err) {
+    //     console.error("Invalid JSON:", err.message);
 
-        return res.status(400).json({
-          status: false,
-          Err: "Invalid JSON format"
-        });
-      }
-      next(err);
-    });
+    //     return res.status(400).json({
+    //       status: false,
+    //       Err: "Invalid JSON format"
+    //     });
+    //   }
+    //   next(err);
+    // });
   }
 
   routes() {
@@ -185,10 +201,10 @@ export class App {
     this.app.use("/api/tsmcssf001/", TSMCSSF001Route);
     // this.app.use("/api/smcs001/", SMCS001Route);
     // this.app.use("/api/smcs002/", SMCS002Route);
-    this.app.use("/api/TTSM047/",TTSM047Route);
-    this.app.use("/api/TTSM049/",TTSM049Route);
-    this.app.use("/api/TTSM050/",TTSM050Route);
-    this.app.use("/api/TTSM054/",TTSM054Route);
+    this.app.use("/api/TTSM047/", TTSM047Route);
+    this.app.use("/api/TTSM049/", TTSM049Route);
+    this.app.use("/api/TTSM050/", TTSM050Route);
+    this.app.use("/api/TTSM054/", TTSM054Route);
     this.app.use("/api/ttsc012/", TTSC012Route);
     this.app.use("/api/ttsc013/", TTSC013Route);
   }
