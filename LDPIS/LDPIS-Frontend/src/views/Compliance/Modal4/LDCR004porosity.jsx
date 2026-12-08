@@ -207,6 +207,22 @@ export default function Maxporosity(props) {
 //     return varDate.getDate()?.toString() + '/' + (varDate.getMonth()?.toString()?.length > 1 ? varDate.getMonth() : '0' + varDate.getMonth()) + '/' + varDate.getFullYear()?.toString()
 //   }
 //   console.log(props?.inputValues())
+
+    const formattedPrintDateShift = props?.printdate
+  ? `${props.printdate.toLocaleDateString("en-GB").replace(/\//g, ".")} & ${
+       props?.printShift || ""
+    }`
+  : "";
+
+    const formattedPrintDate = props?.printdate
+  ? (() => {
+      const date = new Date(props.printdate); // Ensure it's a Date object
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}${month}${day}`;
+    })()
+  : "";
   return (
     <React.Fragment>
       <Dialog
@@ -352,8 +368,10 @@ export default function Maxporosity(props) {
                               <p>Production Date   </p>
                             </Grid>
                             <Grid item xs={4} style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderRight: '1px solid black' }}>
-                              <p>: {getapplication?.length > 0  ? `${getapplication[0].REP_NO}-${pageIndex + 1}`: ' '} </p>
-                              <p>: {getapplication?.length > 0  ? getapplication[0].DATE_SHIFT : ' '} </p>
+                              {/* <p>: {getapplication?.length > 0  ? `${getapplication[0].REP_NO}-${pageIndex + 1}`: ' '} </p>
+                              <p>: {getapplication?.length > 0  ? getapplication[0].DATE_SHIFT : ' '} </p> */}
+                               <p>: {getapplication?.length > 0  ? `   FTR/${formattedPrintDate}-${pageIndex + 1}` : ' '} </p>
+                              <p>: {formattedPrintDateShift}</p>
                               {/* <p>: {getapplication?.length > 0 ? getapplication[0].ACCEPTANCE_CRITERIA : ' '}  </p> */}
                               <p>: {getapplication?.length > 0  ? getapplication[0].PROCESS_SHEET_NO : ' '} </p>
                               {/* <p>: {getapplication?.length > 0  ? getapplication[0].TYPE_OF_COATING : ' '} </p> */}

@@ -831,6 +831,12 @@ export default function TubePlanning() {
       bottomCalcParams: { precision: 3 },
     },
     {
+      title: "Free Stock available",
+      field: "WF_AVAILABLE",
+      headerFilter: "input",
+      headerFilterPlaceholder: "search...",
+    },
+    {
       title: "FG QTY",
       field: "EOP_FG_QTY",
       headerFilter: "input",

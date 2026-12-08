@@ -36,7 +36,9 @@ shift: any,
 SELECT    TO_CHAR (t3.tbp_prod_date, 'DD.MM.YYYY')
        || ' & '
        || t3.tbp_shift date_shift,
-       t1.enc_mark_cust_name client, t.tpi_sd_poref_no po_ref_no,
+       t1.enc_mark_cust_name client,
+              t1.ENC_LENGTH_MIN LENGTH_MIN ,
+       t.tpi_sd_poref_no po_ref_no,
        t.tpi_sd_tech_spec spec,
        'DSIC' || '/' || TO_CHAR (t3.tbp_prod_date, 'YYYYMMDD') rep_no, 
          t.tpi_sd_qap_no acceptance_criteria,
@@ -57,6 +59,12 @@ SELECT    TO_CHAR (t3.tbp_prod_date, 'DD.MM.YYYY')
        t.tpi_cp1_do_clean degree_of_clean,
        t.tpi_cp1_sruf_min  roughness_min,
        t.tpi_cp1_sruf_max  roughness_max,
+       t.TPI_CP2_CUT_BACK_MIN  CUT_MIN,
+t.TPI_CP2_CUT_BACK_MAX  CUT_MAX,
+t.TPI_CP2_ADHE_THICK_MIN WFT_MIN,
+t.TPI_CP2_ADHE_THICK_MAX WFT_MAX,
+t.TPI_CP2_CTHICK_EPOXY_MIN DFT_MIN,
+t.TPI_CP2_CTHICK_EPOXY_MAX DFT_MAX,
        t.tpi_cp1_salt_test salt_cont, t3.tbp_batch_no, t2.lom_no_cast heat_no,
        ROUND (t2.lom_length / 1000, 2) LENGTH, t3.tbp_asl_no_80,
        t3.tbp_prod_date, t3.tbp_shift, t3.tbp_visual_insp_80 visual_blasted,
@@ -64,87 +72,87 @@ SELECT    TO_CHAR (t3.tbp_prod_date, 'DD.MM.YYYY')
        t3.tbp_dust_lvlra_100 dust_conta_140,
        t3.tbp_deg_clean_100 degree_of_clean_140,
        t3.tbp_rough_100 roughness_140, t3.tbp_salt_conta_100 salt_conta_140,
-       (SELECT t4.tbp_ambt_tmp_100
+        (SELECT MAX(t4.tbp_ambt_tmp_100)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) ambt_temp_150,
-      (SELECT t4.TBP_MIXPAINT_RATIO_150
+      (SELECT MAX(t4.TBP_MIXPAINT_RATIO_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) TBP_MIXPAINT_RATIO,
-       (SELECT t4.tbp_dew_tmp_100
+       (SELECT MAX(t4.tbp_dew_tmp_100)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) dew_point_150,
-       (SELECT t4.tbp_visual_insp_80
+       (SELECT MAX(t4.tbp_visual_insp_80)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) visual_coated,
-       (SELECT t4.tbp_wft_f1_150
+       (SELECT MAX(t4.tbp_wft_f1_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) f_end1,
-       (SELECT t4.tbp_wft_f2_150
+       (SELECT MAX(t4.tbp_wft_f2_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) f_end2,
-       (SELECT t4.tbp_wft_f3_150
+       (SELECT MAX(t4.tbp_wft_f3_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) f_end3,
-       (SELECT t4.tbp_wft_f4_150
+       (SELECT MAX(t4.tbp_wft_f4_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) f_end4,
-       (SELECT t4.tbp_wft_t1_150
+       (SELECT MAX(t4.tbp_wft_t1_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) t_end1,
-       (SELECT t4.tbp_wft_t2_150
+       (SELECT MAX(t4.tbp_wft_t2_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) t_end2,
-       (SELECT t4.tbp_wft_t3_150
+       (SELECT MAX(t4.tbp_wft_t3_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) t_end3,
-       (SELECT t4.tbp_wft_t4_150
+       (SELECT MAX(t4.tbp_wft_t4_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) t_end4,
-       (SELECT t4.tbp_me_fend_150
+       (SELECT MAX(t4.tbp_me_fend_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) cut_back_f,
-       (SELECT t4.tbp_ume_tend_150
+       (SELECT MAX(t4.tbp_ume_tend_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) cut_back_t,
-       (SELECT t4.tbp_rmuse1_150
+       (SELECT MAX(t4.tbp_rmuse1_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) base_manufacture,
-       (SELECT t4.tbp_rmuse2_150
+       (SELECT MAX(t4.tbp_rmuse2_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) base_batch_no,
-       (SELECT t4.tbp_batch1_150
+       (SELECT MAX(t4.tbp_batch1_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) base_grade,
-       (SELECT t4.tbp_batch2_150
+       (SELECT MAX(t4.tbp_batch2_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) hardner_manufacture,
-       (SELECT t4.tbp_rmuse3_150
+       (SELECT MAX(t4.tbp_rmuse3_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) hardner_grade,
-       (SELECT t4.tbp_batch3_150
+       (SELECT MAX(t4.tbp_batch3_150)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'G'
            AND t4.tbp_batch_no = t3.tbp_batch_no) hardner_batch_no,
-                  (SELECT t4.TBP_FLD_NO_130
+       (SELECT MAX(t4.TBP_FLD_NO_130)
           FROM v_bare_pdo t4
          WHERE t4.tbp_cd_proc = 'E'
            AND t4.tbp_batch_no = t3.tbp_batch_no) TBP_FLD_NO
@@ -199,7 +207,7 @@ SELECT    TO_CHAR (t3.tbp_prod_date, 'DD.MM.YYYY')
       // binds["pipeno"] = pipeno;
     }
 
-    sql += `  order by t2.lom_ID_FIRST_PAR,t2.lom_ID_BATCH,t2.lom_CD_STATUS `;
+    sql += `  order by TBP_DIA_BODY_10,t2.lom_ID_FIRST_PAR,t2.lom_ID_BATCH,t2.lom_CD_STATUS `;
 
     console.error("getinternaldata", sql);
     console.error("binds");
@@ -225,6 +233,7 @@ shift: any,
     var sql = `
 select TO_CHAR(t3.tbp_prod_date,'DD.MM.YYYY')||' & '||t3.tbp_shift date_shift,
 T1.ENC_MARK_CUST_NAME Client,
+t1.ENC_LENGTH_MIN LENGTH_MIN ,
 t.TPI_SD_POREF_NO  PO_ref_no,
 t.TPI_SD_TECH_SPEC SPEC,
 'DSIC'||'/'||TO_CHAR(t3.tbp_prod_date,'YYYYMMDD') REP_NO,   
@@ -239,6 +248,10 @@ t.TPI_CP1_CHPHEATEMP_MIN  amb_temp_min,
 t.TPI_CP1_CHPHEATEMP_MAX  amb_temp_max,
 t.TPI_CP2_CUT_BACK_MIN  CUT_MIN,
 t.TPI_CP2_CUT_BACK_MAX  CUT_MAX,
+t.TPI_CP2_ADHE_THICK_MIN WFT_MIN,
+t.TPI_CP2_ADHE_THICK_MAX WFT_MAX,
+t.TPI_CP2_CTHICK_EPOXY_MIN DFT_MIN,
+t.TPI_CP2_CTHICK_EPOXY_MAX DFT_MAX,
 t.TPI_CP1_ABRA_HUMID  RH,
 t.TPI_CP1_HEATAIRTEMP_MIN  Dew_piont_min,
 t.TPI_CP1_HEATAIRTEMP_MAX  Dew_piont_max,
@@ -247,6 +260,12 @@ t.TPI_CP1_DO_CLEAN  Degree_of_clean,
 t.TPI_CP1_SRUF_MIN Roughness_min,
 t.TPI_CP1_SRUF_MAX Roughness_max,
 t.TPI_CP1_SALT_TEST  salt_cont,
+t.TPI_CP2_ADHE_THICK_MIN WFT_MIN,
+t.TPI_CP2_ADHE_THICK_MAX WFT_MAX,
+t.TPI_CP2_CTHICK_EPOXY_MIN DFT_MIN,
+t.TPI_CP2_CTHICK_EPOXY_MAX DFT_MAX,
+t.TPI_CP2_TOT_CTHICK_MIN ROUGH_MIN,
+t.TPI_CP2_TOT_CTHICK_MAX ROUGH_MAX,
 t3.tbp_batch_no,t2.lom_no_cast Heat_no,round(t2.lom_length/1000,2)length,
 t3.TBP_FIELDNO_INT_160,t3.TBP_FLD_NO_130,t3.TBP_ASL_NO_80,t3.TBP_ROUGH_100,
 t3.TBP_DFT_F1_160 DFT_1,TBP_DFT_T1_160 DFT_2,
@@ -306,7 +325,7 @@ AND t3.tbp_cd_proc = 'H'
       // binds["pipeno"] = pipeno;
     }
 
-    sql += `  order by t2.lom_ID_FIRST_PAR,t2.lom_ID_BATCH,t2.lom_CD_STATUS `;
+    sql += `  order by TBP_CREATE_DATE desc `;
 
     console.error("getinternaldata", sql);
     console.error("binds");
@@ -377,6 +396,10 @@ AND T.TPI_ORDER_ID = t2.lom_id_order_cus
 AND to_number(t.TPI_ORDER_ITEM) = t2.lom_id_ord_item_cus
 AND T3.CHARG = T2.LOM_ID_BATCH
 AND T3.TEST_TYPE='A'
+AND t3.TEST_RESULT  IS NOT NULL
+AND COAT_TYPE   IS NOT NULL
+AND TR2  IS NOT NULL
+AND TR IS NOT NULL
 --FILTER COND.
 --and T3.CHARG = 'QQ1000029' 
 --and t3.prod_dt ='02-JUL-2026' 
@@ -464,6 +487,7 @@ AND T.TPI_ORDER_ID = t2.lom_id_order_cus
 AND to_number(t.TPI_ORDER_ITEM) = t2.lom_id_ord_item_cus
 AND T3.CHARG = T2.LOM_ID_BATCH
 AND T3.TEST_TYPE='A'
+AND t3.TR3 is noT NULL
 --FILTER COND.
 --and T3.CHARG = 'QQ1000029' 
 --and t3.prod_dt ='02-JUL-2026' 
@@ -731,6 +755,8 @@ AND T.TPI_ORDER_ID = t2.lom_id_order_cus
 AND to_number(t.TPI_ORDER_ITEM) = t2.lom_id_ord_item_cus
 AND T3.CHARG = T2.LOM_ID_BATCH
 AND T3.TEST_TYPE='W'
+AND T3.TEST_RESULT IS NOT NULL
+AND T3.COAT_TYPE IS NOT NULL
 --FILTER COND.
 --and T3.CHARG = 'QQ1000029' 
 --and t3.prod_dt ='02-JUL-2026' 
@@ -802,7 +828,7 @@ t.TPI_ORDER_ID AS ORDER_ID,
 'PIPE NO:'||t3.charg AS PIPE_NO_MAT,
 DECODE(t3.REF_STD,'AI','Taber Abrasion test (Index)',t3.REF_STD) TEST_DESC_1,
 DECODE(t3.POSNR,'AW','Taber Abrasion test (Weight Loss)',T3.POSNR)TEST_DESC_2, 
-DECODE(t3.TEST_DESC1,'AC','aber Abrasion test (Cycles Per Mil)',T3.TEST_DESC1)TEST_DESC_3,
+DECODE(t3.TEST_DESC1,'AC','Taber Abrasion test (Cycles Per Mil)',T3.TEST_DESC1)TEST_DESC_3,
 t3.REPORTNO ref_std_1,
 t3.REM ref_std_2,
 t3.REM1 ref_std_3,
@@ -820,6 +846,9 @@ AND T.TPI_ORDER_ID = t2.lom_id_order_cus
 AND to_number(t.TPI_ORDER_ITEM) = t2.lom_id_ord_item_cus
 AND T3.CHARG = T2.LOM_ID_BATCH
 AND T3.TEST_TYPE='W'
+AND t3.TR2 IS NOT NULL
+AND t3.TR IS NOT NULL
+AND t3.TR3 IS NOT NULL
 --FILTER COND.
 --and T3.CHARG = 'QQ1000029' 
 --and t3.prod_dt ='02-JUL-2026' 

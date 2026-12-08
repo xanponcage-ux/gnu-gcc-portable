@@ -440,6 +440,7 @@ export default function MaxWidthinternal(props) {
                       <Grid item xs={0.4}       style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>T-END <br /> (mm) </Grid>
 
                       <Grid item xs={2.6}       style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center'  }}>Specified Requirement</Grid>
+                      {/* <Grid item xs={0.5}       style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center'  }}>{getinternald?.length > 0 ? Number(getinternald[0].LENGTH_MIN).toFixed(2) : '-'}</Grid> */}
                                             <Grid item xs={0.5} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
                                               <Grid container>
                                                     <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' , padding: '3px'}}>
@@ -450,7 +451,15 @@ export default function MaxWidthinternal(props) {
                                               </Grid>
                                              </Grid>
 
-                                            <Grid item xs={0.75}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '1px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>at least 3°C <br /> above the Dew<br /> Point </Grid>
+                                             <Grid item xs={0.75} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                              <Grid container>
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' , padding: '3px'}}>
+                                                    {getinternald?.length > 0 ? getinternald[0].PIPE_SURF_MIN : '-'}
+                                                    </Grid>
+                                                    {/* <Grid item xs={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black',borderRight : '1px solid black', padding: '3px' }}>F END</Grid> */}
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].PIPE_SURF_MAX : '-'}</Grid>
+                                              </Grid>
+                                             </Grid>
                                             
                                             <Grid item xs={0.4} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
                                               <Grid container>
@@ -500,19 +509,48 @@ export default function MaxWidthinternal(props) {
                                                     <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].ROUGHNESS_MAX : ' '}</Grid>
                                               </Grid>
                                              </Grid>
-                                              <Grid item xs={0.6} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+
+                                             <Grid item xs={0.6} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
                                               <Grid container>
                                                     <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' , padding: '3px'}}>
-                                                    {getinternald?.length > 0 ? getinternald[0].SALT_CONT : '-'}
+                                                    -
                                                     </Grid>
-                                                    {/* <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].TCP_CP2_AFWATEMP_QUEN_MAX : '-'}</Grid> */}
+                                                    {/* <Grid item xs={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black',borderRight : '1px solid black', padding: '3px' }}>F END</Grid> */}
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].SALT_CONT : ' '}</Grid>
                                               </Grid>
                                              </Grid>
                           <Grid item xs={0.6}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '1px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>OK / NOT OK </Grid>
-                          <Grid item xs={1.38}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>DFT-Min.406 micron </Grid>
-                          <Grid item xs={1.38}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>DFT-Min.406 micron </Grid>
+                          {/* <Grid item xs={1.38}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>{getinternald?.length > 0 ? getinternald[0].WFT_MIN : ' '}</Grid> */}
+                          {/* <Grid item xs={1.38}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>{getinternald?.length > 0 ? getinternald[0].WFT_MAX : ' '}</Grid> */}
+                                                                       <Grid item xs={1.38} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                              <Grid container>
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' , padding: '3px'}}>
+                                                    {getinternald?.length > 0 ? getinternald[0].WFT_MIN : ' '}
+                                                    </Grid>
+                                                    {/* <Grid item xs={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black',borderRight : '1px solid black', padding: '3px' }}>F END</Grid> */}
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].WFT_MAX : ' '}</Grid>
+                                              </Grid>
+                                             </Grid>
+                                            <Grid item xs={1.38} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                              <Grid container>
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' , padding: '3px'}}>
+                                                    {getinternald?.length > 0 ? getinternald[0].WFT_MIN : ' '}
+                                                    </Grid>
+                                                    {/* <Grid item xs={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black',borderRight : '1px solid black', padding: '3px' }}>F END</Grid> */}
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].WFT_MAX : ' '}</Grid>
+                                              </Grid>
+                                             </Grid>
                           <Grid item xs={0.59}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '1px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>OK / NOT OK </Grid>
-                          <Grid item xs={0.8}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>50 ± 10 mm. </Grid>
+                          {/* <Grid item xs={0.8}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '5px',display: 'flex', alignItems: 'center',  justifyContent: 'center' }}>50 ± 10 mm. </Grid> */}
+                                                                      <Grid item xs={0.8} colSpan={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
+                                              <Grid container>
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', textAlign: 'center' , padding: '3px'}}>
+                                                    {getinternald?.length > 0 ? getinternald[0].CUT_MIN : ' '}
+                                                    </Grid>
+                                                    {/* <Grid item xs={6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black',borderRight : '1px solid black', padding: '3px' }}>F END</Grid> */}
+                                                    <Grid item xs={12} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold',borderTop : '1px solid black' , padding: '3px'}}>{getinternald?.length > 0 ? getinternald[0].CUT_MAX : ' '}</Grid>
+                                              </Grid>
+                                             </Grid>
 
                      
 
@@ -525,7 +563,7 @@ export default function MaxWidthinternal(props) {
                             <Grid item xs={0.6}    style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_FLD_NO !== null ? dataRow.TBP_FLD_NO : <br />}</Grid>
                             <Grid item xs={0.6} style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_BATCH_NO !== null ? dataRow.TBP_BATCH_NO : <br />}</Grid>
                             <Grid item xs={0.5}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.HEAT_NO !== null ? dataRow.HEAT_NO : <br />}</Grid>
-                            <Grid item xs={0.5}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.LENGTH !== null ? dataRow.LENGTH : <br />}</Grid>
+                            <Grid item xs={0.5}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.LENGTH !== null ? Number(dataRow.LENGTH).toFixed(2) : <br />}</Grid>
                             <Grid item xs={0.5}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.TBP_ASL_NO_80 !== null ? dataRow.TBP_ASL_NO_80 : <br />}</Grid>
 
                             <Grid item xs={0.75}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.PIPE_SURF_MIN !== null ? Number(dataRow.PIPE_SURF_MIN).toFixed(0) : <br />}</Grid>
@@ -536,7 +574,7 @@ export default function MaxWidthinternal(props) {
                             <Grid item xs={0.6}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.DUST_CONTA_140 !== null ? dataRow.DUST_CONTA_140 : <br />}</Grid>
                             <Grid item xs={0.5}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.DEGREE_OF_CLEAN !== null ?        dataRow.DEGREE_OF_CLEAN : <br />}</Grid>
                             <Grid item xs={0.5}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.ROUGHNESS_MAX !== null ?          dataRow.ROUGHNESS_MAX : <br />}</Grid>
-                            <Grid item xs={0.6}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.SALT_CONT !== null ?              dataRow.SALT_CONT : <br />}</Grid>
+                            <Grid item xs={0.6}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.SALT_CONT !== null ?              Number(dataRow.SALT_CONTA_140).toFixed(1) : <br />}</Grid>
                             <Grid item xs={0.6}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.VISUAL_BLASTED !== null ? dataRow.VISUAL_BLASTED : <br />}</Grid>
 
                             <Grid item xs={0.345}  style={{ fontSize: '7px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px'  }}>{dataRow.F_END1 !== null ? Number(dataRow.F_END1).toFixed(0) : <br />}</Grid>    

@@ -102,6 +102,9 @@ export default function LDCR004() {
   const [instrumentName5, setInstrumentName5] = useState("");
   const [instrumentId5, setInstrumentId5] = useState("");
 
+   const [remarks1, setremarks1] = useState("");
+    const [remarks2, setremarks2] = useState("");
+
   const handleOrderNoChange = (e) => {
     setOrderNo(e.target.value);
   };
@@ -143,6 +146,14 @@ export default function LDCR004() {
 
  const handleprocedureno = (e) => {
     setWiNo(e.target.value);
+  };
+
+const handleremarks1 = (e) => {
+        setremarks1(e.target.value.toUpperCase());
+  };
+
+  const handleremarks2 = (e) => {
+        setremarks2(e.target.value.toUpperCase());
   };
 
   const handleGainA = (e) => {
@@ -222,6 +233,23 @@ export default function LDCR004() {
     ) {
       alertify.error("Please choose a Report Type");
     }
+// console.log('orderNo',orderNo);
+//     if (orderNo === null || orderNo === "" || orderNo === undefined ) {
+//       alertify.error("Please Fill Order No");
+//     }
+
+//     if (item === null || item === "" || item === undefined) {
+//       alertify.error("Please Fill Item No");
+//     }
+
+//     if (crdate === null ) {
+//       alertify.error("Please Fill Coating Date");
+//     }
+    
+//     if (reviewedBy === null ) {
+//       alertify.error("Please Fill Reviewed By");
+//     }
+
     console.log("selectedrepType?.value", selectedrepType?.value);
     if (selectedrepType?.value === "4A") {
       setModalType("INTERNAL");
@@ -229,9 +257,9 @@ export default function LDCR004() {
       setModalType("INTERNALFI");
     } else if (selectedrepType?.value === "4C") {
       setModalType("DENSITY");
-        } else if (selectedrepType?.value === "4D") {
+    } else if (selectedrepType?.value === "4D") {
       setModalType("MIX");
-    }     else if (selectedrepType?.value === "4E") {
+    } else if (selectedrepType?.value === "4E") {
       setModalType("PANEL");
     } else if (selectedrepType?.value === "4F") {
       setModalType("POROSITY");
@@ -528,6 +556,25 @@ export default function LDCR004() {
     selectedrepType?.value === "4H" || // Specific Gravity Test
     selectedrepType?.value === "4E"; // Panel Report
 
+      const display160 =
+    selectedrepType?.value === "4B"; // 160
+
+    const displaycolumnspace =
+    selectedrepType?.value === "4D" ||
+    selectedrepType?.value === "4I" || // Taber Abrasion Test
+    selectedrepType?.value === "4F" || // Porosity Test
+    selectedrepType?.value === "4G" || // Pull of adhesion and Cross cut test
+    selectedrepType?.value === "4H" || // Specific Gravity Test
+    selectedrepType?.value === "4E"; 
+
+        const mixpaintcolumn =
+    selectedrepType?.value === "4D" ; 
+
+    const column140 =   
+    selectedrepType?.value === "4A" ;
+
+
+
   return (
     <DashboardLayout>
       <DefaultNavbar
@@ -704,7 +751,7 @@ export default function LDCR004() {
                           color={"dark"}
                           noWrap
                         >
-                          Date<span style={{ color: "red" }}>*</span>
+                          Coating Date<span style={{ color: "red" }}>*</span>
                         </MDTypography>
                         <MonthPicker
                           name="crdate"
@@ -813,7 +860,75 @@ export default function LDCR004() {
                         />
                       </Grid>
 
-                      <Grid item xs={1}>
+{display160 && (
+  <>
+    <Grid item xs={5}>
+      <MDTypography
+        fontWeight="regular"
+        fontSize="small"
+        textTransform="capitalize"
+        variant="h6"
+        color={"dark"}
+        noWrap
+      >
+        Remarks 1
+      </MDTypography>
+      <MDInput
+        name="remarks1"
+        // iseditable="false"
+        value={remarks1}
+        onChange={handleremarks1}
+        fullWidth // Add this prop
+      />
+    </Grid>
+    <Grid item xs={5}>
+      <MDTypography
+        fontWeight="regular"
+        fontSize="small"
+        textTransform="capitalize"
+        variant="h6"
+        color={"dark"}
+        noWrap
+      >
+        Remarks 2
+      </MDTypography>
+      <MDInput
+        name="remarks2"
+        // iseditable="false"
+        value={remarks2}
+        onChange={handleremarks2}
+        fullWidth // Add this prop
+      />
+    </Grid>
+  </>
+)}
+
+
+ {displaycolumnspace && (
+   <>
+                        <Grid item xs={8}>
+
+                      </Grid>
+                      </>
+                      )}
+
+                       {mixpaintcolumn && (
+   <>
+                        <Grid item xs={9.5}>
+
+                      </Grid>
+                      </>
+                      )}
+
+                                             {column140 && (
+   <>
+                        <Grid item xs={9.5}>
+
+                      </Grid>
+                      </>
+                      )}
+
+                      <Grid item xs={1.5}>
                         <MDButton
                           style={{ marginTop: "1.5rem" }}
                           size="small"
@@ -1253,7 +1368,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1286,12 +1401,14 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
                             instrumentName2={instrumentName2}
                             instrumentId2={instrumentId2}
+                            remarks1 = {remarks1}
+                            remarks2 = {remarks2}
                             // instrumentName3={instrumentName3}
                             // instrumentId3={instrumentId3}
                             // instrumentName4={instrumentName4}
@@ -1319,7 +1436,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1352,7 +1469,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1385,7 +1502,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1418,7 +1535,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1451,7 +1568,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1484,7 +1601,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}
@@ -1517,7 +1634,7 @@ export default function LDCR004() {
                             selectedshift={selectedShift?.value}
                             wiNo={wiNo}
                             printdate={printdate}
-                            printShift={selectedpShift}
+                            printShift={selectedpShift?.value}
                             repairmat={repairmat}
                             instrumentName1={instrumentName1}
                             instrumentId1={instrumentId1}

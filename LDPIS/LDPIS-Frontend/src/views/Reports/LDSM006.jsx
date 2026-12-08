@@ -420,6 +420,13 @@ export default function LDSM006() {
   cellEdited: function (cell) {},
 },
     {
+      title: "Dia Body10 / Seq. No.",
+      field: "TBP_DIA_BODY_10",
+      headerFilter: "input",
+      headerFilterPlaceholder: "search...",
+      formatter: decimalFormatter
+    },
+    {
       title: "Flating0O10",
       field: "TBP_FLATNG_0_O_10",
       headerFilter: "input",
@@ -441,13 +448,6 @@ export default function LDSM006() {
     {
       title: "Dia End10",
       field: "TBP_DIA_END_10",
-      headerFilter: "input",
-      headerFilterPlaceholder: "search...",
-      formatter: decimalFormatter
-    },
-    {
-      title: "Dia Body10",
-      field: "TBP_DIA_BODY_10",
       headerFilter: "input",
       headerFilterPlaceholder: "search...",
       formatter: decimalFormatter

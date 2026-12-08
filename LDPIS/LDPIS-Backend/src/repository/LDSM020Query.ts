@@ -80,7 +80,21 @@ export const getTubePlanData = async (
     ENC_FRT_IND,
     TO_CHAR(ENC_DT_DELV, 'DD-MON-YYYY') AS ENC_DT_DELV,
     ENC_BILING_BLOCK,
-    ENC_DELV_BLOCK
+    ENC_DELV_BLOCK,
+    CASE
+        WHEN EOP_BTD > 1
+            AND NVL(
+                    (
+                      SELECT SUM(P.LOM_MS_PIECE_ACTL)
+                      FROM V_LDP_PRODN P
+                      WHERE P.LOM_CD_STATUS = 'WF'
+                        AND P.LOM_NO_MATNR = ENC_NO_MATNR
+                    ),
+                    0
+                  ) > 0
+        THEN 'Y'
+        ELSE 'N'
+    END AS WF_AVAILABLE
     from V_LDP_ORDER_PROG, V_END_CUST_ORD_EPA
     WHERE EOP_CD_ePA= ENC_CD_EPA
     AND EOP_ID_ORDER = ENC_ID_ORDER

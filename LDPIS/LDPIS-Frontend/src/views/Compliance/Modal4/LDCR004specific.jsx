@@ -188,7 +188,7 @@ export default function MaxSpecific(props) {
   }
   `;
   
-    const rowsPerPage = 10;
+    const rowsPerPage = 5;
     const numPages = Math.max(1, Math.ceil(getsg?.length / rowsPerPage));
 
 //   const qrValue = () => {
@@ -206,6 +206,22 @@ export default function MaxSpecific(props) {
 //     return varDate.getDate()?.toString() + '/' + (varDate.getMonth()?.toString()?.length > 1 ? varDate.getMonth() : '0' + varDate.getMonth()) + '/' + varDate.getFullYear()?.toString()
 //   }
 //   console.log(props?.inputValues())
+
+    const formattedPrintDateShift = props?.printdate
+  ? `${props.printdate.toLocaleDateString("en-GB").replace(/\//g, ".")} & ${
+       props?.printShift || ""
+    }`
+  : "";
+
+    const formattedPrintDate = props?.printdate
+  ? (() => {
+      const date = new Date(props.printdate); // Ensure it's a Date object
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}${month}${day}`;
+    })()
+  : "";
   return (
     <React.Fragment>
       <Dialog
@@ -295,7 +311,7 @@ export default function MaxSpecific(props) {
                             variant="h1"
                             color={"dark"}
                             noWrap
-                            style={{ textAlign: 'center', marginTop: '17px', fontSize: '17px', color: 'black', fontFamily: "Times New Roman" }}
+                            style={{ textAlign: 'center', marginTop: '22px', fontSize: '17px', color: 'black', fontFamily: "Times New Roman" }}
                           >
                            PIPE COATING DIVISION <br />
                            FIELD TEST REPORT
@@ -351,8 +367,8 @@ export default function MaxSpecific(props) {
                               <p>Production Date   </p>
                             </Grid>
                             <Grid item xs={4} style={{ fontSize: '11px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderRight: '1px solid black' }}>
-                              <p>: {getsg?.length > 0  ? `${getsg[0].REP_NO}-${pageIndex + 1}`: ' '} </p>
-                              <p>: {getsg?.length > 0  ? getsg[0].DATE_SHIFT : ' '} </p>
+                             <p>: {getsg?.length > 0  ? `   FTR/${formattedPrintDate}-${pageIndex + 1}` : ' '} </p>
+                              <p>: {formattedPrintDateShift}</p>
                               {/* <p>: {getsg?.length > 0 ? getsg[0].ACCEPTANCE_CRITERIA : ' '}  </p> */}
                               <p>: {getsg?.length > 0  ? getsg[0].PROCESS_SHEET_NO : ' '} </p>
                               {/* <p>: {getsg?.length > 0  ? getsg[0].TYPE_OF_COATING : ' '} </p> */}
@@ -425,6 +441,14 @@ export default function MaxSpecific(props) {
                             <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
                             <Grid item xs={1}    style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />}  {<br />} </Grid>
 
+                                                        <Grid item xs={0.6} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                            <Grid item xs={2.9}    style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                            <Grid item xs={1.5}    style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                            <Grid item xs={2.75}    style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                            <Grid item xs={2}    style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                            <Grid item xs={1.25} style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />} </Grid>
+                            <Grid item xs={1}    style={{ fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>  {<br />}  {<br />} </Grid>
+
                             
                          </Grid>
                       ))}
@@ -472,6 +496,8 @@ export default function MaxSpecific(props) {
                                <Grid item xs={6.5}   style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '2px',  textAlign: 'Center' }}>INSPECTED BY</Grid>
                                <Grid item xs={5.5}   style={{ fontSize: '10px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '2px'  ,  textAlign: 'Center' }}>ACCEPTED BY</Grid>
                           </Grid>
+                       <Grid item xs = {12}><br/></Grid>
+                       <Grid item xs = {12}><br/></Grid>
                        <Grid item xs = {12}><br/></Grid>
                        <Grid item xs = {12}><br/></Grid>
                        <Grid item xs = {12}><br/></Grid>

@@ -82,6 +82,9 @@ export default function Maxtaber(props) {
             });
         }
 
+        console.log('--------------------->');
+        console.log(props?.printShift);
+        console.log(props?.printdate);
         const data = {
           plant: props?.plant?.value ? props.plant.value : "",
           orderNo: props.orderNo ? props.orderNo : "",
@@ -207,6 +210,23 @@ export default function Maxtaber(props) {
 //     return varDate.getDate()?.toString() + '/' + (varDate.getMonth()?.toString()?.length > 1 ? varDate.getMonth() : '0' + varDate.getMonth()) + '/' + varDate.getFullYear()?.toString()
 //   }
 //   console.log(props?.inputValues())
+
+    const formattedPrintDateShift = props?.printdate
+  ? `${props.printdate.toLocaleDateString("en-GB").replace(/\//g, ".")} & ${
+       props?.printShift || ""
+    }`
+  : "";
+
+    const formattedPrintDate = props?.printdate
+  ? (() => {
+      const date = new Date(props.printdate); // Ensure it's a Date object
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}${month}${day}`;
+    })()
+  : "";
+
   return (
     <React.Fragment>
       <Dialog
@@ -352,8 +372,8 @@ export default function Maxtaber(props) {
                               <p>Production Date   </p>
                             </Grid>
                             <Grid item xs={4} style={{ fontSize: '12px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderTop: '1px solid black',padding: '3px',borderRight: '1px solid black' }}>
-                              <p>: {gettabber?.length > 0  ? `${gettabber[0].REP_NO}-${pageIndex + 1}`: ' '} </p>
-                              <p>: {gettabber?.length > 0  ? gettabber[0].DATE_SHIFT : ' '} </p>
+                              <p>: {gettabber?.length > 0  ? `   FTR/${formattedPrintDate}-${pageIndex + 1}` : ' '} </p>
+                              <p>: {formattedPrintDateShift}</p>
                               {/* <p>: {gettabber?.length > 0 ? gettabber[0].ACCEPTANCE_CRITERIA : ' '}  </p> */}
                               <p>: {gettabber?.length > 0  ? gettabber[0].PROCESS_SHEET_NO : ' '} </p>
                               {/* <p>: {gettabber?.length > 0  ? gettabber[0].TYPE_OF_COATING : ' '} </p> */}
@@ -395,7 +415,7 @@ export default function Maxtaber(props) {
                                        </Grid>
                                       </Grid>
           
-                                      <Grid item xs={2} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{dataRow.PIPE_NO_MAT !== null ? "PIPE NO : " + dataRow.PIPE_NO_MAT : <br />}</Grid>
+                                      <Grid item xs={2} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', borderBottom: '1px solid black', borderRight: '1px solid black', padding: '5px' }}>{dataRow.PIPE_NO_MAT !== null ?  dataRow.PIPE_NO_MAT : <br />}</Grid>
           
                                       <Grid item xs={2} colSpan={6} style={{ fontSize: '9px', color: 'black', fontFamily: "ArialBold", fontWeight: 'bold', border: '1px solid black', padding: '0px', textAlign: 'center' }}>
                                        <Grid container>
