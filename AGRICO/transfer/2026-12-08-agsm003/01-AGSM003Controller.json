@@ -1,0 +1,422 @@
+{
+  "hunks": [
+    [
+      [
+        " ",
+        "        return res.status(400).json(error);"
+      ],
+      [
+        " ",
+        "    }"
+      ],
+      [
+        " ",
+        "};"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        "+",
+        "export const getReceivingCoils = async (req: Request, res: Response) => {"
+      ],
+      [
+        "+",
+        "    try {"
+      ],
+      [
+        "+",
+        "        const body = req.body || {};"
+      ],
+      [
+        "+",
+        "        const fields = [\"Plant\", \"invoiceDate\", \"invoiceNo\", \"deliveryNo\", \"coilId\"];"
+      ],
+      [
+        "+",
+        "        if (fields.some(field => body[field] != null && typeof body[field] !== \"string\") ||"
+      ],
+      [
+        "+",
+        "            body.Plant !== \"4603\" || ![\"intransit\", \"received\"].includes(body.view)) {"
+      ],
+      [
+        "+",
+        "            return res.status(400).json({ message: \"Select plant 4603 and a valid receiving view\" });"
+      ],
+      [
+        "+",
+        "        }"
+      ],
+      [
+        "+",
+        "        const filters = {"
+      ],
+      [
+        "+",
+        "            Plant: body.Plant, view: body.view,"
+      ],
+      [
+        "+",
+        "            invoiceDate: (body.invoiceDate || \"\").trim(),"
+      ],
+      [
+        "+",
+        "            invoiceNo: (body.invoiceNo || \"\").trim(),"
+      ],
+      [
+        "+",
+        "            deliveryNo: (body.deliveryNo || \"\").trim(),"
+      ],
+      [
+        "+",
+        "            coilId: (body.coilId || \"\").trim(),"
+      ],
+      [
+        "+",
+        "        };"
+      ],
+      [
+        "+",
+        "        if (filters.invoiceDate && !moment(filters.invoiceDate, \"YYYY-MM-DD\", true).isValid()) {"
+      ],
+      [
+        "+",
+        "            return res.status(400).json({ message: \"Enter a valid Invoice Date\" });"
+      ],
+      [
+        "+",
+        "        }"
+      ],
+      [
+        "+",
+        "        const result: any = await AGSM003.prototype.getReceivingCoils(filters);"
+      ],
+      [
+        "+",
+        "        const columns = result.metaData.map((column: any) => column.name);"
+      ],
+      [
+        "+",
+        "        const rows = result.rows.map((row: any[]) => {"
+      ],
+      [
+        "+",
+        "            const item: any = {};"
+      ],
+      [
+        "+",
+        "            columns.forEach((field: string, index: number) => item[field] = row[index]);"
+      ],
+      [
+        "+",
+        "            return item;"
+      ],
+      [
+        "+",
+        "        });"
+      ],
+      [
+        "+",
+        "        return res.status(200).json({ columns, rows });"
+      ],
+      [
+        "+",
+        "    } catch (error) {"
+      ],
+      [
+        "+",
+        "        return res.status(500).json({ message: \"Unable to fetch receiving coils\" });"
+      ],
+      [
+        "+",
+        "    }"
+      ],
+      [
+        "+",
+        "};"
+      ],
+      [
+        "+",
+        ""
+      ],
+      [
+        " ",
+        "export const CONFIRM = async (req: Request, res: Response) => {"
+      ],
+      [
+        " ",
+        "    try {"
+      ],
+      [
+        "-",
+        "        let Plant = req.body.Plant;"
+      ],
+      [
+        "-",
+        "        let dt = req.body.dt;"
+      ],
+      [
+        "-",
+        "        let userId = req.body.userId;"
+      ],
+      [
+        "-",
+        "        if (Plant !== \"4603\" || !Array.isArray(dt) || !dt.length ||"
+      ],
+      [
+        "-",
+        "            dt.some(row => !row || !row.EIC_ID_COIL || row.EIC_CD_STATUS !== \"VA\")) {"
+      ],
+      [
+        "-",
+        "            return res.status(400).json(\"Select in-transit material for plant 4603\");"
+      ],
+      [
+        "+",
+        "        const { Plant, invoiceNo, dt } = req.body || {};"
+      ],
+      [
+        "+",
+        "        // The bearer middleware already supplies the authenticated user."
+      ],
+      [
+        "+",
+        "        const userId = String(req.user || \"\").trim();"
+      ],
+      [
+        "+",
+        "        if (Plant !== \"4603\" || typeof invoiceNo !== \"string\" || !invoiceNo.trim() ||"
+      ],
+      [
+        "+",
+        "            Buffer.byteLength(invoiceNo.trim(), \"utf8\") > 10 ||"
+      ],
+      [
+        "+",
+        "            !userId || Buffer.byteLength(userId, \"utf8\") > 10 ||"
+      ],
+      [
+        "+",
+        "            !Array.isArray(dt) || !dt.length) {"
+      ],
+      [
+        "+",
+        "            return res.status(400).json({ message: \"Invoice No and selected rows for plant 4603 are required\" });"
+      ],
+      [
+        " ",
+        "        }"
+      ],
+      [
+        "-",
+        "        var checkPass = \"Y\";"
+      ],
+      [
+        "-",
+        "        for (var i = 0; i < dt.length; i++) {"
+      ],
+      [
+        "-",
+        "            //initalize variables"
+      ],
+      [
+        "-",
+        "            var ele = dt[i];"
+      ],
+      [
+        "-",
+        "            var results: any = await AGSM003.prototype.CONFIRM(Plant, ele, userId);"
+      ],
+      [
+        "-",
+        ""
+      ],
+      [
+        "-",
+        "            var outBinds = results.outBinds.LS_OUT_FLAG;"
+      ],
+      [
+        "-",
+        "            if (outBinds.toString().startsWith(\"N-\")) {"
+      ],
+      [
+        "-",
+        "                checkPass = outBinds.toString();"
+      ],
+      [
+        "-",
+        "                break;"
+      ],
+      [
+        "+",
+        "        const fields = [\"EIC_ID_MESSAGE\", \"EIC_ID_COIL\", \"EIC_NO_INVOICE\", \"EIC_NO_DELIVERY\"];"
+      ],
+      [
+        "+",
+        "        const limits = [30, 10, 10, 10];"
+      ],
+      [
+        "+",
+        "        const keys = new Set<string>();"
+      ],
+      [
+        "+",
+        "        const rows = [];"
+      ],
+      [
+        "+",
+        "        for (const row of dt) {"
+      ],
+      [
+        "+",
+        "            if (!row || fields.some((field, index) => {"
+      ],
+      [
+        "+",
+        "                const value = row[field];"
+      ],
+      [
+        "+",
+        "                // Delivery may be null in the source; the other identifiers are mandatory."
+      ],
+      [
+        "+",
+        "                if (index === 3 && value == null) return false;"
+      ],
+      [
+        "+",
+        "                return typeof value !== \"string\" || (index !== 3 && !value.trim()) ||"
+      ],
+      [
+        "+",
+        "                    Buffer.byteLength(value.trim(), \"utf8\") > limits[index];"
+      ],
+      [
+        "+",
+        "            })) {"
+      ],
+      [
+        "+",
+        "                return res.status(400).json({ message: \"A selected row has invalid receipt identifiers\" });"
+      ],
+      [
+        " ",
+        "            }"
+      ],
+      [
+        "-",
+        ""
+      ],
+      [
+        "+",
+        "            const item: any = {};"
+      ],
+      [
+        "+",
+        "            fields.forEach(field => item[field] = (row[field] || \"\").trim());"
+      ],
+      [
+        "+",
+        "            if (item.EIC_NO_INVOICE !== invoiceNo.trim()) {"
+      ],
+      [
+        "+",
+        "                return res.status(400).json({ message: \"Select rows belonging to the Invoice No filter only\" });"
+      ],
+      [
+        "+",
+        "            }"
+      ],
+      [
+        "+",
+        "            const key = JSON.stringify(fields.map(field => item[field]));"
+      ],
+      [
+        "+",
+        "            if (keys.has(key)) return res.status(400).json({ message: \"The same receipt row was selected more than once\" });"
+      ],
+      [
+        "+",
+        "            keys.add(key);"
+      ],
+      [
+        "+",
+        "            rows.push(item);"
+      ],
+      [
+        " ",
+        "        }"
+      ],
+      [
+        "-",
+        "        return res.status(200).json(checkPass);"
+      ],
+      [
+        "-",
+        "        //return res.status(200).json(results.rows);"
+      ],
+      [
+        "-",
+        "    } catch (error) {"
+      ],
+      [
+        "-",
+        "        return res.status(400).json(error);"
+      ],
+      [
+        "+",
+        "        const result = await AGSM003.prototype.CONFIRM(Plant, invoiceNo.trim(), rows, userId);"
+      ],
+      [
+        "+",
+        "        return res.status(200).json(result);"
+      ],
+      [
+        "+",
+        "    } catch (error: any) {"
+      ],
+      [
+        "+",
+        "        const message = error.errorNum === 54"
+      ],
+      [
+        "+",
+        "            ? \"A selected coil is being received by another user. Refresh the list.\""
+      ],
+      [
+        "+",
+        "            : error.errorNum"
+      ],
+      [
+        "+",
+        "                ? \"Unable to receive the selected lot. Refresh the list before retrying.\""
+      ],
+      [
+        "+",
+        "                : error.message || \"Unable to receive the selected lot\";"
+      ],
+      [
+        "+",
+        "        return res.status(400).json({ message });"
+      ],
+      [
+        " ",
+        "    }"
+      ],
+      [
+        " ",
+        "};"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        " ",
+        "export const CONFIRM_Wires = async (req: Request, res: Response) => {"
+      ]
+    ]
+  ]
+}

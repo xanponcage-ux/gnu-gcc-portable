@@ -1,4 +1,5 @@
 import * as repository from '../repository/AGSM003Query';
+import * as receiving from '../repository/AGSM003ReceivingQuery';
 import { Post } from '../typed/typed';
 import Error from './errors'
 
@@ -16,8 +17,12 @@ export default class AGSM003 {
         return repository.getBatchDetails(Plant, MBATCH_ID)
     }
 
-    CONFIRM(Plant: any, dt: any, userId: any) {
-        return repository.CONFIRM(Plant, dt, userId)
+    getReceivingCoils(filters: receiving.ReceivingFilters) {
+        return receiving.getReceivingCoils(filters)
+    }
+
+    CONFIRM(Plant: string, invoiceNo: string, dt: receiving.ReceivingRow[], userId: string) {
+        return receiving.saveReceivingLot(Plant, invoiceNo, dt, userId)
     }
 
     CONFIRM_Wires(Plant: any, dt: any, UserID: any) {

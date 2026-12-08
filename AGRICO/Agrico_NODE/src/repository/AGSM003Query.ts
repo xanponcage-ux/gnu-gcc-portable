@@ -268,45 +268,6 @@ export const getBatchDetails = async (Plant: any, MBATCH_ID: any) => {
   }
 };
 
-export const CONFIRM = async (Plant: any, dt: any, userId: any) => {
-  try {
-    const sql = `call AGRIDBA.SPCB003_AG (
-            NBT_EPA_CD => :NBT_EPA_CD,
-            P_EIC_ID_COIL => :P_EIC_ID_COIL,
-            NBT_EIC_NO_INVOICE => :NBT_EIC_NO_INVOICE,
-            NBT_GR_DATE => :NBT_GR_DATE,
-            P_EIC_ID_POS => :P_EIC_ID_POS,
-            P_EIC_LOC_X => :P_EIC_LOC_X,
-            P_EIC_LOC_Y => :P_EIC_LOC_Y,
-            P_EIC_CD_YRD => :P_EIC_CD_YRD,
-            P_EIC_REMARKS => :P_EIC_REMARKS,
-            P_USER => :P_USER,
-            LS_OUT_FLAG => :LS_OUT_FLAG
-            )`;
-    const binds = {
-      NBT_EPA_CD: Plant,
-      P_EIC_ID_COIL: dt.EIC_ID_COIL ?? "",
-      NBT_EIC_NO_INVOICE: dt.EIC_NO_INVOICE ?? "",
-      NBT_GR_DATE: dt.EIC_DT_INVOICE ?? "",
-      P_EIC_ID_POS: dt.EIC_ID_POS ?? "",
-      P_EIC_LOC_X: dt.EIC_ID_LOC_X ?? "",
-      P_EIC_LOC_Y: dt.EIC_ID_LOC_Y ?? "",
-      P_EIC_CD_YRD: dt.EIC_CD_YRD ?? "",
-      P_EIC_REMARKS: dt.EIC_REMARKS ?? "",
-      P_USER: userId ?? "",
-      LS_OUT_FLAG: {
-        type: oracledb.STRING,
-        dir: oracledb.BIND_OUT,
-        maxSize: 500,
-      },
-      // PS_F_ERR_MSG: { type: oracledb.STRING, dir: oracledb.BIND_OUT,maxSize: 500, }
-    };
-    return await query.executeQuery(sql, binds);
-  } catch (error) {
-    throw new Error.InternalServerError("Error!");
-  }
-};
-
 export const CONFIRM_Wires = async (Plant: any, dt: any, UserID: any) => {
   try {
     const sql = `call AGRIDBA.SPCB003_CONFIRM_WIRE_AG (

@@ -39,7 +39,6 @@ import DataTable from "examples/Tables/DataTable";
 import breakpoints from "assets/theme/base/breakpoints";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
-import SaveIcon from "@mui/icons-material/Save";
 import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -56,6 +55,7 @@ import Event from "@mui/icons-material/Event";
 import Today from "@mui/icons-material/Today";
 import MultipleSelect from "components/Select/MultiSelect";
 import { GetAuthorization } from "../../utils";
+import AGSM003Receiving from "./AGSM003Receiving";
 
 export default function AGSM003({ reportOnly = false }) {
   const [state, setState] = React.useState({
@@ -158,9 +158,12 @@ export default function AGSM003({ reportOnly = false }) {
       setRestricted(false);
     }
     GetAuthorization()
-      .then((data) => {
-        validateUser(data.accessToken, data.refreshToken);
-        Promise.all([
+      .then(async (data) => {
+        await validateUser(data.accessToken, data.refreshToken);
+        if (!reportOnly) {
+          return getGroupPlantId(data.accessToken).finally(() => setLoading(false));
+        }
+        return Promise.all([
           getGroupPlantId(data.accessToken),
           getProdCat(data.accessToken),
           getStatusList(data.accessToken),
@@ -170,7 +173,8 @@ export default function AGSM003({ reportOnly = false }) {
         });
       })
       .catch((e) => {
-        alertify.error(e);
+        setLoading(false);
+        alertify.error(e?.message || "Unable to load receiving details");
       });
   };
   //page load
@@ -298,7 +302,7 @@ export default function AGSM003({ reportOnly = false }) {
             reject(null);
           }
         }
-      });
+      }).catch(reject);
     });
 
   const getGroupPlantId = async (accessToken) => {
@@ -329,6 +333,7 @@ export default function AGSM003({ reportOnly = false }) {
             setPlant(items);
             if (!items.length) { resolve(); return; }
             setSelectedPlant(items[0]);
+            if (!reportOnly) { resolve(); return; }
             Promise.all([
               getBusinessCd(items[0], accessToken),
               getCustDesc(items[0], accessToken),
@@ -681,41 +686,6 @@ export default function AGSM003({ reportOnly = false }) {
         }
       }
     });
-  };
-
-  const receiveCoil = async () => {
-    if (reportOnly || isReadWriteAccess || loading) return;
-    if (selectedPlant?.value === "4603") {
-      const rows = selectedCustomerTable?.getSelectedData() || [];
-      if (!rows.length) return alertify.error("Select at least one row to receive");
-      if (rows.some(row => row.EIC_CD_STATUS !== "VA")) {
-        return alertify.error("Only in-transit rows can be received");
-      }
-      const url = "api/agsm003/save";
-      const data = { Plant: selectedPlant.value, dt: rows, userId: serverDetails.PersonalNo };
-      setLoading(true);
-      try {
-        const token = await GetAuthorization();
-        const response = await axiosAPI.post(url, data, {
-          headers: { Authorization: "Bearer " + token.accessToken },
-        });
-        if (response.data === "Y") {
-          alertify.success("Selected material received");
-        } else {
-          alertify.error(typeof response.data === "string" ? response.data : "Save failed. Refresh before retrying.");
-        }
-        // The legacy receipt procedure processes each batch separately.
-        setSelectedCustomerTable(null);
-        setCustomerTable([]);
-        await getDataBtnSubmit();
-      } catch {
-        alertify.error("Unable to save. Refresh the list before retrying.");
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      alertify.error("No data available in the screen for receiving");
-    }
   };
 
   const getDataBtnSubmit = async () => {
@@ -1957,7 +1927,14 @@ export default function AGSM003({ reportOnly = false }) {
           </h4>
         </Grid>
       )}
-      {isRestricted == false && (
+      {isRestricted == false && !reportOnly && !loading && (
+        <AGSM003Receiving
+          plants={plant}
+          initialPlant={selectedPlant}
+          readOnly={isReadWriteAccess}
+        />
+      )}
+      {isRestricted == false && reportOnly && (
         <>
           <MDBox pt={6} pb={3} py={10}>
             <Grid container spacing={5}>
@@ -2488,16 +2465,6 @@ export default function AGSM003({ reportOnly = false }) {
                       </Grid>
                       {/* <Grid item xs={2}></Grid> */}
                       <Grid item xs={2}>
-                        {!reportOnly && <Tooltip title="Save selected receipts" arrow>
-                          <IconButton
-                            color="white"
-                            disabled={isReadWriteAccess}
-                            aria-label="Save selected receipts"
-                            onClick={receiveCoil}
-                          >
-                            <SaveIcon />
-                          </IconButton>
-                        </Tooltip>}
                         <Tooltip title="Download" arrow>
                           <IconButton
                             color="white"

@@ -8,6 +8,7 @@ const AGSM003Route = Router()
 // AGSM003Route.route('/getGroupPlant').post(authenticationMiddleware.bearer, authenticationMiddleware.reader, getGroupPlant); 
 AGSM003Route.route('/getRolePlant').post(authenticationMiddleware.bearer, controller.getRolePlant);
 AGSM003Route.route('/getCoils').post(authenticationMiddleware.bearer, controller.getCoils);
+AGSM003Route.route('/getReceivingCoils').post(authenticationMiddleware.bearer, controller.getReceivingCoils);
 AGSM003Route.route('/getBatchDetails').post(authenticationMiddleware.bearer, controller.getBatchDetails);
 AGSM003Route.route('/save').post( authenticationMiddleware.bearer,controller.CONFIRM);
 AGSM003Route.route('/CONFIRM_Wires').post(authenticationMiddleware.bearer, controller.CONFIRM_Wires);

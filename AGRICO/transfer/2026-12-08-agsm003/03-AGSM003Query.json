@@ -1,0 +1,194 @@
+{
+  "hunks": [
+    [
+      [
+        " ",
+        "export const getBatchDetails = async (Plant: any, MBATCH_ID: any) => {"
+      ],
+      [
+        " ",
+        "  try {"
+      ],
+      [
+        " ",
+        "    const sql = ` SELECT EIC_ID_COIL,EIC_CD_PROD,EIC_CD_QLTY_ACTL,EIC_SEC1,EIC_SEC2,EIC_TDC_ACTL,EIC_MS_PIECE_ACTL,EIC_CD_PLANT,EIC_CD_EDGE,EIC_MK_CUSTOMER, EOM_ID_BATCH,EOM_CD_PROD,EOM_CD_QLTY_ACTL,EOM_SEC1,EOM_SEC2,EOM_TDC_ACTL,EOM_LENGTH,NVL(EOM_MS_GROSS_CAL,0)+NVL(EOM_MS_SCRAP,0) QTY, EOM_NO_PIECES,EOM_PASSED_PROC,EOM_CD_STATUS, (SELECT DISTINCT ENC_CUST_NAME FROM AGRIDBA.T_END_CUST_ORD_EPA_AG WHERE EOM_ID_ORDER_CUS=ENC_ID_ORDER And EOM_ID_ORD_ITEM_CUS=ENC_NO_ITEM And EOM_ID_BATCH= EOM_ID_BATCH And EOM_CD_EPA= ENC_CD_EPA) CUSTOMER_NAME, EOM_ID_ORDER_CUS,EOM_ID_ORD_ITEM_CUS,' 'TONN, EOM_MK_CUSTOMER, (SELECT DISTINCT ENC_ORDER_TYPE FROM AGRIDBA.T_END_CUST_ORD_EPA_AG WHERE EOM_ID_ORDER_CUS=ENC_ID_ORDER AND EOM_ID_ORD_ITEM_CUS=ENC_NO_ITEM AND EOM_ID_BATCH= EOM_ID_BATCH AND EOM_CD_EPA= ENC_CD_EPA) ORDER_TYPE,(SELECT DISTINCT MAX(CD_DESC) FROM  AGRIDBA.T_RSN_HLD_RJCT_AG,AGRIDBA.T_EPA_MATL_HOLD_RLS_AG WHERE  CD_RSN_HLD_RJCT_CODES  = EHR_CD_RSN_HOLD AND EHR_ID_BATCH = EOM_ID_BATCH AND EHR_CD_EPA=EOM_CD_EPA) REMARKS FROM AGRIDBA.T_INPUT_COIL_AG A, AGRIDBA.T_EPA_PRODN_AG B  WHERE A.EIC_CD_EPA=B.EOM_CD_EPA  And A.EIC_ID_COIL=B.EOM_ID_FIRST_PAR  AND B.EOM_ID_BATCH<>B.EOM_ID_FIRST_PAR  And B.EOM_CD_EPA=:0 AND A.EIC_ID_COIL=:1`;"
+      ],
+      [
+        " ",
+        "    let binds = [`${Plant}`, `${MBATCH_ID}`];"
+      ],
+      [
+        "-",
+        "    return await query.executeQuery(sql, binds);"
+      ],
+      [
+        "-",
+        "  } catch (error) {"
+      ],
+      [
+        "-",
+        "    throw new Error.InternalServerError(\"Error!\");"
+      ],
+      [
+        "-",
+        "  }"
+      ],
+      [
+        "-",
+        "};"
+      ],
+      [
+        "-",
+        ""
+      ],
+      [
+        "-",
+        "export const CONFIRM = async (Plant: any, dt: any, userId: any) => {"
+      ],
+      [
+        "-",
+        "  try {"
+      ],
+      [
+        "-",
+        "    const sql = `call AGRIDBA.SPCB003_AG ("
+      ],
+      [
+        "-",
+        "            NBT_EPA_CD => :NBT_EPA_CD,"
+      ],
+      [
+        "-",
+        "            P_EIC_ID_COIL => :P_EIC_ID_COIL,"
+      ],
+      [
+        "-",
+        "            NBT_EIC_NO_INVOICE => :NBT_EIC_NO_INVOICE,"
+      ],
+      [
+        "-",
+        "            NBT_GR_DATE => :NBT_GR_DATE,"
+      ],
+      [
+        "-",
+        "            P_EIC_ID_POS => :P_EIC_ID_POS,"
+      ],
+      [
+        "-",
+        "            P_EIC_LOC_X => :P_EIC_LOC_X,"
+      ],
+      [
+        "-",
+        "            P_EIC_LOC_Y => :P_EIC_LOC_Y,"
+      ],
+      [
+        "-",
+        "            P_EIC_CD_YRD => :P_EIC_CD_YRD,"
+      ],
+      [
+        "-",
+        "            P_EIC_REMARKS => :P_EIC_REMARKS,"
+      ],
+      [
+        "-",
+        "            P_USER => :P_USER,"
+      ],
+      [
+        "-",
+        "            LS_OUT_FLAG => :LS_OUT_FLAG"
+      ],
+      [
+        "-",
+        "            )`;"
+      ],
+      [
+        "-",
+        "    const binds = {"
+      ],
+      [
+        "-",
+        "      NBT_EPA_CD: Plant,"
+      ],
+      [
+        "-",
+        "      P_EIC_ID_COIL: dt.EIC_ID_COIL ?? \"\","
+      ],
+      [
+        "-",
+        "      NBT_EIC_NO_INVOICE: dt.EIC_NO_INVOICE ?? \"\","
+      ],
+      [
+        "-",
+        "      NBT_GR_DATE: dt.EIC_DT_INVOICE ?? \"\","
+      ],
+      [
+        "-",
+        "      P_EIC_ID_POS: dt.EIC_ID_POS ?? \"\","
+      ],
+      [
+        "-",
+        "      P_EIC_LOC_X: dt.EIC_ID_LOC_X ?? \"\","
+      ],
+      [
+        "-",
+        "      P_EIC_LOC_Y: dt.EIC_ID_LOC_Y ?? \"\","
+      ],
+      [
+        "-",
+        "      P_EIC_CD_YRD: dt.EIC_CD_YRD ?? \"\","
+      ],
+      [
+        "-",
+        "      P_EIC_REMARKS: dt.EIC_REMARKS ?? \"\","
+      ],
+      [
+        "-",
+        "      P_USER: userId ?? \"\","
+      ],
+      [
+        "-",
+        "      LS_OUT_FLAG: {"
+      ],
+      [
+        "-",
+        "        type: oracledb.STRING,"
+      ],
+      [
+        "-",
+        "        dir: oracledb.BIND_OUT,"
+      ],
+      [
+        "-",
+        "        maxSize: 500,"
+      ],
+      [
+        "-",
+        "      },"
+      ],
+      [
+        "-",
+        "      // PS_F_ERR_MSG: { type: oracledb.STRING, dir: oracledb.BIND_OUT,maxSize: 500, }"
+      ],
+      [
+        "-",
+        "    };"
+      ],
+      [
+        " ",
+        "    return await query.executeQuery(sql, binds);"
+      ],
+      [
+        " ",
+        "  } catch (error) {"
+      ],
+      [
+        " ",
+        "    throw new Error.InternalServerError(\"Error!\");"
+      ],
+      [
+        " ",
+        "  }"
+      ]
+    ]
+  ]
+}

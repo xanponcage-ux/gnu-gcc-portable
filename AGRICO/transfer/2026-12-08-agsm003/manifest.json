@@ -1,0 +1,47 @@
+{
+  "changeSet": "2026-12-08-agsm003",
+  "files": [
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM003Controller.ts",
+      "Patch": "01-AGSM003Controller.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/models/AGSM003Model.ts",
+      "Patch": "02-AGSM003Model.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM003Query.ts",
+      "Patch": "03-AGSM003Query.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM003ReceivingQuery.ts",
+      "Patch": "04-AGSM003ReceivingQuery.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/routes/AGSM003Route.ts",
+      "Patch": "05-AGSM003Route.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM003.jsx",
+      "Patch": "06-AGSM003.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM003Receiving.jsx",
+      "Patch": "07-AGSM003Receiving.json",
+      "NewFile": true
+    }
+  ]
+}

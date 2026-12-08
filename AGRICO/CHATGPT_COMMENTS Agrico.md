@@ -65,3 +65,57 @@ CRT_DELV_NO	4		Y	VARCHAR2 (10 Byte)		No
 CRT_USER_ID	5		Y	VARCHAR2 (10 Byte)		No
 CRT_TRANS_NO	6		Y	VARCHAR2 (10 Byte)		No
 ```
+
+
+## 2026-12-08 — AGSM003 invoice-lot receiving
+
+Implemented the prompt above for plant 4603.
+
+- AGSM003 has Plant, Invoice Date, Invoice No, Delivery No and Coil ID filters. Initial load shows all unread interface rows for the authorized Agrico plant, ordered by invoice date and message ID.
+- Double-click Invoice No in the table to fill that filter and immediately fetch that invoice. Invoice No is mandatory for **Save**, while browsing all pending invoices remains available.
+- Select the required rows and click **Save selected rows**. The API validates a single invoice, generates one random ten-digit transaction number for the lot, rechecks and locks the selected unread interface records, inserts their identifiers into `V_RM_RECV_TEMP_AG`, then calls `AGRIDBA.A1AEB002(ls_user, ls_trn_no, LS_OUT_FLAG)` once.
+- All inserts and the procedure share the existing authenticated user's database connection, with auto-commit disabled until success. Failed inserts, stale selections and unsuccessful procedure results trigger rollback. `CRT_USER_ID` comes from the authenticated bearer user. The screen displays the result and transaction number, then refreshes pending rows.
+- **In-transit** reads `V_INPUT_COIL_INT_AG` with `EIC_READ_FLAG='N'`. **Received** reads `V_INPUT_COIL_AG`, as clarified in chat, with the same search filters. No extra received-status rule has been inferred.
+- Existing AGSM003 screen authorization decisions and route guards remain in place. The new read endpoint uses the same bearer middleware. Read-only users cannot select/save; Received has no Save action. AGSM004 retains its existing report. Environment settings, login, project authorization and other screens are unchanged.
+- All `V_*` objects are used as existing synonyms. No table or view creation script is supplied.
+
+### Apply only this prompt to the existing office folders — Windows CMD
+
+This is the Agrico equivalent of `LDPIS/Apply-LD150-To-Office.ps1`, using CMD and Node.js. It transfers only the seven source files changed by this prompt; it does not copy the complete project. The transfer itself does not use Git or PowerShell.
+
+First update your rough GitHub checkout to the latest `main`. Then run in **Windows Command Prompt**:
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO"
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO"
+```
+
+The default change set is `2026-12-08-agsm003`. To specify it explicitly:
+
+```cmd
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-08-agsm003
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-08-agsm003
+```
+
+Node.js must be on PATH. The destination must already contain `Agrico_NODE` and `Agrico_UI` with the source supplied for this prompt.
+
+`check` prepares previews in a temporary folder without changing the destination. `apply` repeats all checks, backs up originals, verifies that destination files have not changed, and applies only matching changes. It preserves unrelated edits and existing line endings, skips already-applied changes, and stops on conflicts before writing. If a write fails, it attempts to restore files already written; the printed backup folder remains available. Existing new files with different contents are never overwritten.
+
+After applying:
+
+```cmd
+cd /d "D:\AGRICO\Agrico_NODE"
+npm run build
+cd /d "D:\AGRICO\Agrico_UI"
+npm run build
+```
+
+### Verification and database check
+
+Passed 17 focused automated checks. Also checked TypeScript types for the new receiving repository and compilation of the changed TypeScript/JSX. Checks cover mocked backend transaction behavior, UI invoice filtering/save/read-only behavior, and transfer preflight/idempotence/conflict/rollback behavior.
+
+A live Oracle integration test and the complete office application builds still need to run in your environment. The implementation treats `LS_OUT_FLAG = 'Y'` or `'Y-<message>'` as success, matching the existing procedure flag convention. Verify this against `A1AEB002`. Application rollback covers work that the procedure has not internally committed; its implementation was not supplied.
+
+For the office check: open AGSM003, double-click an invoice, select a subset and save. Confirm that one ten-digit transaction is used for that subset, the procedure runs once, the success message appears, and the received coils are visible from `V_INPUT_COIL_AG`. Also verify that an account with read-only access still cannot save.
+
