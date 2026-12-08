@@ -89,7 +89,7 @@ export default function TubePlanning() {
         }
       }
       setExcelRows(rows);
-      setExcelMessage("Loaded " + rows.length + " pipes. Set required form values, dates and shift, then Fill Data. Excel pipes take priority; nonblank Excel values override the form.");
+      setExcelMessage("Loaded " + rows.length + " pipes. Set dates, shift, result and any missing inspection defaults, then Fill Data.");
     } catch (error) {
       setExcelMessage(error.message);
       alertify.error(error.message);
@@ -802,10 +802,12 @@ export default function TubePlanning() {
         !SHIFT_DATE ||
         !selectedShift?.value ||
         !selectedResult?.value ||
-        !String(remarks || "").trim() ||
-        !String(inspectorname || "").trim() ||
-        !String(dftF1 ?? "").trim() ||
-        !String(dftT1 ?? "").trim()
+        (!excelRows.length && (
+          !String(remarks ?? "").trim() ||
+          !String(inspectorname ?? "").trim() ||
+          !String(dftF1 ?? "").trim() ||
+          !String(dftT1 ?? "").trim()
+        ))
       ) {
         alertify.error("All fields marked * are mandatory. Kindly fill.");
         setLoading(false);
@@ -879,12 +881,12 @@ export default function TubePlanning() {
 
         ROUGHNESS: roughness || "",
 
-        DFT_F1: dftF1 || "",
+        DFT_F1: dftF1 ?? "",
         DFT_F2: dftF2 || "",
         DFT_F3: dftF3 || "",
         DFT_F4: dftF4 || "",
 
-        DFT_T1: dftT1 || "",
+        DFT_T1: dftT1 ?? "",
         DFT_T2: dftT2 || "",
         DFT_T3: dftT3 || "",
         DFT_T4: dftT4 || "",
@@ -932,6 +934,19 @@ export default function TubePlanning() {
         if (uploaded) {
           for (const field of uploadFields) {
             if (field !== "PIPE_NO" && uploaded[field]) row[field] = uploaded[field];
+          }
+        }
+      }
+      // Validate uploaded inspection values only after applying screen defaults.
+      if (excelRows.length) {
+        const requiredFields = ["INSPECT_NAME","REMARKS","DFT_F1","DFT_T1"];
+        for (const row of tableRows) {
+          const missing = requiredFields.filter(field => !String(row[field] ?? "").trim());
+          if (missing.length) {
+            const message = "Pipe " + row.PIPE_NO + ": missing mandatory fields: " + missing.join(", ");
+            setExcelMessage(message);
+            alertify.error(message);
+            return;
           }
         }
       }

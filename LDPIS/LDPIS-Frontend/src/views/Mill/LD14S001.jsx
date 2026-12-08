@@ -118,7 +118,7 @@ export default function TubePlanning() {
         }
       }
       setExcelRows(rows);
-      setExcelMessage("Loaded " + rows.length + " pipes. Set required form values, dates and shift, then Fill Data. Excel pipes take priority; nonblank Excel values override the form.");
+      setExcelMessage("Loaded " + rows.length + " pipes. Set dates, shift, result and any missing inspection defaults, then Fill Data.");
     } catch (error) {
       setExcelMessage(error.message);
       alertify.error(error.message);
@@ -897,11 +897,13 @@ export default function TubePlanning() {
       if (
         !SHIFT_DATE ||
         !selectedShift?.value ||
-        !String(inspectorname || "").trim() ||
         !selectedResult?.value ||
-        !String(cutbackanglefend || "").trim() ||
-        !String(remarks || "").trim() ||
-        !String(VIS_INSP || "").trim()
+        (!excelRows.length && (
+          !String(inspectorname ?? "").trim() ||
+          !String(cutbackanglefend ?? "").trim() ||
+          !String(remarks ?? "").trim() ||
+          !String(VIS_INSP ?? "").trim()
+        ))
       ) {
         alertify.error("All fields marked * are mandatory. Kindly fill.");
         return;
@@ -995,7 +997,7 @@ export default function TubePlanning() {
         ROUGHNESS: cutbacktend ? cutbacktend : "",
         SALT_LEVEL: epoxybandfend ? epoxybandfend : "",
         // EPOXY_BAND_T_END: epoxybandtend ? epoxybandtend : "",
-        DEGREE_OF_CLEANLINESS: cutbackanglefend ? cutbackanglefend : "",
+        DEGREE_OF_CLEANLINESS: cutbackanglefend ?? "",
         DUST_LEVEL: cutbackangletend ? cutbackangletend : "",
         // FINAL_STATION: selectedFinalStation.value
         //   ? selectedFinalStation.value
@@ -1023,6 +1025,19 @@ export default function TubePlanning() {
         if (uploaded) {
           for (const field of uploadFields) {
             if (field !== "PIPE_NO" && uploaded[field]) row[field] = uploaded[field];
+          }
+        }
+      }
+      // Validate uploaded inspection values only after applying screen defaults.
+      if (excelRows.length) {
+        const requiredFields = ["INSPECT_NAME","REMARKS","VIS_INSP","DEGREE_OF_CLEANLINESS"];
+        for (const row of LPEData) {
+          const missing = requiredFields.filter(field => !String(row[field] ?? "").trim());
+          if (missing.length) {
+            const message = "Pipe " + row.PIPE_NO + ": missing mandatory fields: " + missing.join(", ");
+            setExcelMessage(message);
+            alertify.error(message);
+            return;
           }
         }
       }
