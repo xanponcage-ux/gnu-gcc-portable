@@ -83,6 +83,8 @@ export default function TubePlanning() {
   const [rmBatchId, setrmBatchId] = useState(null)
   const [pipenoList, setPipeNoList] = useState([]);
   const [pipeno, setPipeNo] = useState(null);
+  // Relax validation only for a directly selected, already-processed pipe.
+  const isExistingSelectedPipe = Boolean(pipeno?.value) && Number(pipeno.NO_OF_REC || 0) > 0;
   const [nxtproc, setNxtproc] = useState("");
   const [nxtproc2, setNxtproc2] = useState("G"); // Current Process, from screenshot it looks like 'CA I.' is Next Process
   // const [salesOrdNo, setSalesOrdNo] = useState(""); // Removed from UI
@@ -757,6 +759,14 @@ export default function TubePlanning() {
     const handlePipeNoChange = (value) => {
       setTableNull();
       setPipeNo(value);
+      if (value?.value && Number(value.NO_OF_REC || 0) > 0) {
+        setSHIFT_DATE(null);
+        setSelectedShift(null);
+        ["prodStartDate", "prodEndDate"].forEach((id) => {
+          const input = document.getElementById(id);
+          if (input) input.value = "";
+        });
+      }
       setrmBatchId(
         value?.parentCoilNo
           ? { label: value.parentCoilNo, value: value.parentCoilNo }
@@ -831,7 +841,6 @@ export default function TubePlanning() {
       setLoading(true);
       setBlastAppTable([])
       setSelectedBlastAppTable(null)
-      const isExistingSelectedPipe = Boolean(pipeno?.value) && Number(pipeno.NO_OF_REC || 0) > 0;
       // Order/item searches retain full validation, even when some returned rows exist.
       if (!isExistingSelectedPipe) {
         var prodStartDateInput = document.getElementById("prodStartDate").value;
@@ -971,7 +980,7 @@ export default function TubePlanning() {
 
       // Modify the map function to include client-side COAT_WT calculation
       let BlastAppDataPromises = response.data.map(async (row) => {
-        const noOfRec = Number(row.NO_OF_REC ?? (hasPipeNo ? pipeno.NO_OF_REC : 0) ?? 0);
+        const noOfRec = Number(row.NO_OF_REC ?? 0);
         const alreadyExists = noOfRec > 0;
         // A stale pipe option must not bypass required inputs for a new row.
         if (isExistingSelectedPipe && !alreadyExists) {
@@ -1160,11 +1169,13 @@ const updateData = async () => {
       continue;
     }
 
-    // --- Validation for Hold Reason (if Result is HOLD) ---
-    if (resultValue === "HOLD") {
+    // Remarks remain mandatory for new inspection rows and for any HOLD decision.
+    if (resultValue === "HOLD" || Number(item._row.data.NO_OF_REC || 0) === 0) {
       const holdReason = item._row.data.HOLD_REASON;
-      if (!holdReason || String(holdReason).trim() === "") {
-        const msg = `Hold Reason cannot be empty for Pipe No: ${pipeNo} when Result is HOLD.`;
+      if (!String(holdReason ?? "").trim()) {
+        const msg = resultValue === "HOLD"
+          ? `Hold Reason cannot be empty for Pipe No: ${pipeNo} when Result is HOLD.`
+          : `Remarks cannot be empty for Pipe No: ${pipeNo}.`;
         alertify.error(msg);
         setShowSaveMsgSuccess(false);
         setShowSaveMsgError(true);
@@ -1417,12 +1428,11 @@ const updateData = async () => {
       headerFilter: "input",
       editor: "input", 
       width: 150,
-      validator: function (value) {
-        return value ? true : false;
-      },
-      editable: function(cell) {
-        const resultValue = cell.getRow().getData().RESULT; 
-        return resultValue === "HOLD"; 
+      editable: true,
+      validator: function (cell, value) {
+        const row = cell.getRow().getData();
+        const required = row.RESULT === "HOLD" || Number(row.NO_OF_REC || 0) === 0;
+        return !required || Boolean(String(value ?? "").trim());
       },
       formatter: function (cell) {
         const value = cell.getValue();
@@ -2103,7 +2113,7 @@ const updateData = async () => {
                         noWrap
                       >
                         {" "}
-                        Prod Start Date *
+                        Prod Start Date{isExistingSelectedPipe ? "" : " *"}
                       </MDTypography>
 
                       <input
@@ -2111,6 +2121,8 @@ const updateData = async () => {
                         //step="1" // Allows selection of seconds
                         style={{ height: "37px" }}
                         id="prodStartDate" onChange={setTableNull}
+                        disabled={isExistingSelectedPipe}
+                        title={isExistingSelectedPipe ? "Not required for an existing pipe" : ""}
                       />
                     </Grid>
 
@@ -2124,7 +2136,7 @@ const updateData = async () => {
                         noWrap
                       >
                         {" "}
-                        Prod End Date *
+                        Prod End Date{isExistingSelectedPipe ? "" : " *"}
                       </MDTypography>
 
                       <input
@@ -2132,6 +2144,8 @@ const updateData = async () => {
                         //step="1" // Allows selection of seconds
                         style={{ height: "37px" }}
                         id="prodEndDate"
+                        disabled={isExistingSelectedPipe}
+                        title={isExistingSelectedPipe ? "Not required for an existing pipe" : ""}
                         onChange={(e) => {
                           var d = new Date(e.target.value);
                           // Extract components
@@ -2162,9 +2176,11 @@ const updateData = async () => {
                         noWrap
                       >
                         {" "}
-                        Prod Date *
+                        Prod Date{isExistingSelectedPipe ? "" : " *"}
                       </MDTypography>
-                      <MDInput name="Pdate" id="Pdate" iseditable="false" value={SHIFT_DATE} />
+                      <MDInput name="Pdate" id="Pdate" iseditable="false"
+                        value={isExistingSelectedPipe ? "" : SHIFT_DATE}
+                        disabled={isExistingSelectedPipe} />
                     </Grid>
                     <Grid item xs={1.5}>
                         <MDTypography
@@ -2175,15 +2191,16 @@ const updateData = async () => {
                           color={"dark"}
                           noWrap
                         >
-                          Shift*
+                          Shift{isExistingSelectedPipe ? "" : "*"}
                         </MDTypography>
                         <ReactSelect
                           options={ShiftType}
+                          isDisabled={isExistingSelectedPipe}
                           onChange={(e) => {
                             handleShiftChange(e);
                             
                           }}
-                          value={selectedShift}
+                          value={isExistingSelectedPipe ? null : selectedShift}
                         />
                       </Grid>
 
