@@ -1,0 +1,78 @@
+V42 | Linked stock reconciliation (MT)
+
+Run the WITH ... ORDER BY statement below in Toad against the same Oracle service as Tableau. Enter the same seven filter values, or NULL for each control set to (All). The query is read-only. Compare against a fresh dashboard refresh because the source is live.
+
+What the workbook actually counts
+1. Order overview's linked quantity (table 1, column 4) and Stock overview's linked quantity both use P.TOTAL_LINK_STK_CALC. The similarly named value calculated in src_M does not feed that KPI. The KPI sums gross production weight in WB, WE, WI and RD with a nonblank customer order other than '0'. It requires neither a progress row nor status history.
+2. The vertical and zone grand totals (tables 6 and 7, Grand Total row AND Grand Total column) use the same production statuses and gross weight. They additionally require a V_STATUS_BKUP event for the batch with new status LIKE 'W%' and old status LIKE '%Q', plus an order/item match in dashboard_progress. The vertical test accepts the four configured verticals or blank; the zone test accepts the seven configured zones or blank. A missing progress row is different from a matching progress row whose dimension is blank. Unexpected spellings, case or padding can fail the exact workbook comparisons.
+3. Those two totals do not explicitly exclude order '0'. Their progress lookups match order and item without EPA, as in V42. Consequently a detail total can also include weight absent from the KPI. Status history is a membership test: extra matching events do not multiply the weight. There is no age cutoff in the grand-total column.
+4. The query below compares both directions using the original row membership, before rounding. Positive delta means weight counted only by the KPI; negative delta means weight counted only by the breakdown. The first failing condition is used to group differences exclusively. A row can fail more than one condition. Batch detail includes the flags so you can check the others.
+
+Reading the output
+TOTAL gives one comparison per breakdown. KPI_MT and BREAKDOWN_MT are rounded and floored at zero as on the dashboard. DELTA_MT is the difference between those displayed totals. REASON and BATCH show only membership differences with unrounded MT. Sum the reason deltas separately for each breakdown. Individual rounding and the zero floor can make the displayed delta differ from the raw delta. Do not add REASON to BATCH or add the two breakdowns together. If BATCH is too large, remove its UNION ALL branch.
+These are verified differences in SQL definitions. The dominant cause and affected tonnage require execution on live data.
+
+
+WITH filter_args AS (SELECT NULLIF(TO_NCHAR(:MILL_VALUE), N'(All)') AS MILL_VALUE, NULLIF(TO_NCHAR(:AURT), N'(All)') AS AURT, NULLIF(TO_NCHAR(:SEGEMENT), N'(All)') AS SEGEMENT, NULLIF(TO_NCHAR(:CUSTNAME), N'(All)') AS CUSTNAME, NULLIF(TO_NCHAR(:ZONES), N'(All)') AS ZONES, NULLIF(TO_NCHAR(:IND_FRT), N'(All)') AS IND_FRT, NULLIF(TO_NCHAR(:IND), N'(All)') AS IND FROM dual),
+selected_orders AS (SELECT e.* FROM V_END_CUST_ORD_EPA e CROSS JOIN filter_args f WHERE ENC_CD_EPA='0780' AND (
+            (f.MILL_VALUE = N'1' AND (ENC_ODIA,ENC_IDIA) IN (('273.1','0'), ('273','0'), ('323.9','0'), ('355.6','0'), ('355.5','0'), ('406.4','0'), ('457','0'), ('457.2','0'), ('508','0'), ('558.8','0'), ('559','0'), ('610','0'), ('200','200'), ('250','250'), ('300','300'), ('400','400'), ('250','150'), ('300','200'), ('400','200')))
+         OR (f.MILL_VALUE = N'2' AND (ENC_ODIA,ENC_IDIA) IN (('72','72'), ('80','80'), ('91.5','91.5'), ('90','90'), ('100','100'), ('132','132'), ('150','150'), ('200','100'), ('150','110'), ('88.9','0'), ('114.3','0'), ('127','0'), ('139.7','0'), ('165.1','0'), ('165.2','0'), ('168.3','0'), ('219.1','0')))
+         OR (f.MILL_VALUE IS NULL)
+      )
+      AND (f.SEGEMENT IS NULL OR NVL(TO_NCHAR(ENC_SEGMENT), N'(Blank)') = f.SEGEMENT)
+      AND (f.CUSTNAME IS NULL OR NVL(TO_NCHAR(ENC_CUST_NAME), N'(Blank)') = f.CUSTNAME)
+      AND (f.IND_FRT IS NULL OR NVL(TO_NCHAR(ENC_FRT_IND), N'(Blank)') = f.IND_FRT)
+      AND (f.ZONES IS NULL OR NVL(TO_NCHAR(ENC_ZONE), N'(Blank)') = f.ZONES)
+      AND (f.IND IS NULL OR (
+            (f.IND = N'OPEN' AND ENC_BILING_BLOCK IS NULL AND ENC_DELV_BLOCK IS NULL)
+            OR
+            (f.IND = N'BLOCKED' AND (ENC_BILING_BLOCK IS NOT NULL OR ENC_DELV_BLOCK IS NOT NULL))
+        )) AND (f.AURT IS NULL OR NVL(TO_NCHAR(ENC_ORDER_TYPE), N'(Blank)') = f.AURT)),
+dashboard_progress AS (SELECT t.* FROM V_LDP_ORDER_PROG t CROSS JOIN filter_args f WHERE (f.MILL_VALUE IS NULL AND f.AURT IS NULL AND f.SEGEMENT IS NULL AND f.CUSTNAME IS NULL AND f.ZONES IS NULL AND f.IND_FRT IS NULL AND f.IND IS NULL) OR EXISTS (SELECT 1 FROM selected_orders e WHERE e.ENC_ID_ORDER=t.EOP_ID_ORDER AND e.ENC_NO_ITEM=t.EOP_NO_ITEM AND e.ENC_CD_EPA=t.EOP_CD_EPA)),
+dashboard_production AS (SELECT t.* FROM V_LDP_PRODN t CROSS JOIN filter_args f WHERE (f.MILL_VALUE IS NULL AND f.AURT IS NULL AND f.SEGEMENT IS NULL AND f.CUSTNAME IS NULL AND f.ZONES IS NULL AND f.IND_FRT IS NULL AND f.IND IS NULL) OR EXISTS (SELECT 1 FROM selected_orders e WHERE e.ENC_ID_ORDER=t.LOM_ID_ORDER_CUS AND e.ENC_NO_ITEM=t.LOM_ID_ORD_ITEM_CUS AND e.ENC_CD_EPA=t.LOM_CD_EPA)),
+progress_keys AS (
+ SELECT EOP_ID_ORDER, EOP_NO_ITEM,
+        MAX(CASE WHEN EOP_SEGEMENT IN ('Branded Products & Retail','Commercial & Exports','Construction and Solution','Engineering & Packaging - Tubes')
+                      OR TRIM(EOP_SEGEMENT) IS NULL THEN 1 ELSE 0 END) vertical_ok,
+        MAX(CASE WHEN EOP_ZONE IN ('API','East','ETO','North','South','West','Export')
+                      OR TRIM(EOP_ZONE) IS NULL THEN 1 ELSE 0 END) zone_ok
+ FROM dashboard_progress GROUP BY EOP_ID_ORDER,EOP_NO_ITEM
+), flags AS (
+ SELECT p.LOM_ID_BATCH batch_id, p.LOM_CD_EPA epa, p.LOM_ID_ORDER_CUS order_id,
+        p.LOM_ID_ORD_ITEM_CUS item_no, NVL(p.LOM_MS_GROSS_CAL,0)/1000 mt,
+        CASE WHEN TRIM(p.LOM_ID_ORDER_CUS) <> '0' THEN 1 ELSE 0 END kpi_ok,
+        CASE WHEN EXISTS (SELECT 1 FROM V_STATUS_BKUP h WHERE h.STB_ID_COIL=p.LOM_ID_BATCH
+                          AND h.STB_NEW_STATUS LIKE 'W%' AND h.STB_OLD_STATUS LIKE '%Q') THEN 1 ELSE 0 END history_ok,
+        CASE WHEN g.EOP_ID_ORDER IS NULL THEN 0 ELSE 1 END progress_ok,
+        NVL(g.vertical_ok,0) vertical_ok, NVL(g.zone_ok,0) zone_ok
+ FROM dashboard_production p LEFT JOIN progress_keys g
+   ON g.EOP_ID_ORDER=p.LOM_ID_ORDER_CUS AND g.EOP_NO_ITEM=p.LOM_ID_ORD_ITEM_CUS
+ WHERE p.LOM_CD_STATUS IN ('WB','WE','WI','RD')
+), membership AS (
+ SELECT f.*, a.breakdown,
+        history_ok * CASE a.breakdown WHEN 'Vertical' THEN vertical_ok ELSE zone_ok END breakdown_ok
+ FROM flags f CROSS JOIN (SELECT 'Vertical' breakdown FROM dual UNION ALL SELECT 'Zone' FROM dual) a
+), measured AS (
+ SELECT m.*, kpi_ok*mt k, breakdown_ok*mt b,
+        CASE WHEN kpi_ok=0 AND breakdown_ok=1 THEN 'Only breakdown: excluded order ID'
+             WHEN history_ok=0 THEN 'Only KPI: no qualifying status event'
+             WHEN progress_ok=0 THEN 'Only KPI: no matching progress order/item'
+             ELSE 'Only KPI: unrecognised dimension value' END reason
+ FROM membership m
+), results AS (
+ SELECT 1 seq, 'TOTAL' line_type, a.breakdown, NULL reason, NULL epa,NULL batch_id,NULL order_id,NULL item_no,
+        NULL history_ok,NULL progress_ok,NULL vertical_ok,NULL zone_ok,
+        GREATEST(NVL(ROUND(SUM(k)),0),0) kpi_mt, GREATEST(NVL(ROUND(SUM(b)),0),0) breakdown_mt
+ FROM (SELECT 'Vertical' breakdown FROM dual UNION ALL SELECT 'Zone' FROM dual) a
+ LEFT JOIN measured m ON m.breakdown=a.breakdown GROUP BY a.breakdown
+ UNION ALL
+ SELECT 2,'REASON',breakdown,reason,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,SUM(k),SUM(b)
+ FROM measured WHERE kpi_ok<>breakdown_ok GROUP BY breakdown,reason
+ UNION ALL
+ SELECT 3,'BATCH',breakdown,reason,epa,batch_id,order_id,item_no,history_ok,progress_ok,vertical_ok,zone_ok,SUM(k),SUM(b)
+ FROM measured WHERE kpi_ok<>breakdown_ok
+ GROUP BY breakdown,reason,epa,batch_id,order_id,item_no,history_ok,progress_ok,vertical_ok,zone_ok
+)
+SELECT line_type,breakdown,reason,epa,batch_id,order_id,item_no,history_ok,progress_ok,vertical_ok,zone_ok,
+       kpi_mt,breakdown_mt,kpi_mt-breakdown_mt delta_mt
+FROM results ORDER BY breakdown,seq,ABS(kpi_mt-breakdown_mt) DESC,reason,batch_id;
