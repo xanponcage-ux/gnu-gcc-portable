@@ -1614,7 +1614,7 @@ const handleClearAll = () => {
 
   const handlePlantChange = (value) => {
     setSelectShift([]);
-    setselectpreviousmonth([]);
+    // setselectpreviousmonth([]);
     setSelectedResource([]);
 
     setSelectedProcessLine([]);
@@ -2583,6 +2583,55 @@ const durationFormatter = (cell, formatterParams) => {
                   </MDBox>
                   <MDBox px={3} py={1}>
                     <Grid container spacing={1}>
+                      <Grid item xs={0.75}>
+                        <MDTypography
+                          fontWeight="regular"
+                          fontSize="small"
+                          textTransform="capitalize"
+                          variant="h6"
+                          color={"dark"}
+                          noWrap
+                        >
+                          From Date
+                        </MDTypography>
+                        {/* <DatePicker id="fromDate" /> */}
+                        <DatePicker id="fromDate" value={dateValue} onChange={(date) => setDateValue(date)} />
+                      </Grid>
+                      <Grid item xs={0.75}>
+                        <MDTypography
+                          fontWeight="regular"
+                          fontSize="small"
+                          textTransform="capitalize"
+                          variant="h6"
+                          color={"dark"}
+                          noWrap
+                        >
+                          To Date
+                        </MDTypography>
+                        {/* <DatePicker id="toDate" /> */}
+                        <DatePicker id="toDate" value={dateValueTo} onChange={(date) => setDateValueTo(date)} />
+                      </Grid>
+                      <Grid item xs={1.15}>
+                        <MDTypography
+                          fontWeight="regular"
+                          fontSize="small"
+                          textTransform="capitalize"
+                          variant="h6"
+                          color={"dark"}
+                          noWrap
+                        >
+                          Prior Months
+                        </MDTypography>
+                        <ReactSelect
+                          options={previousmonth}
+                          value={selectpreviousmonth}
+                          onChange={(data) =>{
+                            setselectpreviousmonth(data);
+                            setDateValue(null); 
+                            setDateValueTo(null); 
+                          }}
+                        />
+                      </Grid>
                       <Grid item xs={1.5}>
                         <MDTypography
                           fontWeight="regular"
@@ -2687,34 +2736,7 @@ const durationFormatter = (cell, formatterParams) => {
                           onChange={handlesubequipChange}
                         />
                       </Grid>
-                      <Grid item xs={0.75}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          From Date
-                        </MDTypography>
-                        {/* <DatePicker id="fromDate" /> */}
-                        <DatePicker id="fromDate" value={dateValue} onChange={(date) => setDateValue(date)} />
-                      </Grid>
-                      <Grid item xs={0.75}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          To Date
-                        </MDTypography>
-                        {/* <DatePicker id="toDate" /> */}
-                        <DatePicker id="toDate" value={dateValueTo} onChange={(date) => setDateValueTo(date)} />
-                      </Grid>
+                      
                       <Grid item xs={0.80}>
                         <MDTypography
                           fontWeight="regular"
@@ -2734,27 +2756,7 @@ const durationFormatter = (cell, formatterParams) => {
                           }
                         />
                       </Grid>
-                      <Grid item xs={1.15}>
-                        <MDTypography
-                          fontWeight="regular"
-                          fontSize="small"
-                          textTransform="capitalize"
-                          variant="h6"
-                          color={"dark"}
-                          noWrap
-                        >
-                          Prior Months
-                        </MDTypography>
-                        <ReactSelect
-                          options={previousmonth}
-                          value={selectpreviousmonth}
-                          onChange={(data) =>{
-                            setselectpreviousmonth(data);
-                            setDateValue(null); 
-                            setDateValueTo(null); 
-                          }}
-                        />
-                      </Grid>
+                      
                       {/* <Grid item xs={0.75} style={{ marginTop: "1rem" }}>
                         <FormGroup>
                           <FormControlLabel

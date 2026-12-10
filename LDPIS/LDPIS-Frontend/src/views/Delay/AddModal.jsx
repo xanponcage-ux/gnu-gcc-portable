@@ -1098,6 +1098,73 @@ const handleResourceChange = async (value) => {
         <DialogContent>
           <MDBox px={3} py={1} style={{ height: "22rem" }}>
             <Grid container spacing={1}>
+              
+<Grid item xs={2.5}>
+  <MDTypography
+    fontWeight="regular"
+    fontSize="small"
+    textTransform="capitalize"
+    variant="h6"
+    color={"dark"}
+    noWrap
+  >
+    Start Date and Time*
+  </MDTypography>
+  <input
+    type="datetime-local"
+    id="curStartTime"
+    value={curParameters.curStartTime ? moment(curParameters.curStartTime).format('YYYY-MM-DDTHH:mm') : ''}
+    onChange={handleStartTimeChangeCur}
+    style={{ height: "37px" ,width: "250px"}}
+  />
+</Grid>
+
+<Grid item xs={2.5}>
+  <MDTypography
+    fontWeight="regular"
+    fontSize="small"
+    textTransform="capitalize"
+    variant="h6"
+    color={"dark"}
+    noWrap
+  >
+    End Date and Time*
+  </MDTypography>
+  <input
+    type="datetime-local"
+    id="curEndTime"
+    value={curParameters.curEndTime ? moment(curParameters.curEndTime).format('YYYY-MM-DDTHH:mm') : ''}
+    onChange={handleEndTimeChangeCur}
+    style={{ height: "37px" ,width: "250px"}}
+  />
+</Grid>
+
+
+              <Grid item xs={1.5}>
+                <MDTypography
+                  fontWeight="regular"
+                  fontSize="small"
+                  textTransform="capitalize"
+                  variant="h6"
+                  color={"dark"}
+                  noWrap
+                >
+                  Duration (in HH:MM)
+                </MDTypography>
+                <MDInput
+                  type="text"
+                  id="slitcount"
+                  value={curDuration?.toString()}
+                  inputProps={{ maxLength: 30 }}
+                  maxMenuHeight={220}
+                  sx={{"& .MuiInputBase-root": { 
+                    backgroundColor: isDurationExceeded ? "#ffebee" : "inherit",
+                    border: isDurationExceeded ? "2px solid red" : "",
+                  },
+                  }}
+                />
+              </Grid>
+
               <Grid item xs={2}>
                 <MDTypography
                   fontWeight="regular"
@@ -1107,7 +1174,7 @@ const handleResourceChange = async (value) => {
                   color={"dark"}
                   noWrap
                 >
-                  1.Plant*
+                  Plant*
                 </MDTypography>
                 <ReactSelect options={plant} 
                                   value={{
@@ -1125,7 +1192,7 @@ const handleResourceChange = async (value) => {
                   color={"dark"}
                   noWrap
                 >
-                  2.Process*
+                Process*
                 </MDTypography>
                 <ReactSelect
                   options={processLine}
@@ -1146,7 +1213,7 @@ const handleResourceChange = async (value) => {
                   color={"dark"}
                   noWrap
                 >
-                  3.Line/Equipment*{/* Equipment -- name was changed in place of Resource*/}
+                Line/Equipment*{/* Equipment -- name was changed in place of Resource*/}
                 </MDTypography>
                 <ReactSelect
                   options={resource}
@@ -1167,7 +1234,7 @@ const handleResourceChange = async (value) => {
                   color={"dark"}
                   noWrap
                 >
-                  4 .Delay Agency*
+                Delay Agency*
                 </MDTypography>
                 <ReactSelect
                   id="delayAgent"
@@ -1190,7 +1257,7 @@ const handleResourceChange = async (value) => {
                   color={"dark"}
                   noWrap
                 >
-                  5.Sub Equipment*
+                Sub Equipment*
                 </MDTypography>
                 <ReactSelect
                   options={subequip}
@@ -1210,7 +1277,7 @@ const handleResourceChange = async (value) => {
                   color={"dark"}
                   noWrap
                 >
-                  6.Delay Code*
+                Delay Code*
                 </MDTypography>
                 <ReactSelect
                   id="delayCode"
@@ -1262,74 +1329,11 @@ const handleResourceChange = async (value) => {
               </Grid> */}
 
 
-<Grid item xs={2.5}>
-  <MDTypography
-    fontWeight="regular"
-    fontSize="small"
-    textTransform="capitalize"
-    variant="h6"
-    color={"dark"}
-    noWrap
-  >
-    7. Start Date and Time*
-  </MDTypography>
-  <input
-    type="datetime-local"
-    id="curStartTime"
-    value={curParameters.curStartTime ? moment(curParameters.curStartTime).format('YYYY-MM-DDTHH:mm') : ''}
-    onChange={handleStartTimeChangeCur}
-    style={{ height: "37px" ,width: "250px"}}
-  />
-</Grid>
-
-<Grid item xs={2.5}>
-  <MDTypography
-    fontWeight="regular"
-    fontSize="small"
-    textTransform="capitalize"
-    variant="h6"
-    color={"dark"}
-    noWrap
-  >
-    8. End Date and Time*
-  </MDTypography>
-  <input
-    type="datetime-local"
-    id="curEndTime"
-    value={curParameters.curEndTime ? moment(curParameters.curEndTime).format('YYYY-MM-DDTHH:mm') : ''}
-    onChange={handleEndTimeChangeCur}
-    style={{ height: "37px" ,width: "250px"}}
-  />
-</Grid>
 
 
               
               
 
-              <Grid item xs={1.5}>
-                <MDTypography
-                  fontWeight="regular"
-                  fontSize="small"
-                  textTransform="capitalize"
-                  variant="h6"
-                  color={"dark"}
-                  noWrap
-                >
-                  Duration (in HH:MM)
-                </MDTypography>
-                <MDInput
-                  type="text"
-                  id="slitcount"
-                  value={curDuration?.toString()}
-                  inputProps={{ maxLength: 30 }}
-                  maxMenuHeight={220}
-                  sx={{"& .MuiInputBase-root": { 
-                    backgroundColor: isDurationExceeded ? "#ffebee" : "inherit",
-                    border: isDurationExceeded ? "2px solid red" : "",
-                  },
-                  }}
-                />
-              </Grid>
 
               <Grid item xs={1.5}>
                 <MDTypography

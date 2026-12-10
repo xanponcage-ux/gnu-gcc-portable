@@ -325,7 +325,7 @@ AND t3.tbp_cd_proc = 'H'
       // binds["pipeno"] = pipeno;
     }
 
-    sql += `  order by TBP_CREATE_DATE desc `;
+    sql += `   order by t3.ROWID  `;
 
     console.error("getinternaldata", sql);
     console.error("binds");

@@ -1935,6 +1935,13 @@ export default function LDSM006() {
   field: "TBP_COT_WT_IN_150",
   headerFilter: "input",
   headerFilterPlaceholder: "search...",
+    formatter: "money", // Use the built-in money formatter
+  formatterParams: {
+    decimal: ".",       // Decimal separator
+    thousand: ",",      // Thousand separator
+    precision: 1,       // Display values up to 1 decimal place
+    symbol: "",         // No currency symbol (e.g., "$", "€") is explicitly requested, so it's left blank.
+  },
 },
 {
   title: "Cut Back FEND 150",

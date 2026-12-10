@@ -667,7 +667,7 @@ export default function TubePlanning() {
         rmBatch: "",
         
       };
-      var url = "api/LD12S001/getPipeNoList";
+      var url = "api/LD15S001/getPipeNoList";
       axiosAPI
         .post(url, data, defaultOptions)
         .then((response) => {
@@ -909,6 +909,7 @@ export default function TubePlanning() {
         return;
       }
 
+      console.log(isExistingSelectedPipe,'isExistingSelectedPipe');
       if (!isExistingSelectedPipe && (
         !SHIFT_DATE ||
         !selectedShift?.value ||

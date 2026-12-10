@@ -361,105 +361,105 @@ SELECT ldpdba.f_get_coatwt_int(
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_F1_150,0) ELSE :w1 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_F2_150,0) ELSE :w2 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_F3_150,0) ELSE :w3 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_F4_150,0) ELSE :w4 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_T1_150,0) ELSE :w5 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_T2_150,0) ELSE :w6 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_T3_150,0) ELSE :w7 END,
          CASE WHEN (
              SELECT COUNT(1)
              FROM v_bare_pdo t
-             WHERE t.tbp_cd_proc = 'D'
+             WHERE t.tbp_cd_proc = 'G'
                AND t.tbp_batch_no = b.tbp_batch_no
                AND NVL(t.tbp_rbt_10,'N') = 'Y'
                AND t.tbp_batch_proc_no = (
                     SELECT MAX(t1.tbp_batch_proc_no)
                     FROM v_bare_pdo t1
                     WHERE t1.tbp_batch_no = t.tbp_batch_no
-                      AND t1.tbp_cd_proc = 'D'
+                      AND t1.tbp_cd_proc = 'G'
                )
          ) > 0 THEN NVL(d150.TBP_WFT_T4_150,0) ELSE :w8 END,
          l.lom_length,

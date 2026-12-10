@@ -704,12 +704,12 @@ export const getInventoryData = async (
         STATUS_DESC,
         NVL(FG_MAT_NO, ' ') FG_MAT_NO,
         NVL(FG_MAT_DESC, ' ') FG_MAT_DESC,
-        BARE_SAMPL_TAG_FL,
+        NVL(BARE_SAMPL_TAG_FL,' ') BARE_SAMPL_TAG_FL,
         BARE_TAG_BATCH,
-        EC_SAMPL_TAG,
-        EC_TAG_BATCH,
+        NVL(EC_SAMPL_TAG,' ') EC_SAMPL_TAG ,
+        NVL(EC_TAG_BATCH,' ') EC_TAG_BATCH,
         NVL(MILL_NO, ' ') MILL_NO,
-        LOM_SCRAP_REMARKS
+        NVL(LOM_SCRAP_REMARKS,' ' ) LOM_SCRAP_REMARKS
 
       FROM
       (
@@ -968,13 +968,13 @@ export const getInventoryData = async (
               AND ROWNUM = 1
           ) FG_MAT_DESC,
 
-          LOM_SAMPL_TAG BARE_SAMPL_TAG_FL,
+          NVL(LOM_SAMPL_TAG,' ') BARE_SAMPL_TAG_FL,
 
           LOM_TAGGED_BATCH BARE_TAG_BATCH,
 
-          LOM_SAMPL_TAG_EC EC_SAMPL_TAG,
+          NVL(LOM_SAMPL_TAG_EC,' ') EC_SAMPL_TAG,
 
-          LOM_TAGGED_BATCH_EC EC_TAG_BATCH,
+          NVL(LOM_TAGGED_BATCH_EC,' ') EC_TAG_BATCH,
 
           DECODE(
             LOM_MILL_NO,
