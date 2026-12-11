@@ -3,15 +3,15 @@
 # Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
 # & "D:\Office Work\Striver\gnu-gcc-portable\LDPIS\Apply-LD150-To-Office.ps1" -CheckOnly
 # & "D:\Office Work\Striver\gnu-gcc-portable\LDPIS\Apply-LD150-To-Office.ps1"
-# Defaults to the LD15 remarks and existing-pipe date/shift changes.
+# Defaults to the external coating dates, ASL and Excel upload changes.
 # Checks patches on temporary copies first; preserves unrelated office edits.
 # Does not stage, commit, push, or change either office repository's Git settings.
 [CmdletBinding()]
 param(
     [string]$OfficeRoot = "D:\LDP UAT MAY",
     [switch]$CheckOnly,
-    [ValidateSet("2026-10-07", "2026-10-14", "2026-10-14-evening", "2026-10-15", "2026-10-16", "2026-10-16-orders", "2026-10-29", "2026-10-30-ld10", "2026-10-30-ld11", "2026-10-30-ld13", "2026-11-03", "2026-11-04", "2026-11-04-standard", "2026-11-05", "2026-11-17", "2026-11-20", "2026-12-01", "2026-12-02", "2026-12-02-decision", "2026-12-08-excel-validation", "2026-12-08-excel-layout", "2026-12-08-ld15-remarks-dates")]
-    [string]$ChangeSet = "2026-12-08-ld15-remarks-dates"
+    [ValidateSet("2026-10-07", "2026-10-14", "2026-10-14-evening", "2026-10-15", "2026-10-16", "2026-10-16-orders", "2026-10-29", "2026-10-30-ld10", "2026-10-30-ld11", "2026-10-30-ld13", "2026-11-03", "2026-11-04", "2026-11-04-standard", "2026-11-05", "2026-11-17", "2026-11-20", "2026-12-01", "2026-12-02", "2026-12-02-decision", "2026-12-08-excel-validation", "2026-12-08-excel-layout", "2026-12-08-ld15-remarks-dates", "2026-12-11-external-coating")]
+    [string]$ChangeSet = "2026-12-11-external-coating"
 )
 $ErrorActionPreference = "Stop"
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {

@@ -1,3 +1,4 @@
+import BatchExcelUpload from "../BatchExcelUpload";
 import { readUpload, downloadTemplate } from "../readLdUpload";
 import React, { useEffect, useState } from "react";
 // @mui material components
@@ -226,6 +227,7 @@ export default function LDLTS010() {
   }, [tableData, downMatl, scrapMatl]);
 
   const handlePlantChange = (value) => {
+    setUploadMessage("");
     setSelectedPlant(value);
     setTableData([]);
     setTable(null);
@@ -234,7 +236,6 @@ export default function LDLTS010() {
   const [uploadMessage, setUploadMessage] = useState("");
   const uploadDecisions = async (event) => {
     const file = event.target.files?.[0];
-    event.target.value = "";
     if (!file) return;
     const plant = selectedPlant?.value;
     if (!plant) { alertify.error("Please select Plant ID"); return; }
@@ -1028,8 +1029,11 @@ export default function LDLTS010() {
                         </Grid>
 
                         <Grid item xs={12}>
-                          <button type="button" onClick={() => downloadTemplate("LDLTS010_Pipe_Decision", ["BATCH_ID"])}>Excel Template</button>
-                          <input aria-label="Upload pipe decisions" type="file" accept=".xlsx,.xls" disabled={loading} onChange={uploadDecisions} />
+                          <BatchExcelUpload key={selectedPlant?.value} loading={loading}
+                            help="Upload one BATCH_ID per row as Excel text. Review eligible pipes before saving."
+                            onUpload={uploadDecisions}
+                            onTemplate={() => downloadTemplate("LDLTS010_Pipe_Decision", ["BATCH_ID"])}
+                            onClear={() => { setTableData([]); setTable(null); setUploadMessage(""); }} />
                           <div role="status">{uploadMessage}</div>
                         </Grid>
                         <Grid item xs={1}>

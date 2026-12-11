@@ -1,0 +1,17 @@
+diff --git a/LDPIS/LDPIS-Backend/src/repository/LD13S001Query.ts b/LDPIS/LDPIS-Backend/src/repository/LD13S001Query.ts
+index 60a9934..2315d00 100644
+--- a/LDPIS/LDPIS-Backend/src/repository/LD13S001Query.ts
++++ b/LDPIS/LDPIS-Backend/src/repository/LD13S001Query.ts
+@@ -233,7 +233,11 @@ export const getFillData = async (data: any) => {
+                         WHERE Z.TBP_BATCH_NO = W.TBP_BATCH_NO
+                           AND W.TBP_CD_PROC = 'D'
+                       )
+-                    and rownum = 1) FIELD_TEST, LOM_ID_PAR_COIL_NO
++                    and rownum = 1) FIELD_TEST, LOM_ID_PAR_COIL_NO,
++       (SELECT TO_CHAR(MAX(d.TBP_PROD_DATE) KEEP (DENSE_RANK LAST ORDER BY d.TBP_BATCH_PROC_NO), 'DD-MON-YYYY')
++          FROM V_BARE_PDO d
++         WHERE d.TBP_BATCH_NO = LOM_ID_BATCH AND d.TBP_PLANT_CD = LOM_CD_EPA
++           AND d.TBP_CD_PROC = 'D' AND d.TBP_BATCH_PROC_NO IS NOT NULL) AS PROD_DATE_120
+              FROM V_BARE_PDO b, V_END_CUST_ORD_EPA, V_LDP_PRODN
+            WHERE TBP_BATCH_NO = LOM_ID_BATCH
+              AND TBP_PLANT_CD = LOM_CD_EPA

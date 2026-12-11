@@ -47,3 +47,17 @@ git pull --ff-only origin main
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\LDPIS\Apply-LD150-To-Office.ps1" -ChangeSet "2026-12-02-decision" -CheckOnly
 ```
 After checks pass, repeat the last command without -CheckOnly. Restart/rebuild the backend and frontend as usual. This change set is incremental to 2026-12-02.
+
+## December 11 — External coating screens and batch Excel uploads
+
+Receiving displays ASL after Batch ID. External Rework, Final Stage Inspection (130) and External Pipe Decision display the latest 120 production date for the pipe and plant. Missing history leaves the cell blank.
+
+On External Pipe Decision, select a plant and upload the BATCH_ID template (one ID per row, formatted as Excel text). Only EQ pipes load, with PASS for review; saving remains a separate action. Internal decisions use HQ. On both WIP linking tabs use BATCH_NO. Clear Upload discards the preview.
+
+From Windows CMD, on an Office installation with the preceding screen changes:
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+git pull --ff-only origin main
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\LDPIS\Apply-LD150-To-Office.ps1" -ChangeSet "2026-12-11-external-coating" -CheckOnly
+```
+If the check passes, repeat the last command without `-CheckOnly`, then rebuild/restart the projects.

@@ -464,6 +464,7 @@ const rejectOnlyDecisionList = [
         const data = {
           PIPEID: new_pipeid,
           SOURCE_PIPE: sourcePipe,
+          PROD_DATE_120: pipeInfo.PROD_DATE_120,
           CURR_PROC: pipeInfo?.CURR_PROC,
           // RESULT: RESULT.value,
           NEXT_STATION: isQualityOperationD(pipeInfo?.CURR_PROC) ? "D" : "A",
@@ -740,6 +741,12 @@ const rejectOnlyDecisionList = [
       editor: false,
     },
     { 
+      title: "120 Prod. Date",
+      field: "PROD_DATE_120",
+      headerFilter: "input",
+      headerFilterPlaceholder: "search...",
+    },
+    {
       title: "RM Coil",
       field: "RM_BATCH",
       headerFilterPlaceholder: "search...",

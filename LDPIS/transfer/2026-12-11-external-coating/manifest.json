@@ -1,0 +1,63 @@
+[
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LD09S002Query.ts",
+    "Patch": "LD09S002Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LD0XS001Query.ts",
+    "Patch": "LD0XS001Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LD13S001Query.ts",
+    "Patch": "LD13S001Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Backend",
+    "File": "src/repository/LDLTS006Query.ts",
+    "Patch": "LDLTS006Query.ts.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/BatchExcelUpload.jsx",
+    "Patch": "BatchExcelUpload.jsx.patch",
+    "NewFile": true
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD09S002.jsx",
+    "Patch": "LD09S002.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD0XS001.jsx",
+    "Patch": "LD0XS001.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Mill/LD13S001.jsx",
+    "Patch": "LD13S001.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Planning/LD01S009.jsx",
+    "Patch": "LD01S009.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Planning/LD01S012.jsx",
+    "Patch": "LD01S012.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Quality/LDLTS006.jsx",
+    "Patch": "LDLTS006.jsx.patch"
+  },
+  {
+    "Project": "LDPIS-Frontend",
+    "File": "src/views/Quality/LDLTS010.jsx",
+    "Patch": "LDLTS010.jsx.patch"
+  }
+]

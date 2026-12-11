@@ -1105,6 +1105,7 @@ const showErrorAlert = (errorMessage) => {
       PROC_DT: formattedDate,
       COAT_WT: row.COAT_WT ? row.COAT_WT : "",
       FIELD_NO: "",
+      PROD_DATE_120: row.PROD_DATE_120,
       REMARKS: remarks ? remarks : "",
       FIELD_TEST: "",
       CUT_BACK_F_END: cutbackfend ? cutbackfend : "",
@@ -1301,6 +1302,12 @@ const showErrorAlert = (errorMessage) => {
         cell.getElement().style["color"] = "#FFFFFF";
         return value;
       },
+    },
+    {
+      title: "120 Prod. Date",
+      field: "PROD_DATE_120",
+      headerFilter: "input",
+      headerFilterPlaceholder: "search...",
     },
     {
       title: "Weight(MTs)",

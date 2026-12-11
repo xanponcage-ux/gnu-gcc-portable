@@ -1,0 +1,25 @@
+diff --git a/LDPIS/LDPIS-Frontend/src/views/Mill/LD13S001.jsx b/LDPIS/LDPIS-Frontend/src/views/Mill/LD13S001.jsx
+index 2cd1f23..396d403 100644
+--- a/LDPIS/LDPIS-Frontend/src/views/Mill/LD13S001.jsx
++++ b/LDPIS/LDPIS-Frontend/src/views/Mill/LD13S001.jsx
+@@ -1105,6 +1105,7 @@ const showErrorAlert = (errorMessage) => {
+       PROC_DT: formattedDate,
+       COAT_WT: row.COAT_WT ? row.COAT_WT : "",
+       FIELD_NO: "",
++      PROD_DATE_120: row.PROD_DATE_120,
+       REMARKS: remarks ? remarks : "",
+       FIELD_TEST: "",
+       CUT_BACK_F_END: cutbackfend ? cutbackfend : "",
+@@ -1302,6 +1303,12 @@ const showErrorAlert = (errorMessage) => {
+         return value;
+       },
+     },
++    {
++      title: "120 Prod. Date",
++      field: "PROD_DATE_120",
++      headerFilter: "input",
++      headerFilterPlaceholder: "search...",
++    },
+     {
+       title: "Weight(MTs)",
+       field: "WEIGHT",

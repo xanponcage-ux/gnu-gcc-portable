@@ -1,0 +1,16 @@
+diff --git a/LDPIS/LDPIS-Backend/src/repository/LD0XS001Query.ts b/LDPIS/LDPIS-Backend/src/repository/LD0XS001Query.ts
+index c9852c2..bc6370d 100644
+--- a/LDPIS/LDPIS-Backend/src/repository/LD0XS001Query.ts
++++ b/LDPIS/LDPIS-Backend/src/repository/LD0XS001Query.ts
+@@ -85,6 +85,11 @@ export const getPipeInfo = async (data: any) => {
+     let sql = `SELECT LOM_ID_BATCH, LOM_ID_PAR_COIL_NO,LOM_MS_PIECE_ACTL, 
+     LOM_SEC1, LOM_SEC2,LOM_LENGTH,LOM_ID_ORDER_CUS,
+     LOM_ID_ORD_ITEM_CUS,LOM_NO_MATNR,TBP_REMARK,LOM_SEC1 WALL_THICK_END,
++       (SELECT TO_CHAR(MAX(d.TBP_PROD_DATE) KEEP (DENSE_RANK LAST ORDER BY d.TBP_BATCH_PROC_NO), 'DD-MON-YYYY')
++          FROM V_BARE_PDO d
++         WHERE d.TBP_BATCH_NO = LOM_ID_BATCH AND d.TBP_PLANT_CD = LOM_CD_EPA
++           AND d.TBP_CD_PROC = 'D' AND d.TBP_BATCH_PROC_NO IS NOT NULL) AS PROD_DATE_120,
++
+                  TBP_DEPTH_10 DEPTH_MM, TBP_WIDTHS_10 WIDTH_MM,LOM_CD_CURR_PROC CURR_PROC,
+                  (SELECT GEOMETRY
+                     FROM V_YMPCT_TUB_MATL

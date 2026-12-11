@@ -394,6 +394,12 @@ export default function LD09S002() {
       headerFilterPlaceholder: "search...",
     },
     {
+      title: "ASL No",
+      field: "ASL_NO",
+      headerFilter: "input",
+      headerFilterPlaceholder: "search...",
+    },
+    {
       title: "Status",
       field: "STATUS",
       headerFilter: "input",

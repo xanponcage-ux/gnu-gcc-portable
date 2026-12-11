@@ -1,0 +1,17 @@
+diff --git a/LDPIS/LDPIS-Frontend/src/views/Mill/LD09S002.jsx b/LDPIS/LDPIS-Frontend/src/views/Mill/LD09S002.jsx
+index e820f2a..41f26bb 100644
+--- a/LDPIS/LDPIS-Frontend/src/views/Mill/LD09S002.jsx
++++ b/LDPIS/LDPIS-Frontend/src/views/Mill/LD09S002.jsx
+@@ -393,6 +393,12 @@ export default function LD09S002() {
+       headerFilter: "input",
+       headerFilterPlaceholder: "search...",
+     },
++    {
++      title: "ASL No",
++      field: "ASL_NO",
++      headerFilter: "input",
++      headerFilterPlaceholder: "search...",
++    },
+     {
+       title: "Status",
+       field: "STATUS",

@@ -1,3 +1,4 @@
+import BatchExcelUpload from "../BatchExcelUpload";
 import { readUpload, downloadTemplate } from "../readLdUpload";
 import React, { useEffect, useState } from "react";
 // @mui material components
@@ -353,7 +354,7 @@ export default function LD01S012() {
   }, [selectedBatchVal, selectedOrderVal]);
 
   const uploadBatches = async event => {
-    const file = event.target.files[0]; event.target.value = "";
+    const file = event.target.files[0];
     if (!file) return;
     setLoading(true); setBatchTable(null); setBatchTableData([]); setSelectedBatchVal("");
     try {
@@ -1159,8 +1160,6 @@ export default function LD01S012() {
                           </MDTypography>
                         </Grid>
                         <Grid item xs={2}>
-                          {tabValue == 0 && <><input aria-label="Upload batch numbers" type="file" accept=".xlsx,.xls" disabled={loading} onChange={uploadBatches}/>
-                          <button onClick={() => downloadTemplate("Link_Batches", ["BATCH_NO"])}>Batch template</button></>}
                           <Tooltip title="Get Batches">
                             <IconButton
                               color="white"
@@ -1184,6 +1183,13 @@ export default function LD01S012() {
                     </MDBox>
 
                     <MDBox px={3} py={1}>
+                      {tabValue == 0 && (
+                        <BatchExcelUpload loading={loading}
+                          help="Upload one BATCH_NO per row as Excel text to find eligible batches for linking."
+                          onUpload={uploadBatches}
+                          onTemplate={() => downloadTemplate("Link_Batches", ["BATCH_NO"])}
+                          onClear={() => { setBatchTableData([]); setBatchTable(null); setSelectedBatchVal(""); }} />
+                      )}
                       <Grid item xs={12}>
                         <Grid container spacing={1}>
                           {/* <Grid item xs={2.5} style={{ zIndex: 5 }}>
