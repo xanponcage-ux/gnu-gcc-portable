@@ -82,7 +82,7 @@ export const getTubePlanData = async (
     ENC_BILING_BLOCK,
     ENC_DELV_BLOCK,
     CASE
-        WHEN EOP_BTD > 1
+        WHEN EOP_BTR > 1
             AND NVL(
                     (
                       SELECT SUM(P.LOM_MS_PIECE_ACTL)

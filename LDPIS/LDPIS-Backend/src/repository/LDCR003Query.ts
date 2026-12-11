@@ -423,7 +423,8 @@ export const getdegreeofcure = async (
         t.tcp_ld_dcure_refstd test_method,
         TO_CHAR(t3.prd_date_120,'DD.MM.YYYY') ||' & '||t3.prd_shift_120 DATE_SHIFTQ,
         -- Renamed the second 'req_tg' to 'req_cure' to avoid column name conflict
-        DECODE (t.tcp_ld_tag_min, NULL, 'Tg ' || t.tcp_ld_tag_max, 'Tg' || t.tcp_ld_tag_min || ',' || 'Tg ' || t.tcp_ld_tag_max) AS req_tg,
+       -- DECODE (t.tcp_ld_tag_min, NULL, 'Tg Max' || t.tcp_ld_tag_max, 'Tg Min' || t.tcp_ld_tag_min || ',' || 'Tg ' || t.tcp_ld_tag_max) AS req_tg,
+                DECODE (t.tcp_ld_tag_min, NULL, 'Tg ' || t.tcp_ld_tag_max, 'Tg Min ' || t.tcp_ld_tag_min || ',' || 'Tg Max ' || t.tcp_ld_tag_max) AS req_tg,
         DECODE (t.tcp_ld_degree_cure_max, NULL, 'CURE = Min ' || t.tcp_ld_degree_cure_min || '%', 'CURE = Min ' || t.tcp_ld_degree_cure_min || '%' || ', CURE = Max ' || t.tcp_ld_degree_cure_max || '%') AS req_cure,
         lcp_doc_test1, lcp_doc_test2, lcp_doc_test3, lcp_doc_test4,
         lcp_tag_test1, lcp_tag_test2, lcp_tag_test3, lcp_tag_test4,
