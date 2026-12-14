@@ -1,0 +1,105 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: 'https://example.com',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  // Set to true if your refresh token is stored in an HttpOnly cookie
+  withCredentials: true, 
+});
+
+// 1. Request Interceptor: Attach the current access token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Variables to manage concurrent requests during token refresh
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+// 2. Response Interceptor: Catch 401 errors and refresh the token
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Trigger only on 401 errors and ensure we don't retry infinitely
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      
+      // If a refresh is already in progress, queue this request until it finishes
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const refreshToken = localStorage.getItem('refreshToken');
+        
+        // Use standard `axios` (not `api`) to avoid interceptor infinite loops
+        const { data } = await axios.post(
+          'https://example.com',
+          { refreshToken }, // Omit this body if using HttpOnly cookies
+          { withCredentials: true }
+        );
+
+        const newAccessToken = data.accessToken;
+        localStorage.setItem('accessToken', newAccessToken);
+        
+        // Optional: Update refresh token if your backend rotates them
+        if (data.refreshToken) {
+          localStorage.setItem('refreshToken', data.refreshToken);
+        }
+
+        // Update headers and resolve queued requests
+        api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        processQueue(null, newAccessToken);
+
+        return api(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        
+        // Clear tokens and redirect to login if refresh fails
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        window.location.href = '/login';
+        
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default api;

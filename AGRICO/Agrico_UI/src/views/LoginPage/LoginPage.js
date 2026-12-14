@@ -184,7 +184,7 @@ export default function LoginPage(props) {
             if (resp.statusText != "" && resp.statusText != "OK") {
             } else {
               if (resp.data.rows[0][0] == 1) {
-                window.location.href = "/agrigomes/#/navigate";
+                window.location.href = "/AGRICOMES/#/navigate";
               } else {
                 window.location.href = "#/undermaintenance";
               }

@@ -1,7 +1,7 @@
-let envDetails = "http://localhost:5559/";
-
-if (window?.location?.origin?.includes("tslweblindev.corp.tatasteel.com")) {
-  envDetails = "https://tslweblindev.corp.tatasteel.com:5554/";
+let envDetails = "http://localhost:5550/";
+//hello
+if (window?.location?.origin?.includes("mesdev.corp.tatasteel.com")) {
+  envDetails = "https://mesdev.corp.tatasteel.com:5550/";
 } else if (
   window?.location?.origin?.includes("tslweblinuat.corp.tatasteel.com")
 ) {

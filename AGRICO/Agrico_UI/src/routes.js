@@ -11,17 +11,21 @@ import QueryPage from "views/CommonModule/QueryPage";
 const routes = [
   {
     name: "Planning & Scheduling", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 2,
-    collapse: [{ name: "Planning", collapse: [
-      { name: "Receive Raw Material", route: "/agsm003", component: <AGSM003 key="receive" /> },
-    ] }],
+    collapse: [{
+      name: "Planning", collapse: [
+        { name: "Receive Raw Material", route: "/agsm003", component: <AGSM003 key="receive" /> },
+      ]
+    }],
   },
   {
     name: "Reports", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 2,
-    collapse: [{ name: "Pages", collapse: [
-      { name: "Production Report", route: "/agsm006", component: <AGSM006 /> },
-      { name: "In-transit / RM Receiving Report", route: "/agsm004", component: <AGSM004 /> },
-      { name: "Inventory", route: "/agsm012", component: <AGSM012 /> },
-    ] }],
+    collapse: [{
+      name: "Pages", collapse: [
+        { name: "Production Report", route: "/agsm006", component: <AGSM006 /> },
+        { name: "In-transit / RM Receiving Report", route: "/agsm004", component: <AGSM004 /> },
+        { name: "Inventory", route: "/agsm012", component: <AGSM012 /> },
+      ]
+    }],
   },
   {
     name: "User",
@@ -33,7 +37,7 @@ const routes = [
         name: "account",
         collapse: [
           {
-            name: "Log Out",
+            name: "Log In",
             route: "/signin",
             component: <LoginPage />,
           },

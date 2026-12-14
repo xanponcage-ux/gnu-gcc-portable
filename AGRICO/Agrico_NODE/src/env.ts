@@ -1,4 +1,5 @@
 // Agrico office configuration — explicit profiles
+
 const local = {
   CHAVE_JWT: "4eab6260-ef82-46bb-9027-69fbbb31377f",
 
@@ -12,7 +13,7 @@ const local = {
 
   JWT_KEY: "secret",
 
-  appport: 5559,
+  appport: 5550,
 
   dbUri: "176.0.7.18:1521/EPATEST",
 
@@ -48,7 +49,7 @@ const devAgrico = {
   SCREEN_AUTH_KEY: "8e38c77d-ec78-481d-8658-8911d5a1e142",
   ORACLE: "6cc0a083-237c-4947-ba25-afeb388e54e9",
   JWT_KEY: "secret",
-  appport: 5556,
+  appport: 5550,
   dbUri: "176.0.7.18:1521/epatest", //QA
   saltWorkFactor: "10",
   accessTokenTtl: "15m",

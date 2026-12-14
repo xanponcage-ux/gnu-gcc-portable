@@ -1,8 +1,8 @@
 {
-  "name": "agrinxt",
+  "name": "AGRICOMES",
   "version": "1.0.0",
   "private": true,
-  "homepage": "/agrigomes",
+  "homepage": "/AGRICOMES",
   "author": "TATA STEEL",
   "description": "MES for TSM",
   "engines": {
