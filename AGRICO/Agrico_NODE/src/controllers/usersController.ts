@@ -122,6 +122,7 @@ const checkExistingPool = async (adId: string) =>
   });
 
 export const login = async (req: any, res: Response, next: any) => {
+  res.setHeader("X-Agrico-Login-Build", "agrico-login-debug-v1");
   console.log("Hello");
   var sessionId = generateSession(24);
   try {
@@ -176,6 +177,15 @@ export const login = async (req: any, res: Response, next: any) => {
       "USR_PCODE_NEW_FL, AGRIDBA.F_PASS_DECRYPT(USR_PASSCODE)"
     );
     console.log("passcode fetching", passcodeDetails);
+    const loginDebug = {
+      build: "AGRICO-LOGIN_DEBUG-V1",
+      stage: "Passcode validation",
+      receivedLength: decrypted.passcode?.toString().length,
+      receivedType: typeof decrypted.passcode,
+      validFormat: /^\d{6}$/.test(String(decrypted.passcode)),
+      expectedDbConfigured:
+        String(env.dbUri).toUpperCase() === "176.0.7.18:1521/EPATEST",
+    };
     passcodeDetails.rows = passcodeDetails.rows[0];
     if (!decrypted.passcode && decrypted.passcode?.toString()?.length !== 6) {
       return res.status(200).json({
@@ -189,6 +199,7 @@ export const login = async (req: any, res: Response, next: any) => {
         return res.status(200).json({
           status: false,
           Err: "Wrong Passcode",
+          debug: loginDebug,
         });
       } else if (!decrypted.newPasscode) {
         return res.status(200).json({
@@ -221,6 +232,7 @@ export const login = async (req: any, res: Response, next: any) => {
         return res.status(200).json({
           status: false,
           Err: "Wrong Passcode",
+          debug: loginDebug,
         });
       }
     }

@@ -1065,7 +1065,7 @@ function DefaultNavbar({
 
 // Setting default values for the props of DefaultNavbar
 DefaultNavbar.defaultProps = {
-  brand: "TSM TUBES MES",
+  brand: "AGRICO MES",
   transparent: false,
   light: false,
   action: false,

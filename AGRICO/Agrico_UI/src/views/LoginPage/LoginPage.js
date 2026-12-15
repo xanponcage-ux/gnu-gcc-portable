@@ -143,6 +143,7 @@ export default function LoginPage(props) {
       .post(url, data)
       .then((response) => {
         setLoading(false);
+        console.log(response?.data);
         if (response.statusText != "" && response.statusText != "OK") {
           // auto logout if 401 response returned from api
           // logout();
@@ -155,7 +156,8 @@ export default function LoginPage(props) {
             setIsNewGen(false);
             setNewPin(Array(6).fill(""));
             setPin(Array(6).fill(""));
-            alertify.error(response?.data?.Err ?? "Invalid username password");
+            console.log(response?.data, response);
+            alertify.error(response?.data?.Err ?? response?.data?.error);
           }
           return;
         } else if (response.data.accessToken && response.data.refreshToken) {

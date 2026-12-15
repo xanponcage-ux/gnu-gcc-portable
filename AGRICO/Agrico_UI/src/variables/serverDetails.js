@@ -1,7 +1,7 @@
 let envDetails = "http://localhost:5550/";
 //hello
 if (window?.location?.origin?.includes("mesdev.corp.tatasteel.com")) {
-  envDetails = "https://mesdev.corp.tatasteel.com:5550/";
+  envDetails = "https://mesdev.corp.tatasteel.com/AGRICOMES/";
 } else if (
   window?.location?.origin?.includes("tslweblinuat.corp.tatasteel.com")
 ) {
@@ -13,7 +13,7 @@ if (window?.location?.origin?.includes("mesdev.corp.tatasteel.com")) {
 } else if (
   window?.location?.origin?.includes("132.145.99.102")
 ) {
-  envDetails = "https://132.145.99.102:5554/";
+  envDetails = "https://132.145.99.102:5550/";
 }
 
 const serverDetails = {
