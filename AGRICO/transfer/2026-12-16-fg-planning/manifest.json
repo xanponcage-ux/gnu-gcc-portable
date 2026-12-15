@@ -1,0 +1,125 @@
+{
+  "changeSet": "2026-12-16-fg-planning",
+  "files": [
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/app.ts",
+      "Patch": "01-app.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM001Controller.ts",
+      "Patch": "02-AGSM001Controller.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM002Controller.ts",
+      "Patch": "03-AGSM002Controller.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/middlewares/agricoPlanAccess.ts",
+      "Patch": "04-agricoPlanAccess.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/models/AGSM001Model.ts",
+      "Patch": "05-AGSM001Model.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/models/AGSM002Model.ts",
+      "Patch": "06-AGSM002Model.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM001Query.ts",
+      "Patch": "07-AGSM001Query.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM002Query.ts",
+      "Patch": "08-AGSM002Query.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/routes/AGSM001Route.ts",
+      "Patch": "09-AGSM001Route.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/routes/AGSM002Route.ts",
+      "Patch": "10-AGSM002Route.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/utils/agricoDispatchMail.ts",
+      "Patch": "11-agricoDispatchMail.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/utils/agricoPlan.ts",
+      "Patch": "12-agricoPlan.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/routes.js",
+      "Patch": "13-routes.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM001.jsx",
+      "Patch": "14-AGSM001.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM002.jsx",
+      "Patch": "15-AGSM002.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AgricoPlanTable.jsx",
+      "Patch": "16-AgricoPlanTable.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanApi.js",
+      "Patch": "17-agricoPlanApi.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanTable.css",
+      "Patch": "18-agricoPlanTable.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanTotals.js",
+      "Patch": "19-agricoPlanTotals.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanWorkbook.js",
+      "Patch": "20-agricoPlanWorkbook.json",
+      "NewFile": true
+    }
+  ]
+}

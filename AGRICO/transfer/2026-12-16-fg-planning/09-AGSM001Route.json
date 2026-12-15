@@ -1,0 +1,3 @@
+{
+  "content": "import { Router } from \"express\";\nimport * as controller from \"../controllers/AGSM001Controller\";\nimport authentication from \"../middlewares/authenticationMiddleware\";\nimport agricoPlanAccess from \"../middlewares/agricoPlanAccess\";\n\nconst AGSM001Route = Router();\n\nAGSM001Route.post(\"/defaults\", authentication.bearer, agricoPlanAccess(\"AGSM001\"), controller.defaults);\nAGSM001Route.post(\"/save\", authentication.bearer, agricoPlanAccess(\"AGSM001\", true), controller.save);\n\nexport default AGSM001Route;\n"
+}

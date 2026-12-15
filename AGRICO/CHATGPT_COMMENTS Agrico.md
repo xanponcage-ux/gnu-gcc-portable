@@ -83,17 +83,10 @@ Implemented the prompt above for plant 4603.
 
 This is the Agrico equivalent of `LDPIS/Apply-LD150-To-Office.ps1`, using CMD and Node.js. It transfers only the seven source files changed by this prompt; it does not copy the complete project. The transfer itself does not use Git or PowerShell.
 
-First update your rough GitHub checkout to the latest `main`. Then run in **Windows Command Prompt**:
+First update your rough GitHub checkout to the latest `main`. The following commands select the original AGSM003 change set.
 
 ```cmd
 cd /d "D:\Office Work\Striver\gnu-gcc-portable"
-AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO"
-AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO"
-```
-
-The default change set is `2026-12-08-agsm003`. To specify it explicitly:
-
-```cmd
 AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-08-agsm003
 AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-08-agsm003
 ```
@@ -132,3 +125,66 @@ AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-08-agsm003-selectio
 ```
 
 Static checks and forward/repeated patch checks passed; actual browser interaction, full application builds and live Oracle verification remain to be performed in the office environment.
+
+## 2026-12-16 — FG Planning, AGSM001 and AGSM002
+
+Both screens are under **Planning & Scheduling → Planning**. Give SPC users read-write access (`RL_RW`) to `AGSM001` and administrators read-write access to `AGSM002` through the existing Agrico screen authorization setup. Use plant 4603 in the users' plant access. Read-only permission permits viewing only.
+
+**Plan Upload (AGSM001).** Schedule Date defaults to Oracle `TRUNC(SYSDATE)` and displays as DD-MON-YYYY. Shift defaults to `SUBSTR(F_TATADATE(SYSDATE), 1, 1)`. Use **Download Sample**, fill the `Schedule` worksheet, and use **Upload Schedule** to preview the Excel file. The `Example` worksheet shows how to add blocks. Each block starts with its full dispatch heading in A, followed by the seven material columns from the sample. Include truck size as `(19 MT)`, or the applicable size. The title may include the dispatch date and Day/Night text. Use the shown heading format, for example `Origin to Destination 16-12-2026 (19 MT) (Night)`. The dispatch date in the heading is separate from the Schedule Date filter.
+
+The app checks quantities, full bundles and any provided row totals. It calculates whole kg as rounded Weight per Piece × Quantity. A block's totals row is for presentation. **Save** allocates one `SCH_SEQ.NEXTVAL` per dispatch block and uses `TSA_SEQ` from 1 within the block. The inserted material row count must match the preview count. It stores the full heading in `V_SCHEDULE_AG.TSA_DISPATCH_HEADING` and the parsed route and truck size in `TSA_CUST_ROUTE` and `TSA_TRUCK_SIZE`. New rows enter status `WC`.
+
+**Plan Confirmation (AGSM002).** Displays current Oracle month `WC` plans. Administrators can edit Bundle Size and Quantity. Quantity must be a multiple of Bundle Size and totals recalculate after edits. **Save** stages the complete plan and calls the Oracle procedure. On success the app sets `CN`, approval date/user, the four final quantity/bundle fields, and update date/user. **Delete** sets the plan to `RJ` with update date/user.
+
+### Apply the FG Planning changes in Windows CMD
+
+From the updated rough checkout run both commands, in order. This bundle applies the new Planning files and the two route registration edits to the existing office projects.
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-16-fg-planning
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-16-fg-planning
+```
+
+`2026-12-16-fg-planning` is the default. For the original AGSM003 transfer or its selection follow-up, pass their change-set names explicitly.
+
+### Oracle contract for this change
+
+Use the existing `V_SCHEDULE_AG` synonym and `SCH_SEQ` sequence. Add the agreed `TSA_DISPATCH_HEADING` column to the underlying schedule table. The application allows up to 255 bytes for the heading. Existing rows with a blank heading display a title assembled from route, schedule date and truck size.
+
+The sample confirmation synonym is `V_SCHEDULE_TEMP_AG`. It must be writable in the same session that calls the procedure.
+
+| Staging column | Value and type expected by the app |
+| --- | --- |
+| `TST_TRANS_NO` | Ten-digit transaction ID as VARCHAR2 |
+| `TST_CD_PLANT` | Plant code as VARCHAR2 |
+| `TST_SCH_ID` | Schedule ID as NUMBER |
+| `TST_SEQ` | Material row sequence as NUMBER |
+| `TST_USER_ID` | Authenticated user ID as VARCHAR2 |
+| `TST_BUNDLE_SIZE` | Final bundle size as NUMBER |
+| `TST_SCH_QNTY` | Final pieces as NUMBER |
+| `TST_TOT_BUNDLE` | Final bundle count as NUMBER |
+| `TST_TOT_QNTY` | Final weight in kg as NUMBER |
+
+The positional procedure call is:
+
+```sql
+AGRIDBA.P_AGR_PLAN_CONFIRM(
+  LS_USER IN VARCHAR2,
+  LS_TRN_NO IN VARCHAR2,
+  LS_SCH_ID IN NUMBER,
+  KA_OUT_FLAG OUT VARCHAR2
+)
+```
+
+Return `Y` or `Y-<message>` for success and `N-<message>` for rejection. The procedure can join the staged material rows to the schedule by plant, schedule ID and sequence. It owns the writes to `YEPA_FG_STOCK` and `V_EPA_LINE_PRODN_AG`. Leave the schedule status and audit updates to Node. The procedure must leave the commit and rollback to the app so the staged work, downstream writes and `CN` update are atomic. Node clears the staged lot on success. These are sample object names and a contract for the DBA to implement.
+
+### Dispatch mail setup
+
+The app triggers the existing Agrico mail transport after the upload commits. Subject Title is editable and the body uses one material table per dispatch block, with totals. Configure the Node process with the approved SMTP sender in `AGRINXT_PLAN_MAIL_FROM`, the To address from the original Dispatch Plan email in `AGRINXT_PLAN_MAIL_TO`, and all 20 original CC addresses in `AGRINXT_PLAN_MAIL_CC`. Use comma-separated addresses. The private CMD config supplied with this change sets the two recipient variables from the supplied mail. From the CMD session used to start the backend, run:
+
+```cmd
+call "C:\path\to\Set-Agrico-Plan-Mail.cmd" "approved-sender-address"
+```
+
+For a service deployment, set those three variables in the Node service environment and restart it. If email fails after Save, the screen reports both the committed schedule and the mail failure. Use the schedule ID to check the saved plan before attempting another upload.

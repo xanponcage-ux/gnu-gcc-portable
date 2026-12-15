@@ -7,6 +7,8 @@ import env from "./env";
 import usersRoute from "./routes/userRoutes";
 import commonRoute from "./routes/CommonRoute";
 import TTSM001Route from "./routes/TTSM001Route";
+import AGSM001Route from "./routes/AGSM001Route";
+import AGSM002Route from "./routes/AGSM002Route";
 import AGSM003Route from "./routes/AGSM003Route";
 import TTSM004Route from "./routes/TTSM004Route";
 import TTSM005Route from "./routes/TTSM005Route";
@@ -161,6 +163,8 @@ export class App {
     this.app.use("/api", usersRoute);
     this.app.use("/api/common/", commonRoute);
     this.app.use("/api/ttsm001/", TTSM001Route);
+    this.app.use("/api/agsm001/", AGSM001Route);
+    this.app.use("/api/agsm002/", AGSM002Route);
     this.app.use("/api/agsm003/", AGSM003Route);
     this.app.use("/api/ttsm004/", TTSM004Route);
     this.app.use("/api/ttsm005/", TTSM005Route);

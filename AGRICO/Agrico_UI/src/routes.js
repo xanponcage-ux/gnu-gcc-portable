@@ -1,6 +1,8 @@
 import Icon from "@mui/material/Icon";
 import LoginPage from "views/LoginPage/LoginPage";
 import NotAvailable from "views/LoginPage/NotAvailable";
+import AGSM001 from "views/Planning/AGSM001";
+import AGSM002 from "views/Planning/AGSM002";
 import AGSM003 from "views/Planning/AGSM003";
 import AGSM004 from "views/Reports/AGSM004";
 import AGSM006 from "views/Reports/AGSM006";
@@ -10,9 +12,11 @@ import PasswordReset from "views/LoginPage/passwordReset";
 import QueryPage from "views/CommonModule/QueryPage";
 const routes = [
   {
-    name: "Planning & Scheduling", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 2,
+    name: "Planning & Scheduling", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 3,
     collapse: [{
       name: "Planning", collapse: [
+        { name: "Plan Upload", route: "/agsm001", component: <AGSM001 /> },
+        { name: "Plan Confirmation", route: "/agsm002", component: <AGSM002 /> },
         { name: "Receive Raw Material", route: "/agsm003", component: <AGSM003 key="receive" /> },
       ]
     }],

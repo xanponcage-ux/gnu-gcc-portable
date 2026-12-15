@@ -1,0 +1,3 @@
+{
+  "content": "import * as repository from \"../repository/AGSM002Query\";\nimport { PlanEdit } from \"../repository/AGSM002Query\";\n\nexport default class AGSM002 {\n  getPendingPlans() {\n    return repository.getPendingPlans();\n  }\n\n  confirmPlan(scheduleId: string, edits: PlanEdit[], userId: string) {\n    return repository.confirmPlan(scheduleId, edits, userId);\n  }\n\n  rejectPlan(scheduleId: string, userId: string) {\n    return repository.rejectPlan(scheduleId, userId);\n  }\n}\n"
+}

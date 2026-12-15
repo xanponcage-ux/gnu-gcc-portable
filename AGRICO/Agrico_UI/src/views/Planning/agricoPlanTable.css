@@ -1,0 +1,63 @@
+.agrico-plan-grid {
+  overflow-x: auto;
+}
+
+.agrico-plan-table {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+  background-color: #fff;
+  color: #242424;
+  font-size: 0.875rem;
+}
+
+.agrico-plan-table th,
+.agrico-plan-table td {
+  border: 1px solid #222;
+  padding: 6px 9px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.agrico-plan-table thead th {
+  color: #963634;
+}
+
+.agrico-plan-table thead .agrico-plan-heading {
+  background-color: #ff0;
+  color: #000;
+}
+
+.agrico-plan-table tbody td:nth-child(-n+2),
+.agrico-plan-table tfoot th {
+  text-align: left;
+}
+
+.agrico-plan-table thead th:nth-child(2) {
+  width: 34%;
+}
+
+.agrico-plan-table td .MuiTextField-root {
+  width: 100%;
+  max-width: 7rem;
+}
+
+.agrico-plan-table td input[type="number"] {
+  min-width: 64px;
+}
+
+.agrico-plan-table tfoot {
+  font-weight: 700;
+}
+
+.agrico-plan-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.agrico-plan-actions [role="status"] {
+  flex: 1 1 180px;
+  min-width: 0;
+}

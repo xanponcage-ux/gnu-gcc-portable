@@ -1,0 +1,3 @@
+{
+  "content": "import * as repository from \"../repository/AGSM001Query\";\nimport { ScheduleUpload } from \"../utils/agricoPlan\";\n\nexport default class AGSM001 {\n  getScheduleDefaults() {\n    return repository.getScheduleDefaults();\n  }\n\n  saveSchedule(upload: ScheduleUpload, userId: string) {\n    return repository.saveSchedule(upload, userId);\n  }\n}\n"
+}
