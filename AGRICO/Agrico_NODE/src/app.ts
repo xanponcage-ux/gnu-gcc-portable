@@ -106,7 +106,9 @@ export class App {
       }
     }
 
-    const sslDir = process.env.AGRINXT_SSL_PATH || "/etc/ssl";
+    // Anchor the SSL directory to the backend root for src/ and dist/ starts.
+    const defaultSslPath = process.platform === "win32" ? path.join("..", "SSL") : "/etc/ssl";
+    const sslDir = path.resolve(__dirname, "..", process.env.AGRINXT_SSL_PATH?.trim() || defaultSslPath);
     var https_options = {
       key: fs.readFileSync(path.join(sslDir, "wildcorptslnew.key")),
       cert: fs.readFileSync(path.join(sslDir, "ServerCertificate.crt")),

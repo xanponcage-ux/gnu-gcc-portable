@@ -1,0 +1,11 @@
+{
+  "changeSet": "2026-12-18-ssl-path",
+  "files": [
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/app.ts",
+      "Patch": "01-app.json",
+      "NewFile": false
+    }
+  ]
+}

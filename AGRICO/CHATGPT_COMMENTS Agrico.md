@@ -188,3 +188,28 @@ call "C:\path\to\Set-Agrico-Plan-Mail.cmd" "approved-sender-address"
 ```
 
 For a service deployment, set those three variables in the Node service environment and restart it. If email fails after Save, the screen reports both the committed schedule and the mail failure. Use the schedule ID to check the saved plan before attempting another upload.
+
+
+## 2026-12-18 — Windows HTTPS certificate path
+
+The Agrico backend resolves the Windows default SSL folder as `..\SSL` from the backend root. With the standard layout, `SSL` sits beside `Agrico_NODE`. This resolves the same way for `src` and `dist` startup, including when a service starts in a different working directory.
+
+The SSL folder must contain `wildcorptslnew.key`, `ServerCertificate.crt`, and `ChainCert.crt`. If the files are in another folder, set the Node process or service variable `AGRINXT_SSL_PATH` to that directory. The app resolves a relative override from the backend root. The fallback on Linux is `/etc/ssl`.
+
+Run these commands in Windows CMD from the updated rough checkout to apply just the SSL path change.
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-18-ssl-path
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-18-ssl-path
+```
+
+From the backend folder, verify the deployed SSL files and rebuild before restarting the HTTPS service.
+
+```cmd
+cd /d "D:\AGRICO\Agrico_NODE"
+dir "..\SSL\wildcorptslnew.key" "..\SSL\ServerCertificate.crt" "..\SSL\ChainCert.crt"
+npm run build
+```
+
+If the Windows service has `AGRINXT_SSL_PATH` set to the previous directory, clear or update that setting before restarting. The startup account needs read access to the three files.
