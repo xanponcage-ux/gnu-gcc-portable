@@ -2892,7 +2892,7 @@ SELECT 15 "Table Number", 4 "Row Number", 3 "Column Number", OSP_EP_VAL "Value" 
 UNION ALL
 SELECT 15 "Table Number", 4 "Row Number", 4 "Column Number", PENDING_DO_ENP "Value" FROM metrics_PENDING_DO_ENP_Q
 UNION ALL
-SELECT 15 "Table Number", 4 "Row Number", 5 "Column Number", VER_MTD_VAL "Value" FROM metrics_MTD_VER
+SELECT 15 "Table Number", 5 "Row Number", 2 "Column Number", VER_MTD_VAL "Value" FROM metrics_MTD_VER
 UNION ALL
 SELECT 16 "Table Number", 1 "Row Number", 1 "Column Number", OSP_API "Value" FROM metrics_OSP_API_Q
 UNION ALL
@@ -2942,7 +2942,7 @@ SELECT 16 "Table Number", 6 "Row Number", 3 "Column Number", OSP_EXPORT_VAL "Val
 UNION ALL
 SELECT 16 "Table Number", 6 "Row Number", 4 "Column Number", PENDING_DO_EXPORT "Value" FROM metrics_PENDING_DO_EXPORT_Q
 UNION ALL
-SELECT 16 "Table Number", 4 "Row Number", 5 "Column Number", ZONE_MTD_VAL "Value" FROM metrics_MTD_ZONE
+SELECT 16 "Table Number", 7 "Row Number", 2 "Column Number", ZONE_MTD_VAL "Value" FROM metrics_MTD_ZONE
 )
 SELECT * FROM section_cells;
 
