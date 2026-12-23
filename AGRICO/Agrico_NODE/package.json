@@ -8,7 +8,7 @@
     "serve": "nodemon src/agrinxtserver.ts",
     "dev": "ts-node-dev --respawn --transpile-only src/agrinxtserver.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc"
+    "build": "tsc"  
   },
   "repository": {
     "type": "git",

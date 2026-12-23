@@ -199,11 +199,11 @@ export default function AGSM003({ reportOnly = false }) {
 
   const validateUser = async (accessToken, refreshToken) => {
     try {
-      var plant = "";
+      var plant = "4603";
       //if (serverDetails.PersonalNo === ``)
       {
         var userDetails = jwt.verify(refreshToken, serverDetails.REFRESH_KEY);
-
+        console.log(userDetails);
         plant = userDetails.payload.plant;
         serverDetails.PersonalNo = userDetails.payload.id;
         serverDetails.Plant = userDetails.payload.plant;

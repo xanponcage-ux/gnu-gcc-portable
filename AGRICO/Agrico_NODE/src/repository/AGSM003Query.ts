@@ -79,7 +79,7 @@ export const getCoils = async (
         NVL(( SELECT DISTINCT EOM_SCRAP_REMARKS FROM AGRIDBA.T_EPA_PRODN_AG WHERE EOM_ID_BATCH = EIC_ID_COIL AND EOM_CD_EPA = EIC_CD_EPA AND ROWNUM = 1 ) , ' ') SCRAP_REMARKS, 
         NVL(EIC_VEHICAL_NO , ' ')AS VEHICAL_NO ,
         NVL( EIC_NO_DELIVERY , ' ') EIC_NO_DELIVERY
-        FROM AGRIDBA.T_INPUT_COIL_AG A 
+        FROM AGRIDBA.T_INPUT_COIL_INT_AG A 
         WHERE EIC_CD_EPA = :plant `;
 
     if (Status != "" && Status != "ALL") {

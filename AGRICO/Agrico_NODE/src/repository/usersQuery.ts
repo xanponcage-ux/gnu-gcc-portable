@@ -303,7 +303,7 @@ export const authDetails = async (
 
     return await query.executeQuery(sql, binds);
   } catch (error) {
-    throw new Error.InternalServerError("Error!");
+    throw new Error.InternalServerErrorMsg(error);
   }
 };
 

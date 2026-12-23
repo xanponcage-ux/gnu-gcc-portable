@@ -403,7 +403,7 @@ export const genaratePasscode = async (req: any, res: Response) => {
     }
     let passcodeDetails = await UserModel.prototype.getPasscode(
       username,
-      "USR_PCODE_NEW_FL, TUBEDBA.F_PASS_DECRYPT(USR_PASSCODE), USR_MAILID"
+      "USR_PCODE_NEW_FL, AGRIDBA.F_PASS_DECRYPT(USR_PASSCODE), USR_MAILID"
     );
     passcodeDetails = passcodeDetails.rows[0];
     if (req.body.isForgot) {
@@ -479,8 +479,9 @@ export const genaratePasscode = async (req: any, res: Response) => {
       }
     }
   } catch (error: any) {
+    console.log(error);
     // return res.status(400).json(error?.toString());
-    return res.status(400).json({ error: "Bad request" });
+    return res.status(400).json({ error: error });
   }
 };
 
@@ -623,7 +624,7 @@ export const screenAuth = async (req: Request, res: Response) => {
       page,
       plantCd
     );
-
+    console.log(authDetails.outBinds);
     var PS_AUTH_DML = "N";
 
     var permisson = authDetails.outBinds;

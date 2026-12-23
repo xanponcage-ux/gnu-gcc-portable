@@ -437,7 +437,7 @@ export default function LoginPage(props) {
               }}
             >
               <MDTypography></MDTypography>
-              <MDTypography
+              {/* <MDTypography
                 fontWeight="regular"
                 fontSize="small"
                 textTransform="capitalize"
@@ -448,7 +448,7 @@ export default function LoginPage(props) {
                 onClick={onResetPassword}
               >
                 Forgot Password
-              </MDTypography>
+              </MDTypography>*/}
             </MDBox>
             <MDBox>
               <MDTypography

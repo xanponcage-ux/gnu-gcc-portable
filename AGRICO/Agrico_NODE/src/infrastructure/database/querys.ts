@@ -1,14 +1,15 @@
 import env from "../../env";
 import oracledb from "oracledb";
-import { getValue } from "express-ctx"
-
-
+import { getValue } from "express-ctx";
 
 if (env.deploy == "N") {
   oracledb.initOracleClient({
-    libDir: "../../driver/instantclient_21_3"
-
-  })
+    libDir: "../../driver/instantclient_21_3",
+  });
+} else {
+  oracledb.initOracleClient({
+    libDir: "E:\\Websites\\AGRICOMESNODE\\APIdriver\\instantclient_23_26",
+  });
 }
 //oracledb.initOracleClient({ libDir: "../driver/instantclient_21_5" });
 
@@ -24,7 +25,7 @@ const executeQuery = (query: string, parameters = {}) => {
     // var pool = await oracledb.getPool();
     // var conn = await pool.getConnection();
     //conn.callTimeout = 10 * 1000;
-    let adid = getValue('user')
+    let adid = getValue("user");
     let pool = oracledb.getPool(adid);
     let conn = await pool.getConnection();
     try {
@@ -41,8 +42,7 @@ const executeQuery = (query: string, parameters = {}) => {
         //conn.release();
         console.log(error, "error block ran");
       };
-    }
-    finally {
+    } finally {
       await conn.close();
     }
   });
@@ -50,29 +50,33 @@ const executeQuery = (query: string, parameters = {}) => {
 
 const testExecuteQuery = (query: string, parameters = {}) => {
   return new Promise<any>(async (resolve, reject) => {
-    let adid = getValue('userad');
-    let conn = await oracledb.getConnection({
-      user: getValue('userad'),
-      password: getValue('userps'),
-      connectString: getValue('userdb'),
-    }, function (err: any, conn: any) {
-      try {
-        conn.execute(query, parameters, (errors: any, results: any) => {
-          if (errors) {
-            reject(errors);
-          } else {
-            resolve(results);
+    let adid = getValue("userad");
+    let conn = await oracledb.getConnection(
+      {
+        user: getValue("userad"),
+        password: getValue("userps"),
+        connectString: getValue("userdb"),
+      },
+      function (err: any, conn: any) {
+        try {
+          conn.execute(query, parameters, (errors: any, results: any) => {
+            if (errors) {
+              reject(errors);
+            } else {
+              resolve(results);
+            }
+          });
+        } catch {
+          (error: any) => {
+            console.log(error, "error block ran");
+          };
+        } finally {
+          if (err) {
+            reject(err);
           }
-        });
-      } catch {
-        (error: any) => {
-          console.log(error, "error block ran");
-        };
+        }
       }
-      finally {
-        if (err) { reject(err); }
-      }
-    });
+    );
   });
 };
 
