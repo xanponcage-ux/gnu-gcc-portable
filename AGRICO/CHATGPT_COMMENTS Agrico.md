@@ -33,7 +33,7 @@ Implement following:
 
 **Plan for review.** Fix session handling on React 17 first. Measure failed logins and duplicate requests before upgrading React in a separate release. There are no application or office changes to apply yet.
 
-**Scope** includes the six AGSM routes in `Agrico_UI/src/routes.js` and required shared files only. Exclude all frontend and backend TTSM files. Preserve lookup URLs, project and screen authorization, plant access, read/write rules and Oracle transactions.
+**Scope** includes login and recovery, the dashboard, navigation, account actions, all six AGSM routes and the shared frontend and backend files they use. Exclude every TTSM file on both sides. Preserve lookup URLs, project and screen authorization, plant access, read/write rules and Oracle transactions. The file list below covers both changes and regression checks. Edit only files that require a change.
 
 ### 1. Findings from the current code
 
@@ -46,7 +46,7 @@ I checked commit `51c2639` using mock HTTP calls, synthetic tokens and a simulat
 | Expired refresh token vs. valid refresh token with a missing pool | Both returned HTTP 200 and `Err: "User not found"` | The UI cannot distinguish expiry from a lost server session. |
 | `controllers/token.ts` with test keys | Access had 240 seconds left. Refresh had 86,399,940 seconds left, nearly 1,000 days. | The signer backdates `iat` by 60 seconds and supplies 300 and 86,400,000 as [seconds](https://github.com/auth0/node-jsonwebtoken). The listed 15 minutes and 5 days are unused. |
 
-There are **14 explicit refresh call sites** in the AGSM files and their plan helper, plus two in shared navigation. Actual traffic varies by action.
+I found **20 `GetAuthorization()` call sites** in the routed UI. Fourteen are in the AGSM screens and plan helper, two are in navigation and four are in the shared query screen. Login and logout also handle tokens directly.
 
 | Screen | Frontend work | API boundary |
 | --- | --- | --- |
@@ -54,17 +54,40 @@ There are **14 explicit refresh call sites** in the AGSM files and their plan he
 | AGSM003 Receive Raw Material and AGSM004 Receiving Report | Replace three calls in `AGSM003.jsx`, two in `AGSM003Receiving.jsx` and the direct token read in batch details. | AGSM004 reuses AGSM003 with `reportOnly`. Preserve its separate permission check and keep it read-only. |
 | AGSM006 Production Report and AGSM012 Inventory | Replace three and five calls respectively, including parallel initial loads and filters. | Keep the existing reports, plant lists, lookup endpoints and exports. |
 
+### Shared files for both releases
+
+The active sign-in flow is `#/signin` → `api/users/downTime` → `#/navigate` or `#/undermaintenance`. The dashboard at `#/navigate` is `examples/Navbars/FullScreenNavbar.jsx`. The separate `layouts/dashboard/index.js` template and `views/Common/LandingPage.js` are outside the active route tree.
+
+#### Frontend under `Agrico_UI/src`
+
+| Area | Files to cover | Expected behavior |
+| --- | --- | --- |
+| Startup and routing | `index.js`, `App.js`, `routes.js`, `context/index.js`, `IdleTimer.js` | Restore a valid session before protected screens request data. Keep the sign-in, reset and maintenance routes accessible. Preserve hash links and avoid duplicate timers or redirect loops. |
+| Login and recovery | `views/LoginPage/LoginPage.js`, `passwordReset.jsx`, `NotAvailable.jsx`, `layouts/authentication/components/BasicLayout/index.js` and `examples/LayoutContainers/PageLayout/index.js` | Cover normal login, passcode generation and change, forgotten password and reset links. Prevent repeat submissions. Show failures from the downtime check separately from credential errors. |
+| Dashboard and menus | `examples/Navbars/FullScreenNavbar.jsx`, `DefaultNavbar/index.js`, `DefaultNavbarDropdown.js`, `DefaultNavbarMobile.js` and `examples/LayoutContainers/DashboardLayout/index.js` | Test the four existing shortcuts (003, 004, 006, 012) and all six menu routes, including Plan Upload and Plan Confirmation, on desktop and mobile. Retain existing access checks and new-tab behavior. Check the user display and `views/Common/CurrentDate.js` and `CurrentWeek.js`. |
+| Shared requests and account actions | `axiosAPI.js`, `utils.js`, `variables/serverDetails.js` and both navbars | Centralize session state, password-expiry checks, change password, idle expiry and logout. Use each environment's existing API URL. Avoid clearing another application's browser state. |
+| Shared query screen | `views/CommonModule/QueryPage.jsx` | Cover only its dependency on the old token helper and browser verification. Retain the `TTSC003` check and query permissions. Never automatically replay SQL, confirmation or connection tests. |
+
+**Dashboard check.** The full-screen menu renders the default navbar, which also mounts a closed full-screen menu. Both can start password-expiry checks. Run the check once per session when due, even with the overlay mounted. A newly opened tab must restore the current identity before its first protected request. Signing out in one tab must end the session in the others.
+
+#### Backend under `Agrico_NODE/src`
+
+- `routes/userRoutes.ts`, `controllers/usersController.ts`, `models/usersModel.ts` and `repository/usersQuery.ts` cover login, passcodes, password reset and expiry, downtime, screen access, refresh and logout. Preserve existing URLs and permission decisions.
+- `controllers/token.ts`, `controllers/StrategyAuthentication.ts` and `middlewares/authenticationMiddleware.ts` own token issuance, verification and request identity. Check `middlewares/agricoPlanAccess.ts` against the same identity.
+- `routes/CommonRoute.ts`, `controllers/CommonController.ts`, `models/CommonModel.ts` and `repository/CommonQuery.ts` supply authorized plants. Verify them alongside `infrastructure/database/querys.ts` and `utils/agricoErrorMessage.ts` for correct session selection and useful error messages.
+- Check `agrinxtserver.ts`, `app.ts` and `env.ts` for deployment compatibility. Preserve local, DEV and PRD configuration, SSL paths and existing startup behavior.
+
 ### 2. Centralized refresh
 
 Adapt [Refresh_token_implementation.txt](../Refresh_token_implementation.txt) to Agrico's actual routes and errors. The sample retries any 401. Here a 401 can also mean access was denied.
 
 1. **Distinguish failures.** In `StrategyAuthentication.ts` and `authenticationMiddleware.ts`, return `401 ACCESS_TOKEN_EXPIRED` only for verified expiry before the handler runs. Give invalid sessions, missing pools and permission failures distinct codes. Keep the same `req.user`, session ID, `express-ctx` pool lookup, `P_VALID_AUTH_AG` and `screenAuth` decisions. Preserve the legacy contract for other consumers.
-2. **One client for AGSM.** Use an [Axios instance](https://axios-http.com/docs/interceptors) with `serverDetails.baseURL`. Attach the current bearer only to trusted AGSM and required shared API calls. Handle errors before conversion to `{ error }`. Migrate both navbar calls. Keep login, passcode, password changes, logout and refresh outside automatic retries.
+2. **One authenticated client for Agrico.** Use an [Axios instance](https://axios-http.com/docs/interceptors) with `serverDetails.baseURL`. Attach the current bearer only to trusted, protected Agrico API calls. Handle errors before conversion to `{ error }`. Migrate both navbar calls. Keep login, passcode, password reset and change, logout and refresh outside automatic retries.
 3. **One refresh in progress.** On confirmed access expiry, share one pending promise. Use a separate client for `POST api/users/refresh_token` with the current bearer header and `{ refreshToken }` body during migration. Validate the pair before updating session state. Reject HTTP 200 `Err` and malformed responses. Reuse a newer token if the same session already refreshed. Mark each caller before its single retry and always settle the queue.
 4. **Protect writes.** Retry a save, confirm, reject or receipt only when the API guarantees it rejected the request before processing. Never replay on a timeout, network error, 5xx, business error, permission denial or Oracle error. Preserve unsaved work on temporary failure. On session expiry or logout cancel pending work, clear only Agrico state and redirect once to `#/signin`. Discard late responses after logout or user change.
 5. **Coordinate tabs and idle time.** Unify `LoginPage.js`, `App.js`, `IdleTimer.js` and navbar session handling. Background refresh must not extend idle time. Coordinate refresh and logout across tabs. Agrico and LDPIS use the same `tmm_*` keys, so isolate Agrico state on shared origins and avoid `localStorage.clear()`.
 
-**Session storage and expiry.** Supply AGSM identity from the verified server session. Remove browser-side refresh verification, credential storage and sensitive login logs. Check shared consumers and deployment origins before changing storage. Target in-memory access tokens and an Agrico-scoped `Secure`, `HttpOnly` refresh cookie with `SameSite`, CSRF and origin checks. Support reload, invalidate spent refresh tokens on the server and revoke on logout. See [OWASP storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#the-localstorage-api) and [refresh rotation](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
+**Session storage and expiry.** Supply identity to the dashboard and protected screens from the verified server session. Remove browser-side refresh verification, credential storage and sensitive login logs. Check shared consumers and deployment origins before changing storage. Target in-memory access tokens and an Agrico-scoped `Secure`, `HttpOnly` refresh cookie with `SameSite`, CSRF and origin checks. Support reload, invalidate spent refresh tokens on the server and revoke on logout. See [OWASP storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#the-localstorage-api) and [refresh rotation](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 
 **Timing proposal for review** uses five minutes for access and the current 60-minute idle limit enforced server-side. Confirm the plant's maximum session duration before setting refresh expiry. Use explicit time units and keep password-reset and email verification expiry independent.
 
@@ -91,10 +114,11 @@ Changing only React and React DOM from 17.0.2 to 19.3.1 failed because Material 
 | UI build only | Align `package.json` (Node 14–16) and `azure-pipelines.yml` (Node 10) on [Node 24 LTS](https://nodejs.org/en/about/previous-releases). Track the currently ignored `package-lock.json` and use `npm ci`. Use `react-scripts` 5.0.1 and `react-app-rewired` 2.2.1 for the first upgrade. Plan [CRA replacement](https://react.dev/blog/2025/02/14/sunsetting-create-react-app) separately. |
 | Shared UI packages | Align MUI material, icons, system and styled-engine on 5.18.0. Use MUI X pickers 7.29.4 with date-fns 2.30.0. In AGSM001 and `components/DateTime/DatePicker.jsx` replace `inputFormat` and `renderInput` with [`format` and `slotProps.textField`](https://mui.com/x/migration/migration-pickers-v5/). Preserve dates, IDs and compact styling. |
 | Other declared peer dependencies | Tested react-chartjs-2 5.3.1, Chart.js 4.5.1, chartjs-plugin-datalabels 2.2.0 and react-to-print 3.3.0. Check use before retaining or upgrading these packages. No unrelated screen rewrites. |
-| Rendering | In `src/index.js` use `createRoot` from `react-dom/client`. Preserve `HashRouter`, the existing provider and `/AGRICOMES/`. Verify modern JSX, aliases and webpack fallbacks. Move function component defaults into parameters where needed. Test the shared MD controls, navigation, date pickers and Tabulator cleanup on repeated mounts. |
+| Rendering | In `src/index.js` use `createRoot` from `react-dom/client`. Preserve `HashRouter`, the existing provider and `/AGRICOMES/`. Verify modern JSX, the theme, `jsconfig.json` aliases and `config-overrides.js` webpack fallbacks. Move function component defaults into parameters where needed. Check the shared MD controls, login layout, menu defaults, date pickers and Tabulator cleanup on repeated mounts. |
 
 ### 5. Release checks
 
+- **Login and dashboard.** Test incorrect credentials, new passcode, reset links, downtime, password-expiry warnings, change password and logout. Check dashboard reload, direct AGSM links, multiple tabs and a user switch. Verify both desktop and mobile menus with allowed and denied roles. Confirm a single password-expiry check when due.
 - **Session release first.** Expect zero refreshes for valid access and one refresh for ten concurrent expired requests in a tab. Test two tabs, late failures, API restart, idle logout and user changes. A denied screen or Oracle error must produce zero refreshes. A failed refresh must settle every caller. Verify one business transaction and at most one dispatch email per save.
 - **React release second.** Build and test at 18.3.1, then 19.3.1. Verify deep links, login, permitted and denied roles, Excel upload and download, confirmation and rejection, selected coil receipt, the read-only report, production and inventory. Check for duplicate tables, listeners and requests.
-- **Rollout.** Validate both releases in DEV with separate rollback points. The later CMD transfer will include only changed AGSM and required shared files, with no Git operations in the office folders.
+- **Rollout.** Validate both releases in DEV with separate rollback points. The later CMD transfer will include only changed AGSM, login, dashboard and required shared files, with no Git operations in the office folders.
