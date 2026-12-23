@@ -75,7 +75,7 @@ const displayDate = value => {
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return raw;
   // UTC fields from Oracle are rendered without browser-timezone date shifts.
-  const parts = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:T(\\d{2}):(\\d{2})(?::(\\d{2}))?)?/);
+  const parts = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/);
   if (parts) return `${parts[3]}-${parts[2]}-${parts[1]}${parts[4] ? ` ${parts[4]}:${parts[5]}:${parts[6] || "00"}` : ""}`;
   return raw;
 };
