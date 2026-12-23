@@ -19,11 +19,75 @@ import AgricoRibbon, { AgricoRibbonAction } from "./AgricoRibbon";
 import { readAgricoResponse } from "./agricoApiResponse";
 
 const emptyResult = { columns: [], rows: [] };
+// Columns are restricted to fields populated in the supplied plant-4603 samples.
+// Keep the original row objects intact for receiving and invoice selection.
+const visibleFields = new Set([
+  "EIC_ID_MESSAGE", "EIC_READ_FLAG", "EIC_SOURCE_ID", "EIC_ID_COIL",
+  "EIC_CD_CURR_PROC", "EIC_CD_QLTY_ACTL", "EIC_CD_QLTY_AIM",
+  "EIC_CD_STATUS", "EIC_TS_CREATION", "EIC_FL_HOLD",
+  "EIC_FL_REPROC_REQD", "EIC_IDIA", "EIC_LENGTH",
+  "EIC_MS_GROSS_ACTL", "EIC_MS_GROSS_CAL", "EIC_MS_PIECE_ACTL",
+  "EIC_MS_PIECE_CAL", "EIC_ODIA", "EIC_CD_PROD", "EIC_SEC1",
+  "EIC_SEC2", "EIC_ID_PAR_COIL_NO", "EIC_ID_FIRST_PAR",
+  "EIC_CD_ST_ACTL", "EIC_TS_COIL_CREATE", "EIC_TS_REC_CREATE",
+  "EIC_MS_SLEEVE", "EIC_CD_EPA", "EIC_NO_INVOICE", "EIC_ITEM_NO",
+  "EIC_NO_MATNR", "EIC_DT_INVOICE", "EIC_NO_DELIVERY",
+  "EIC_BASIC_VALUE", "EIC_BASIC_EX_DUTY", "EIC_CD_PLANT",
+  "EIC_RECV_STATUS", "EIC_SOURCE_PLANT", "EIC_DELV_ITEM",
+  "EIC_PROG_ID", "EIC_SOURCE_STOR_LOC", "EIC_SOURCE_PGM",
+  "EIC_ERROR_CD", "EIC_UOM", "EIC_MOTHER_MILL_PLANT",
+  "EIC_UPD_ID", "EIC_UPD_DATE"
+]);
 const fieldTitles = {
-  EIC_ID_MESSAGE: "Message ID", EIC_ID_COIL: "Coil ID",
-  EIC_NO_INVOICE: "Invoice No", EIC_DT_INVOICE: "Invoice Date",
-  EIC_NO_DELIVERY: "Delivery No", EIC_CD_EPA: "Plant",
-  EIC_READ_FLAG: "Read Flag", EIC_CD_STATUS: "Status",
+  EIC_ID_MESSAGE: "Message ID", EIC_READ_FLAG: "Read Flag",
+  EIC_SOURCE_ID: "Source ID", EIC_ID_COIL: "Batch ID",
+  EIC_CD_CURR_PROC: "Current Process", EIC_CD_QLTY_ACTL: "Actual Quality",
+  EIC_CD_QLTY_AIM: "Aim Quality", EIC_CD_STATUS: "Status",
+  EIC_TS_CREATION: "Creation Date", EIC_FL_HOLD: "Hold",
+  EIC_FL_REPROC_REQD: "Reprocess Required", EIC_IDIA: "Inner Diameter",
+  EIC_LENGTH: "Length", EIC_MS_GROSS_ACTL: "Actual Gross Wt (MT)",
+  EIC_MS_GROSS_CAL: "Calculated Gross Wt (MT)",
+  EIC_MS_PIECE_ACTL: "Actual Piece Wt (MT)",
+  EIC_MS_PIECE_CAL: "Calculated Piece Wt (MT)",
+  EIC_MS_SLEEVE: "Sleeve Wt (MT)", EIC_ODIA: "Outer Diameter",
+  EIC_CD_PROD: "Product", EIC_SEC1: "Section 1",
+  EIC_SEC2: "Section 2", EIC_ID_PAR_COIL_NO: "Parent Batch",
+  EIC_ID_FIRST_PAR: "First Parent Batch", EIC_CD_ST_ACTL: "Actual State",
+  EIC_TS_COIL_CREATE: "Coil Created", EIC_TS_REC_CREATE: "Record Created",
+  EIC_CD_EPA: "EPA Code", EIC_NO_INVOICE: "Invoice No",
+  EIC_ITEM_NO: "Item No", EIC_NO_MATNR: "Material No",
+  EIC_DT_INVOICE: "Invoice Date", EIC_NO_DELIVERY: "Delivery No",
+  EIC_BASIC_VALUE: "Basic Value", EIC_BASIC_EX_DUTY: "Basic Excise Duty",
+  EIC_CD_PLANT: "Plant", EIC_RECV_STATUS: "Receive Status",
+  EIC_SOURCE_PLANT: "Source Plant", EIC_DELV_ITEM: "Delivery Item",
+  EIC_PROG_ID: "Program ID", EIC_SOURCE_STOR_LOC: "Source Storage Location",
+  EIC_SOURCE_PGM: "Source Program", EIC_ERROR_CD: "Error Code",
+  EIC_UOM: "UOM", EIC_MOTHER_MILL_PLANT: "Mother Mill Plant",
+  EIC_UPD_ID: "Updated By", EIC_UPD_DATE: "Updated On",
+};
+const massFields = ["EIC_MS_GROSS_ACTL", "EIC_MS_GROSS_CAL",
+  "EIC_MS_PIECE_ACTL", "EIC_MS_PIECE_CAL", "EIC_MS_SLEEVE"];
+const dimensionFields = ["EIC_IDIA", "EIC_ODIA", "EIC_SEC1", "EIC_SEC2", "EIC_LENGTH"];
+const isDateField = field => /^(EIC_DT_|EIC_TS_|EIC_.*_TIMESTAMP|EIC_UPD_DATE)/.test(field);
+const displayDate = value => {
+  if (value == null || value === "") return "";
+  const raw = String(value);
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return raw;
+  // UTC fields from Oracle are rendered without browser-timezone date shifts.
+  const parts = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:T(\\d{2}):(\\d{2})(?::(\\d{2}))?)?/);
+  if (parts) return `${parts[3]}-${parts[2]}-${parts[1]}${parts[4] ? ` ${parts[4]}:${parts[5]}:${parts[6] || "00"}` : ""}`;
+  return raw;
+};
+const displayNumber = (value, precision) => {
+  if (value == null || String(value).trim() === "") return "";
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(precision) : String(value);
+};
+const columnOrder = fields => {
+  const ordered = ["EIC_ID_MESSAGE", "EIC_READ_FLAG", "EIC_SOURCE_ID",
+    "EIC_ID_COIL", "EIC_CD_STATUS", ...massFields, ...dimensionFields];
+  return [...new Set([...ordered, ...fields])].filter(field => fields.includes(field));
 };
 
 // Rendered inside AGSM003's existing authorized page. AGSM004 keeps its report.
@@ -93,12 +157,18 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     setSelectedCount(0);
     if (!result.rows.length) return;
     const selectable = filters.view === "intransit";
-    const fields = [...new Set([
-      ...Object.keys(fieldTitles).filter(field => result.columns.includes(field)),
-      ...result.columns,
-    ])];
+    const fields = columnOrder(result.columns.filter(field => visibleFields.has(field)));
     const columns = fields.map(field => ({
-      field, title: fieldTitles[field] || field, formatter: "plaintext", headerFilter: "input",
+      field,
+      title: fieldTitles[field] || field.replace(/^EIC_/, "").replace(/_/g, " "),
+      formatter: isDateField(field)
+        ? cell => displayDate(cell.getValue())
+        : massFields.includes(field)
+          ? cell => displayNumber(cell.getValue(), 3)
+          : dimensionFields.includes(field)
+            ? cell => displayNumber(cell.getValue(), 2)
+            : "plaintext",
+      headerFilter: "input",
       ...(field === "EIC_NO_INVOICE" ? {
         cellDblClick: (event, cell) => {
           if (busyRef.current || !cell.getValue()) return;
