@@ -2,6 +2,10 @@
   "hunks": [
     [
       [
+        " ",
+        "const emptyResult = { columns: [], rows: [] };"
+      ],
+      [
         "-",
         "const fieldTitles = {"
       ],
@@ -24,6 +28,86 @@
       [
         "-",
         "};"
+      ],
+      [
+        "-",
+        ""
+      ],
+      [
+        "+",
+        "// Columns are restricted to fields populated in the supplied plant-4603 samples."
+      ],
+      [
+        "+",
+        "// Keep the original row objects intact for receiving and invoice selection."
+      ],
+      [
+        "+",
+        "const visibleFields = new Set(["
+      ],
+      [
+        "+",
+        "  \"EIC_ID_MESSAGE\", \"EIC_READ_FLAG\", \"EIC_SOURCE_ID\", \"EIC_ID_COIL\","
+      ],
+      [
+        "+",
+        "  \"EIC_CD_CURR_PROC\", \"EIC_CD_QLTY_ACTL\", \"EIC_CD_QLTY_AIM\","
+      ],
+      [
+        "+",
+        "  \"EIC_CD_STATUS\", \"EIC_TS_CREATION\", \"EIC_FL_HOLD\","
+      ],
+      [
+        "+",
+        "  \"EIC_FL_REPROC_REQD\", \"EIC_IDIA\", \"EIC_LENGTH\","
+      ],
+      [
+        "+",
+        "  \"EIC_MS_GROSS_ACTL\", \"EIC_MS_GROSS_CAL\", \"EIC_MS_PIECE_ACTL\","
+      ],
+      [
+        "+",
+        "  \"EIC_MS_PIECE_CAL\", \"EIC_ODIA\", \"EIC_CD_PROD\", \"EIC_SEC1\","
+      ],
+      [
+        "+",
+        "  \"EIC_SEC2\", \"EIC_ID_PAR_COIL_NO\", \"EIC_ID_FIRST_PAR\","
+      ],
+      [
+        "+",
+        "  \"EIC_CD_ST_ACTL\", \"EIC_TS_COIL_CREATE\", \"EIC_TS_REC_CREATE\","
+      ],
+      [
+        "+",
+        "  \"EIC_MS_SLEEVE\", \"EIC_CD_EPA\", \"EIC_NO_INVOICE\", \"EIC_ITEM_NO\","
+      ],
+      [
+        "+",
+        "  \"EIC_NO_MATNR\", \"EIC_DT_INVOICE\", \"EIC_NO_DELIVERY\","
+      ],
+      [
+        "+",
+        "  \"EIC_BASIC_VALUE\", \"EIC_BASIC_EX_DUTY\", \"EIC_CD_PLANT\","
+      ],
+      [
+        "+",
+        "  \"EIC_RECV_STATUS\", \"EIC_SOURCE_PLANT\", \"EIC_DELV_ITEM\","
+      ],
+      [
+        "+",
+        "  \"EIC_PROG_ID\", \"EIC_SOURCE_STOR_LOC\", \"EIC_SOURCE_PGM\","
+      ],
+      [
+        "+",
+        "  \"EIC_ERROR_CD\", \"EIC_UOM\", \"EIC_MOTHER_MILL_PLANT\","
+      ],
+      [
+        "+",
+        "  \"EIC_UPD_ID\", \"EIC_UPD_DATE\""
+      ],
+      [
+        "+",
+        "]);"
       ],
       [
         "+",
@@ -228,9 +312,21 @@
       [
         "+",
         "};"
+      ],
+      [
+        "+",
+        ""
+      ],
+      [
+        " ",
+        "// Rendered inside AGSM003's existing authorized page. AGSM004 keeps its report."
       ]
     ],
     [
+      [
+        " ",
+        "    const selectable = filters.view === \"intransit\";"
+      ],
       [
         "-",
         "    const fields = [...new Set(["
@@ -293,7 +389,91 @@
       ],
       [
         "+",
-        ""
+        "    const fields = columnOrder(result.columns.filter(field => visibleFields.has(field)));"
+      ],
+      [
+        "+",
+        "    const columns = fields.map(field => ({"
+      ],
+      [
+        "+",
+        "      field,"
+      ],
+      [
+        "+",
+        "      title: fieldTitles[field] || field.replace(/^EIC_/, \"\").replace(/_/g, \" \"),"
+      ],
+      [
+        "+",
+        "      formatter: isDateField(field)"
+      ],
+      [
+        "+",
+        "        ? cell => displayDate(cell.getValue())"
+      ],
+      [
+        "+",
+        "        : massFields.includes(field)"
+      ],
+      [
+        "+",
+        "          ? cell => displayNumber(cell.getValue(), 3)"
+      ],
+      [
+        "+",
+        "          : dimensionFields.includes(field)"
+      ],
+      [
+        "+",
+        "            ? cell => displayNumber(cell.getValue(), 2)"
+      ],
+      [
+        "+",
+        "            : \"plaintext\","
+      ],
+      [
+        "+",
+        "      headerFilter: \"input\","
+      ],
+      [
+        "+",
+        "      ...(field === \"EIC_NO_INVOICE\" ? {"
+      ],
+      [
+        "+",
+        "        cellDblClick: (event, cell) => {"
+      ],
+      [
+        "+",
+        "          if (busyRef.current || !cell.getValue()) return;"
+      ],
+      [
+        "+",
+        "          const next = { ...filters, invoiceNo: String(cell.getValue()).trim() };"
+      ],
+      [
+        "+",
+        "          setFilters(next);"
+      ],
+      [
+        "+",
+        "          load(next);"
+      ],
+      [
+        "+",
+        "        },"
+      ],
+      [
+        "+",
+        "      } : {}),"
+      ],
+      [
+        "+",
+        "    }));"
+      ],
+      [
+        " ",
+        "    if (selectable) columns.unshift({"
       ]
     ]
   ]
