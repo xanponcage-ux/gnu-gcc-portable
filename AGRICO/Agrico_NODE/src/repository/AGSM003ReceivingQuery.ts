@@ -20,12 +20,14 @@ export interface ReceivingRow {
 
 export const getReceivingCoils = async (filters: ReceivingFilters) => {
   // V_* names are the existing Agrico synonyms, not database views.
-  let sql = filters.view === "received"
-    ? "SELECT * FROM V_INPUT_COIL_AG WHERE EIC_READ_FLAG NOT LIKE 'N' AND EIC_CD_EPA = :Plant"
-    : "SELECT * FROM V_INPUT_COIL_INT_AG WHERE EIC_READ_FLAG = 'N' AND EIC_CD_EPA = :Plant";
+  let sql =
+    filters.view === "received"
+      ? "SELECT * FROM V_INPUT_COIL_AG WHERE  EIC_CD_EPA = :Plant"
+      : "SELECT * FROM V_INPUT_COIL_INT_AG WHERE EIC_READ_FLAG = 'N' AND EIC_CD_EPA = :Plant";
   const binds: any = { Plant: filters.Plant };
   if (filters.invoiceDate) {
-    sql += " AND EIC_DT_INVOICE >= TO_DATE(:invoiceDate, 'YYYY-MM-DD') AND EIC_DT_INVOICE < TO_DATE(:invoiceDate, 'YYYY-MM-DD') + 1";
+    sql +=
+      " AND EIC_DT_INVOICE >= TO_DATE(:invoiceDate, 'YYYY-MM-DD') AND EIC_DT_INVOICE < TO_DATE(:invoiceDate, 'YYYY-MM-DD') + 1";
     binds.invoiceDate = filters.invoiceDate;
   }
   if (filters.invoiceNo) {
@@ -40,35 +42,47 @@ export const getReceivingCoils = async (filters: ReceivingFilters) => {
     sql += " AND EIC_ID_COIL = :coilId";
     binds.coilId = filters.coilId;
   }
-  sql += filters.view === "received"
-    ? " ORDER BY EIC_DT_INVOICE, EIC_ID_COIL"
-    : " ORDER BY EIC_DT_INVOICE, EIC_ID_MESSAGE";
+  sql +=
+    filters.view === "received"
+      ? " ORDER BY EIC_DT_INVOICE, EIC_ID_COIL"
+      : " ORDER BY EIC_DT_INVOICE, EIC_ID_MESSAGE";
   return query.executeQuery(sql, binds);
 };
 
 export const saveReceivingLot = async (
-  Plant: string, invoiceNo: string, rows: ReceivingRow[], userId: string
+  Plant: string,
+  invoiceNo: string,
+  rows: ReceivingRow[],
+  userId: string
 ) => {
-  return query.withTransaction(async connection => {
+  return query.withTransaction(async (connection) => {
     let transactionNo = "";
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = randomInt(1000000000, 10000000000).toString();
       const existing = await query.executeQuery<[number]>(
         "SELECT COUNT(*) FROM V_RM_RECV_TEMP_AG WHERE CRT_TRANS_NO = :transactionNo",
-        { transactionNo: candidate }, { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
+        { transactionNo: candidate },
+        { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
       );
       if (Number(existing.rows?.[0]?.[0]) === 0) {
         transactionNo = candidate;
         break;
       }
     }
-    if (!transactionNo) throw new Error("Unable to allocate a receipt transaction. Please retry.");
+    if (!transactionNo)
+      throw new Error(
+        "Unable to allocate a receipt transaction. Please retry."
+      );
 
     const stagedRows = [];
     // Re-read and lock each selected interface record. A stale selection must
     // never stage a row already processed by another user.
-    for (const row of [...rows].sort((a, b) => a.EIC_ID_MESSAGE.localeCompare(b.EIC_ID_MESSAGE))) {
-      const result = await query.executeQuery<[string, string, string, string | null]>(
+    for (const row of [...rows].sort((a, b) =>
+      a.EIC_ID_MESSAGE.localeCompare(b.EIC_ID_MESSAGE)
+    )) {
+      const result = await query.executeQuery<
+        [string, string, string, string | null]
+      >(
         `SELECT EIC_ID_MESSAGE, EIC_ID_COIL, EIC_NO_INVOICE, EIC_NO_DELIVERY
            FROM V_INPUT_COIL_INT_AG
           WHERE EIC_CD_EPA = :Plant AND EIC_READ_FLAG = 'N'
@@ -76,16 +90,29 @@ export const saveReceivingLot = async (
             AND EIC_NO_INVOICE = :invoiceNo
             AND NVL(EIC_NO_DELIVERY, ' ') = NVL(:deliveryNo, ' ')
           FOR UPDATE NOWAIT`,
-        { Plant, invoiceNo, messageId: row.EIC_ID_MESSAGE,
-          coilId: row.EIC_ID_COIL, deliveryNo: row.EIC_NO_DELIVERY },
+        {
+          Plant,
+          invoiceNo,
+          messageId: row.EIC_ID_MESSAGE,
+          coilId: row.EIC_ID_COIL,
+          deliveryNo: row.EIC_NO_DELIVERY,
+        },
         { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
       );
       if (!result.rows || result.rows.length !== 1) {
-        throw new Error("A selected coil has changed or has already been received. Refresh the list.");
+        throw new Error(
+          "A selected coil has changed or has already been received. Refresh the list."
+        );
       }
       const source = result.rows[0];
-      stagedRows.push({ messageId: String(source[0]), coilId: String(source[1]), invoiceNo: String(source[2]),
-        deliveryNo: source[3] == null ? null : String(source[3]), userId, transactionNo });
+      stagedRows.push({
+        messageId: String(source[0]),
+        coilId: String(source[1]),
+        invoiceNo: String(source[2]),
+        deliveryNo: source[3] == null ? null : String(source[3]),
+        userId,
+        transactionNo,
+      });
     }
 
     await query.executeMany(
@@ -93,28 +120,49 @@ export const saveReceivingLot = async (
          (CRT_ID_MESSAGE, CRT_ID_COIL, CRT_INV_NO, CRT_DELV_NO, CRT_USER_ID, CRT_TRANS_NO)
        VALUES (:messageId, :coilId, :invoiceNo, :deliveryNo, :userId, :transactionNo)`,
       stagedRows,
-      { connection, bindDefs: {
-        messageId: { type: oracledb.STRING, maxSize: 30 },
-        coilId: { type: oracledb.STRING, maxSize: 10 },
-        invoiceNo: { type: oracledb.STRING, maxSize: 10 },
-        deliveryNo: { type: oracledb.STRING, maxSize: 10 },
-        userId: { type: oracledb.STRING, maxSize: 10 },
-        transactionNo: { type: oracledb.STRING, maxSize: 10 }
-      } }
+      {
+        connection,
+        bindDefs: {
+          messageId: { type: oracledb.STRING, maxSize: 30 },
+          coilId: { type: oracledb.STRING, maxSize: 10 },
+          invoiceNo: { type: oracledb.STRING, maxSize: 10 },
+          deliveryNo: { type: oracledb.STRING, maxSize: 10 },
+          userId: { type: oracledb.STRING, maxSize: 10 },
+          transactionNo: { type: oracledb.STRING, maxSize: 10 },
+        },
+      }
     );
     const result = await query.executeQuery(
       "BEGIN AGRIDBA.A1AEB002(:ls_user, :ls_trn_no, :LS_OUT_FLAG); END;",
-      { ls_user: userId, ls_trn_no: transactionNo,
-        LS_OUT_FLAG: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 4000 } },
+      {
+        ls_user: userId,
+        ls_trn_no: transactionNo,
+        LS_OUT_FLAG: {
+          type: oracledb.STRING,
+          dir: oracledb.BIND_OUT,
+          maxSize: 4000,
+        },
+      },
       { connection }
     );
     const out = result.outBinds as { LS_OUT_FLAG?: string } | undefined;
     const flag = out?.LS_OUT_FLAG?.trim() || "";
     if (flag !== "Y" && !flag.startsWith("Y-")) {
       const message = flag.startsWith("N-") ? flag.slice(2).trim() : flag;
-      throw new Error(message && message !== "N" ? message : "The receiving procedure did not confirm success.");
+      throw new Error(
+        message && message !== "N"
+          ? message
+          : "The receiving procedure did not confirm success."
+      );
     }
-    return { status: "Y", transactionNo, count: rows.length,
-      message: flag === "Y" ? "Selected material received successfully" : flag.substring(2).trim() };
+    return {
+      status: "Y",
+      transactionNo,
+      count: rows.length,
+      message:
+        flag === "Y"
+          ? "Selected material received successfully"
+          : flag.substring(2).trim(),
+    };
   });
 };
