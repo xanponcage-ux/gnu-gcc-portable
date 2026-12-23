@@ -1,0 +1,11 @@
+{
+  "changeSet": "2026-12-23-agsm003-column-format",
+  "files": [
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM003Receiving.jsx",
+      "Patch": "01-AGSM003Receiving.json",
+      "NewFile": false
+    }
+  ]
+}
