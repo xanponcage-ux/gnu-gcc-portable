@@ -26,3 +26,75 @@ Implement following:
 1.We need to upgrade to react latest version find the changes we need to do for that and plan out.
 2.Refresh_token_implementation  : use this file in the repo  , we need to implement a centralized refresh token logic , so scope that out first and lay it out to me , also this is being done as in current design of systems like in LDP users get locked without any reason and sometimes unnecessarily get INSUFFIECIENT PRIVILEGE MESSAGE FROM DB ALTHOUGH THEY HAVE PRIVILEGE`
 ```
+
+---
+
+## 2026-12-24 — AGRINXT plan for plant 4603
+
+**Plan for review.** Fix session handling on React 17 first. Measure failed logins and duplicate requests before upgrading React in a separate release. There are no application or office changes to apply yet.
+
+**Scope** includes the six AGSM routes in `Agrico_UI/src/routes.js` and required shared files only. Exclude all frontend and backend TTSM files. Preserve lookup URLs, project and screen authorization, plant access, read/write rules and Oracle transactions.
+
+### 1. Findings from the current code
+
+I checked commit `51c2639` using mock HTTP calls, synthetic tokens and a simulated Oracle pool. No real credentials, database connections or emails were used.
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Ten simultaneous `GetAuthorization()` calls with tokens already present | Ten refresh requests | Each call refreshes before the business request. Parallel calls can overwrite each other's results. |
+| HTTP 200 with `Err` and HTTP 401 tested separately | Both redirected and left the promise pending | `axiosAPI.js` resolves failures as `{ error }`. `utils.js` can leave a loader running and hide the API message. |
+| Expired refresh token vs. valid refresh token with a missing pool | Both returned HTTP 200 and `Err: "User not found"` | The UI cannot distinguish expiry from a lost server session. |
+| `controllers/token.ts` with test keys | Access had 240 seconds left. Refresh had 86,399,940 seconds left, nearly 1,000 days. | The signer backdates `iat` by 60 seconds and supplies 300 and 86,400,000 as [seconds](https://github.com/auth0/node-jsonwebtoken). The listed 15 minutes and 5 days are unused. |
+
+There are **14 explicit refresh call sites** in the AGSM files and their plan helper, plus two in shared navigation. Actual traffic varies by action.
+
+| Screen | Frontend work | API boundary |
+| --- | --- | --- |
+| AGSM001 Plan Upload and AGSM002 Plan Confirmation | Change the one shared call in `Planning/agricoPlanApi.js`. Keep `agricoApiResponse.js` compatible with errors from the new client. | Keep `agricoPlanAccess.ts`, `canWrite`, schedule checks, confirmation, rejection and mail behavior. |
+| AGSM003 Receive Raw Material and AGSM004 Receiving Report | Replace three calls in `AGSM003.jsx`, two in `AGSM003Receiving.jsx` and the direct token read in batch details. | AGSM004 reuses AGSM003 with `reportOnly`. Preserve its separate permission check and keep it read-only. |
+| AGSM006 Production Report and AGSM012 Inventory | Replace three and five calls respectively, including parallel initial loads and filters. | Keep the existing reports, plant lists, lookup endpoints and exports. |
+
+### 2. Centralized refresh
+
+Adapt [Refresh_token_implementation.txt](../Refresh_token_implementation.txt) to Agrico's actual routes and errors. The sample retries any 401. Here a 401 can also mean access was denied.
+
+1. **Distinguish failures.** In `StrategyAuthentication.ts` and `authenticationMiddleware.ts`, return `401 ACCESS_TOKEN_EXPIRED` only for verified expiry before the handler runs. Give invalid sessions, missing pools and permission failures distinct codes. Keep the same `req.user`, session ID, `express-ctx` pool lookup, `P_VALID_AUTH_AG` and `screenAuth` decisions. Preserve the legacy contract for other consumers.
+2. **One client for AGSM.** Use an [Axios instance](https://axios-http.com/docs/interceptors) with `serverDetails.baseURL`. Attach the current bearer only to trusted AGSM and required shared API calls. Handle errors before conversion to `{ error }`. Migrate both navbar calls. Keep login, passcode, password changes, logout and refresh outside automatic retries.
+3. **One refresh in progress.** On confirmed access expiry, share one pending promise. Use a separate client for `POST api/users/refresh_token` with the current bearer header and `{ refreshToken }` body during migration. Validate the pair before updating session state. Reject HTTP 200 `Err` and malformed responses. Reuse a newer token if the same session already refreshed. Mark each caller before its single retry and always settle the queue.
+4. **Protect writes.** Retry a save, confirm, reject or receipt only when the API guarantees it rejected the request before processing. Never replay on a timeout, network error, 5xx, business error, permission denial or Oracle error. Preserve unsaved work on temporary failure. On session expiry or logout cancel pending work, clear only Agrico state and redirect once to `#/signin`. Discard late responses after logout or user change.
+5. **Coordinate tabs and idle time.** Unify `LoginPage.js`, `App.js`, `IdleTimer.js` and navbar session handling. Background refresh must not extend idle time. Coordinate refresh and logout across tabs. Agrico and LDPIS use the same `tmm_*` keys, so isolate Agrico state on shared origins and avoid `localStorage.clear()`.
+
+**Session storage and expiry.** Supply AGSM identity from the verified server session. Remove browser-side refresh verification, credential storage and sensitive login logs. Check shared consumers and deployment origins before changing storage. Target in-memory access tokens and an Agrico-scoped `Secure`, `HttpOnly` refresh cookie with `SameSite`, CSRF and origin checks. Support reload, invalidate spent refresh tokens on the server and revoke on logout. See [OWASP storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#the-localstorage-api) and [refresh rotation](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
+
+**Timing proposal for review** uses five minutes for access and the current 60-minute idle limit enforced server-side. Confirm the plant's maximum session duration before setting refresh expiry. Use explicit time units and keep password-reset and email verification expiry independent.
+
+### 3. Diagnose the Oracle incidents separately
+
+`usersController.ts` checks the password and creates a per-login pool. Refresh verifies its token and looks up the existing `user_sessionId` pool. It does not submit a password. A failed refresh alone does not establish an Oracle lock or missing grant.
+
+| Symptom | Next check in DEV |
+| --- | --- |
+| Session disappears | Correlate the request ID, masked user, non-secret session reference, worker, pool hit or miss, login and logout times. Test IIS recycling, multiple workers and a second login. Currently a new login can terminate the previous pool before checking credentials. Close failed-login pools and avoid ending a working session on a failed attempt. Never fall back to a different pool. |
+| [ORA-01017](https://docs.oracle.com/en/error-help/db/ora-01017/) or [ORA-28000](https://docs.oracle.com/en/error-help/db/ora-28000/) | Match password checks, passcode generation and resets to the DBA login audit, account status and lock time. Prevent double submissions. Never replay credentials automatically. |
+| [ORA-01031](https://docs.oracle.com/en/error-help/db/ora-01031/) | Record the failing step, session user, schema, service and enabled roles on the same connection. Check the actual synonym target and [procedure rights](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/invokers-rights-and-definers-rights-authid-property.html). For AGSM003 isolate the lock on `V_INPUT_COIL_INT_AG`, the insert into `V_RM_RECV_TEMP_AG` and execution of `AGRIDBA.A1AEB002`. Have the DBA verify the exact grant. |
+
+Keep the original code in restricted logs and the cleaned message on screen. Log no tokens, passwords, passcodes or request bodies. Keep `querys.ts` connection ownership and transaction boundaries intact.
+
+### 4. React upgrade
+
+Target [React](https://registry.npmjs.org/react/latest) and [React DOM](https://www.npmjs.com/package/react-dom) **19.3.1** together. The [upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) recommends an intermediate React 18.3 pass to surface warnings.
+
+Changing only React and React DOM from 17.0.2 to 19.3.1 failed because Material UI 5.4.1 requires React 17. In isolated manifests the following versions passed strict peer checks and `npm ci --dry-run` for **18.3.1** and **19.3.1** on Node 24 and npm 11. A full build and browser tests are still required.
+
+| Work | Proposed change |
+| --- | --- |
+| UI build only | Align `package.json` (Node 14–16) and `azure-pipelines.yml` (Node 10) on [Node 24 LTS](https://nodejs.org/en/about/previous-releases). Track the currently ignored `package-lock.json` and use `npm ci`. Use `react-scripts` 5.0.1 and `react-app-rewired` 2.2.1 for the first upgrade. Plan [CRA replacement](https://react.dev/blog/2025/02/14/sunsetting-create-react-app) separately. |
+| Shared UI packages | Align MUI material, icons, system and styled-engine on 5.18.0. Use MUI X pickers 7.29.4 with date-fns 2.30.0. In AGSM001 and `components/DateTime/DatePicker.jsx` replace `inputFormat` and `renderInput` with [`format` and `slotProps.textField`](https://mui.com/x/migration/migration-pickers-v5/). Preserve dates, IDs and compact styling. |
+| Other declared peer dependencies | Tested react-chartjs-2 5.3.1, Chart.js 4.5.1, chartjs-plugin-datalabels 2.2.0 and react-to-print 3.3.0. Check use before retaining or upgrading these packages. No unrelated screen rewrites. |
+| Rendering | In `src/index.js` use `createRoot` from `react-dom/client`. Preserve `HashRouter`, the existing provider and `/AGRICOMES/`. Verify modern JSX, aliases and webpack fallbacks. Move function component defaults into parameters where needed. Test the shared MD controls, navigation, date pickers and Tabulator cleanup on repeated mounts. |
+
+### 5. Release checks
+
+- **Session release first.** Expect zero refreshes for valid access and one refresh for ten concurrent expired requests in a tab. Test two tabs, late failures, API restart, idle logout and user changes. A denied screen or Oracle error must produce zero refreshes. A failed refresh must settle every caller. Verify one business transaction and at most one dispatch email per save.
+- **React release second.** Build and test at 18.3.1, then 19.3.1. Verify deep links, login, permitted and denied roles, Excel upload and download, confirmation and rejection, selected coil receipt, the read-only report, production and inventory. Check for duplicate tables, listeners and requests.
+- **Rollout.** Validate both releases in DEV with separate rollback points. The later CMD transfer will include only changed AGSM and required shared files, with no Git operations in the office folders.
