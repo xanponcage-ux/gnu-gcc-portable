@@ -1,0 +1,119 @@
+{
+  "changeSet": "2026-12-23-agsm001-003-fixes",
+  "files": [
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM001Controller.ts",
+      "Patch": "01-AGSM001Controller.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM002Controller.ts",
+      "Patch": "02-AGSM002Controller.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM003Controller.ts",
+      "Patch": "03-AGSM003Controller.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/infrastructure/database/querys.ts",
+      "Patch": "04-querys.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/middlewares/agricoPlanAccess.ts",
+      "Patch": "05-agricoPlanAccess.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM001Query.ts",
+      "Patch": "06-AGSM001Query.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM002Query.ts",
+      "Patch": "07-AGSM002Query.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM003ReceivingQuery.ts",
+      "Patch": "08-AGSM003ReceivingQuery.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/utils/agricoErrorMessage.ts",
+      "Patch": "09-agricoErrorMessage.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/utils/agricoPlan.ts",
+      "Patch": "10-agricoPlan.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM001.jsx",
+      "Patch": "11-AGSM001.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM002.jsx",
+      "Patch": "12-AGSM002.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM003Receiving.jsx",
+      "Patch": "13-AGSM003Receiving.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AgricoPlanTable.jsx",
+      "Patch": "14-AgricoPlanTable.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AgricoRibbon.jsx",
+      "Patch": "15-AgricoRibbon.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoApiResponse.js",
+      "Patch": "16-agricoApiResponse.json",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanApi.js",
+      "Patch": "17-agricoPlanApi.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanTotals.js",
+      "Patch": "18-agricoPlanTotals.json",
+      "NewFile": false
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanWorkbook.js",
+      "Patch": "19-agricoPlanWorkbook.json",
+      "NewFile": false
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "content": "export function agricoErrorMessage(error: unknown, fallback: string): string {\n  const message = typeof error === \"string\" ? error : (error as { message?: unknown } | null)?.message;\n  if (typeof message !== \"string\") return fallback;\n\n  return message.trim().replace(/^Error:\\s*/i, \"\").split(/\\r?\\n/)\n    .map(line => line.trim())\n    .filter(line => line && !/^(?:ORA-06512:|at\\s)/i.test(line))\n    .map(line => line.replace(/^ORA-\\d{5}:\\s*/i, \"\"))\n    .join(\" \").trim() || fallback;\n}\n"
+}

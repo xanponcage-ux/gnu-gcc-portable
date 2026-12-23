@@ -3,6 +3,9 @@ import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
+import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
+import SaveIcon from "@mui/icons-material/Save";
 import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
@@ -12,6 +15,8 @@ import { TabulatorFull as Tabulator } from "tabulator-tables";
 import alertify from "alertifyjs";
 import axiosAPI from "../../axiosAPI";
 import { GetAuthorization } from "../../utils";
+import AgricoRibbon, { AgricoRibbonAction } from "./AgricoRibbon";
+import { readAgricoResponse } from "./agricoApiResponse";
 
 const emptyResult = { columns: [], rows: [] };
 const fieldTitles = {
@@ -43,7 +48,6 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     if (!mounted.current) return;
     setMessage(text);
     setFailed(true);
-    alertify.error("Please check the message on the receiving screen");
   };
 
   const fetchRows = async (next) => {
@@ -53,8 +57,12 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     const response = await axiosAPI.post("api/agsm003/getReceivingCoils", next, {
       headers: { Authorization: "Bearer " + token.accessToken },
     });
+    const data = readAgricoResponse(response, "Unable to fetch coils. Please retry.");
+    if (!Array.isArray(data.columns) || !Array.isArray(data.rows)) {
+      throw new Error(data.message || "Unable to fetch coils. Please retry.");
+    }
     if (mounted.current) {
-      setResult(response.data);
+      setResult(data);
       setLoadedFilters(JSON.stringify(next));
     }
   };
@@ -68,7 +76,7 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     try {
       await fetchRows(next);
     } catch (error) {
-      showError(error.response?.data?.message || "Unable to fetch coils. Please retry.");
+      showError(error.message || "Unable to fetch coils. Please retry.");
     } finally {
       busyRef.current = false;
       if (mounted.current) setBusy(false);
@@ -130,6 +138,22 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     load(next);
   };
 
+  const clearFilters = () => {
+    const next = { ...defaults, Plant: filters.Plant, view: filters.view };
+    setFilters(next);
+    load(next);
+  };
+
+  const download = () => {
+    const instance = table.current;
+    if (!instance?.getData("active").length) {
+      showError("No coils to download.");
+      return;
+    }
+    const name = filters.view === "intransit" ? "In_Transit" : "Received";
+    instance.download("xlsx", `AGSM003_${name}.xlsx`, { sheetName: "Coils" });
+  };
+
   const save = async () => {
     if (busyRef.current || readOnly || filters.view !== "intransit") return;
     if (!filters.invoiceNo.trim()) return showError("Invoice No is required before Save. Double-click an invoice or enter it and click Submit.");
@@ -151,23 +175,23 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
           EIC_NO_INVOICE: String(row.EIC_NO_INVOICE ?? ""), EIC_NO_DELIVERY: String(row.EIC_NO_DELIVERY ?? ""),
         })),
       }, { headers: { Authorization: "Bearer " + token.accessToken } });
-      if (response.data.status !== "Y") throw new Error("The server did not confirm receipt");
+      const receipt = readAgricoResponse(response, "The server did not confirm receipt.");
+      if (receipt.status !== "Y") throw new Error(receipt.message || "The server did not confirm receipt.");
       if (!mounted.current) return;
-      const receipt = response.data;
       const success = `${receipt.message}. Transaction: ${receipt.transactionNo}. Coils: ${receipt.count}.`;
       setMessage(success);
       setFailed(false);
       alertify.success("Selected material received successfully");
       try {
         await fetchRows(filters);
-      } catch {
-        setMessage(success + " Click Submit to refresh the list.");
+      } catch (error) {
+        showError(success + " " + error.message);
       }
     } catch (error) {
       if (mounted.current) {
         setResult(emptyResult);
         setLoadedFilters("");
-        showError((error.response?.data?.message || error.message || "Unable to save") + ". Refresh the list before retrying.");
+        showError(error.message || "Unable to save.");
       }
     } finally {
       busyRef.current = false;
@@ -177,69 +201,72 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
 
   return (
     <MDBox pt={10} pb={3}>
-      <Grid container spacing={4}>
-        <Grid item xs={12}>
-          <Card>
-            <MDBox px={3} py={3}>
-              <MDTypography variant="h6" mb={2}>Receiving filters</MDTypography>
-              <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} md={3}>
-                  <MDTypography variant="caption">Plant *</MDTypography>
-                  <ReactSelect id="receivingPlant" options={plants}
-                    value={plants.find(plant => plant.value === filters.Plant) || null}
-                    isDisabled={busy} onChange={plant => changeFilter("Plant", plant?.value || "")} />
-                </Grid>
-                <Grid item xs={12} md={2}>
-                  <MDInput fullWidth type="date" label="Invoice Date" InputLabelProps={{ shrink: true }}
-                    value={filters.invoiceDate} disabled={busy}
-                    onChange={event => changeFilter("invoiceDate", event.target.value)} />
-                </Grid>
-                {[ ["invoiceNo", "Invoice No *"], ["deliveryNo", "Delivery No"], ["coilId", "Coil ID"] ].map(([field, label]) => (
-                  <Grid item xs={12} md={2} key={field}>
-                    <MDInput fullWidth label={label} value={filters[field]} disabled={busy}
-                      inputProps={{ maxLength: 10 }} onChange={event => changeFilter(field, event.target.value)} />
-                  </Grid>
-                ))}
-                <Grid item xs={12}>
-                  <MDButton color="info" size="small" disabled={busy} onClick={() => load(filters)}>Submit</MDButton>{" "}
-                  <MDButton color="secondary" size="small" disabled={busy} onClick={() => {
-                    const next = { ...defaults, Plant: filters.Plant, view: filters.view };
-                    setFilters(next);
-                    load(next);
-                  }}>Clear filters</MDButton>
-                </Grid>
+      <Card>
+        <AgricoRibbon title="Filters">
+          <AgricoRibbonAction title="Clear All" onClick={clearFilters} disabled={busy}>
+            <ClearAllIcon />
+          </AgricoRibbonAction>
+        </AgricoRibbon>
+        <MDBox px={2} py={1.5}>
+          <Grid container spacing={1.5} alignItems="flex-end">
+            <Grid item xs={12} sm={4} md={3}>
+              <MDTypography htmlFor="receivingPlant" component="label" variant="caption">Plant *</MDTypography>
+              <ReactSelect id="receivingPlant" options={plants}
+                value={plants.find(plant => plant.value === filters.Plant) || null}
+                isDisabled={busy} onChange={plant => changeFilter("Plant", plant?.value || "")} />
+            </Grid>
+            <Grid item xs={6} sm={4} md={2.25}>
+              <MDInput fullWidth size="small" type="date" label="Invoice Date" InputLabelProps={{ shrink: true }}
+                value={filters.invoiceDate} disabled={busy}
+                onChange={event => changeFilter("invoiceDate", event.target.value)} />
+            </Grid>
+            {[["invoiceNo", "Invoice No *"], ["deliveryNo", "Delivery No"], ["coilId", "Coil ID"]].map(([field, label]) => (
+              <Grid item xs={6} sm={4} md={1.75} key={field}>
+                <MDInput fullWidth size="small" label={label} value={filters[field]} disabled={busy}
+                  inputProps={{ maxLength: 10 }} onChange={event => changeFilter(field, event.target.value)} />
               </Grid>
-              <MDTypography variant="caption">Invoice No is required for Save. Double-click an invoice in the table to filter its rows.</MDTypography>
+            ))}
+            <Grid item xs={12} sm={4} md={1.5}>
+              <MDButton color="info" size="small" disabled={busy} onClick={() => load(filters)}>Submit</MDButton>
+            </Grid>
+          </Grid>
+          <MDTypography variant="caption" display="block" mt={0.5}>
+            Invoice No is required for Save. Double-click an invoice in the table to filter its rows.
+          </MDTypography>
+        </MDBox>
+      </Card>
+      <MDBox mt={5}>
+        <Card>
+          <AgricoRibbon title={filters.view === "intransit" ? "In-transit Coils" : "Received Coils"}>
+            {filters.view === "intransit" && (
+              <AgricoRibbonAction title="Save selected rows" onClick={save} disabled={busy || readOnly}>
+                <SaveIcon />
+              </AgricoRibbonAction>
+            )}
+            <AgricoRibbonAction title="Download" onClick={download} disabled={busy || !result.rows.length}>
+              <DownloadForOfflineIcon />
+            </AgricoRibbonAction>
+          </AgricoRibbon>
+          <MDBox px={2} py={1.5}>
+            <Tabs value={filters.view} onChange={changeView} aria-label="Receiving view">
+              <Tab value="intransit" label="In-transit" disabled={busy} />
+              <Tab value="received" label="Received" disabled={busy} />
+            </Tabs>
+            <MDBox py={0.5}>
+              {filters.view === "intransit" && readOnly && (
+                <MDTypography variant="caption" display="block">Read-only access. You can select rows.</MDTypography>
+              )}
+              {message && <MDTypography variant="body2" role={failed ? "alert" : "status"}
+                color={failed ? "error" : "success"}>{message}</MDTypography>}
+              <MDTypography variant="caption">
+                {busy ? "Loading..." : `${result.rows.length} rows${filters.view === "intransit" ? `; ${selectedCount} selected` : ""}`}
+              </MDTypography>
             </MDBox>
-          </Card>
-        </Grid>
-        <Grid item xs={12}>
-          <Card>
-            <MDBox px={3} py={2}>
-              <Tabs value={filters.view} onChange={changeView} aria-label="Receiving view">
-                <Tab value="intransit" label="In-transit" disabled={busy} />
-                <Tab value="received" label="Received" disabled={busy} />
-              </Tabs>
-              <MDBox py={2}>
-                {filters.view === "intransit" && (
-                  <MDButton color="info" size="small" onClick={save} disabled={busy || readOnly}>
-                    Save selected rows
-                  </MDButton>
-                )}
-                {filters.view === "intransit" && readOnly && (
-                  <MDTypography variant="caption" display="block">Read-only access: you can select rows, but cannot save.</MDTypography>
-                )}
-                <MDTypography variant="body2" role="status" color={failed ? "error" : "success"}>{message}</MDTypography>
-                <MDTypography variant="caption">
-                  {busy ? "Loading..." : `${result.rows.length} rows; ${selectedCount} selected`}
-                </MDTypography>
-              </MDBox>
-              {!busy && !result.rows.length && <MDTypography variant="body2">No coils to display. Submit the filters to refresh.</MDTypography>}
-              <div ref={tableElement} />
-            </MDBox>
-          </Card>
-        </Grid>
-      </Grid>
+            {!busy && !result.rows.length && <MDTypography variant="body2">No coils to display. Submit the filters to refresh.</MDTypography>}
+            <div ref={tableElement} />
+          </MDBox>
+        </Card>
+      </MDBox>
     </MDBox>
   );
 }

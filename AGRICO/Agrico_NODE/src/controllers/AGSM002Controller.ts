@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import AGSM002 from "../models/AGSM002Model";
+import { agricoErrorMessage } from "../utils/agricoErrorMessage";
 import { planRowLimit, PlanError, wholeNumber } from "../utils/agricoPlan";
 
 function scheduleId(body: any): string {
@@ -11,12 +12,13 @@ function scheduleId(body: any): string {
 }
 
 function actionError(res: Response, error: unknown) {
-  if (error instanceof PlanError) return res.status(error.status).json({ message: error.message });
+  const message = agricoErrorMessage(error, "Unable to process the plan. Refresh the list before retrying.");
+  if (error instanceof PlanError) return res.status(error.status).json({ message });
   if ((error as { errorNum?: number } | undefined)?.errorNum === 54) {
-    return res.status(409).json({ message: "Another user is processing this plan. Refresh the list." });
+    return res.status(409).json({ message });
   }
   console.error("AGSM002 action", error);
-  return res.status(500).json({ message: "Unable to process the plan. Refresh the list before retrying." });
+  return res.status(500).json({ message });
 }
 
 export async function pending(req: Request, res: Response) {
@@ -26,7 +28,7 @@ export async function pending(req: Request, res: Response) {
     return res.status(200).json({ plant, canWrite, plans });
   } catch (error) {
     console.error("AGSM002 pending", error);
-    return res.status(500).json({ message: "Unable to load pending plans." });
+    return res.status(500).json({ message: agricoErrorMessage(error, "Unable to load pending plans.") });
   }
 }
 

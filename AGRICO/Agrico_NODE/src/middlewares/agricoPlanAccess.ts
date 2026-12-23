@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import CommonModel from "../models/CommonModel";
 import UserModel from "../models/usersModel";
+import { agricoErrorMessage } from "../utils/agricoErrorMessage";
 import { agricoPlant } from "../utils/agricoPlan";
 
 export default function agricoPlanAccess(screenId: "AGSM001" | "AGSM002", write = false) {
@@ -25,7 +26,7 @@ export default function agricoPlanAccess(screenId: "AGSM001" | "AGSM002", write 
       return next();
     } catch (error) {
       console.error("Agrico plan authorization", error);
-      return res.status(500).json({ message: "Unable to verify your Agrico access." });
+      return res.status(500).json({ message: agricoErrorMessage(error, "Unable to verify your Agrico access.") });
     }
   };
 }

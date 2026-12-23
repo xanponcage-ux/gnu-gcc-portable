@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import moment from 'moment'
 import AGSM003 from "../models/AGSM003Model";
 import { Post } from "../typed/typed";
+import { agricoErrorMessage } from "../utils/agricoErrorMessage";
 
 export const getRolePlant = async (req: Request, res: Response) => {
     try {
@@ -157,7 +158,8 @@ export const getReceivingCoils = async (req: Request, res: Response) => {
         });
         return res.status(200).json({ columns, rows });
     } catch (error) {
-        return res.status(500).json({ message: "Unable to fetch receiving coils" });
+        console.error("AGSM003 getReceivingCoils", error);
+        return res.status(500).json({ message: agricoErrorMessage(error, "Unable to fetch receiving coils") });
     }
 };
 
@@ -198,12 +200,9 @@ export const CONFIRM = async (req: Request, res: Response) => {
         }
         const result = await AGSM003.prototype.CONFIRM(Plant, invoiceNo.trim(), rows, userId);
         return res.status(200).json(result);
-    } catch (error: any) {
-        const message = error.errorNum === 54
-            ? "A selected coil is being received by another user. Refresh the list."
-            : error.errorNum
-                ? "Unable to receive the selected lot. Refresh the list before retrying."
-                : error.message || "Unable to receive the selected lot";
+    } catch (error) {
+        console.error("AGSM003 save", error);
+        const message = agricoErrorMessage(error, "Unable to receive the selected lot");
         return res.status(400).json({ message });
     }
 };

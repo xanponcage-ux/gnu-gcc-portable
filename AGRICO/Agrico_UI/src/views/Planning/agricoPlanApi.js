@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import axiosAPI from "../../axiosAPI";
 import serverDetails from "../../variables/serverDetails";
 import { GetAuthorization } from "../../utils";
+import { readAgricoResponse } from "./agricoApiResponse";
 
 export async function planRequest(screen, action, body = {}) {
   const { accessToken, refreshToken } = await GetAuthorization();
@@ -13,9 +14,5 @@ export async function planRequest(screen, action, body = {}) {
   const response = await axiosAPI.post(`api/${screen}/${action}`, body, {
     headers: { Authorization: "Bearer " + accessToken },
   });
-  if (response.error) {
-    const error = response.error;
-    throw new Error(error.response?.data?.message || "Unable to complete the Agrico plan request.");
-  }
-  return response.data;
+  return readAgricoResponse(response, "Unable to complete the Agrico plan request.");
 }

@@ -1,0 +1,352 @@
+{
+  "hunks": [
+    [
+      [
+        " ",
+        "//oracledb.initOracleClient({ libDir: \"../driver/instantclient_21_5\" });"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        " ",
+        "oracledb.autoCommit = true;"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        "-",
+        "const getConnection = async () => {"
+      ],
+      [
+        "-",
+        "  var connection = await oracledb.getConnection();"
+      ],
+      [
+        "-",
+        "  return connection;"
+      ],
+      [
+        "-",
+        "};"
+      ],
+      [
+        "+",
+        "async function withUserConnection<T>(work: (connection: oracledb.Connection) => Promise<T>): Promise<T> {"
+      ],
+      [
+        "+",
+        "  const connection = await oracledb.getPool(getValue(\"user\")).getConnection();"
+      ],
+      [
+        "+",
+        "  try {"
+      ],
+      [
+        "+",
+        "    return await work(connection);"
+      ],
+      [
+        "+",
+        "  } finally {"
+      ],
+      [
+        "+",
+        "    await connection.close().catch(error => console.error(\"Oracle connection close\", error));"
+      ],
+      [
+        "+",
+        "  }"
+      ],
+      [
+        "+",
+        "}"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        "-",
+        "const executeQuery = (query: string, parameters = {}) => {"
+      ],
+      [
+        "-",
+        "  return new Promise<any>(async (resolve, reject) => {"
+      ],
+      [
+        "-",
+        "    // var pool = await oracledb.getPool();"
+      ],
+      [
+        "-",
+        "    // var conn = await pool.getConnection();"
+      ],
+      [
+        "-",
+        "    //conn.callTimeout = 10 * 1000;"
+      ],
+      [
+        "-",
+        "    let adid = getValue(\"user\");"
+      ],
+      [
+        "-",
+        "    let pool = oracledb.getPool(adid);"
+      ],
+      [
+        "-",
+        "    let conn = await pool.getConnection();"
+      ],
+      [
+        "+",
+        "type QueryOptions = oracledb.ExecuteOptions & { connection?: oracledb.Connection };"
+      ],
+      [
+        "+",
+        ""
+      ],
+      [
+        "+",
+        "function executeQuery(sql: string, parameters?: {}): Promise<any>;"
+      ],
+      [
+        "+",
+        "function executeQuery<T = unknown>("
+      ],
+      [
+        "+",
+        "  sql: string, parameters: oracledb.BindParameters, options: QueryOptions"
+      ],
+      [
+        "+",
+        "): Promise<oracledb.Result<T>>;"
+      ],
+      [
+        "+",
+        "async function executeQuery<T>("
+      ],
+      [
+        "+",
+        "  sql: string,"
+      ],
+      [
+        "+",
+        "  parameters = {},"
+      ],
+      [
+        "+",
+        "  { connection, ...options }: QueryOptions = {}"
+      ],
+      [
+        "+",
+        "): Promise<oracledb.Result<T>> {"
+      ],
+      [
+        "+",
+        "  if (connection) return connection.execute<T>(sql, parameters, { ...options, autoCommit: false });"
+      ],
+      [
+        "+",
+        "  return withUserConnection(conn => conn.execute<T>(sql, parameters, options));"
+      ],
+      [
+        "+",
+        "}"
+      ],
+      [
+        "+",
+        ""
+      ],
+      [
+        "+",
+        "function executeMany("
+      ],
+      [
+        "+",
+        "  sql: string,"
+      ],
+      [
+        "+",
+        "  rows: oracledb.BindParameters[],"
+      ],
+      [
+        "+",
+        "  { connection, ...options }: oracledb.ExecuteManyOptions & { connection: oracledb.Connection }"
+      ],
+      [
+        "+",
+        ") {"
+      ],
+      [
+        "+",
+        "  return connection.executeMany(sql, rows, { ...options, autoCommit: false });"
+      ],
+      [
+        "+",
+        "}"
+      ],
+      [
+        "+",
+        ""
+      ],
+      [
+        "+",
+        "function withTransaction<T>(work: (connection: oracledb.Connection) => Promise<T>): Promise<T> {"
+      ],
+      [
+        "+",
+        "  return withUserConnection(async connection => {"
+      ],
+      [
+        " ",
+        "    try {"
+      ],
+      [
+        "-",
+        "      await conn.execute(query, parameters, (errors: any, results: any) => {"
+      ],
+      [
+        "-",
+        "        //conn.release();"
+      ],
+      [
+        "-",
+        "        if (errors) {"
+      ],
+      [
+        "-",
+        "          reject(errors);"
+      ],
+      [
+        "-",
+        "        } else {"
+      ],
+      [
+        "-",
+        "          resolve(results);"
+      ],
+      [
+        "-",
+        "        }"
+      ],
+      [
+        "-",
+        "      });"
+      ],
+      [
+        "-",
+        "    } catch {"
+      ],
+      [
+        "-",
+        "      (error: any) => {"
+      ],
+      [
+        "-",
+        "        //conn.release();"
+      ],
+      [
+        "-",
+        "        console.log(error, \"error block ran\");"
+      ],
+      [
+        "-",
+        "      };"
+      ],
+      [
+        "-",
+        "    } finally {"
+      ],
+      [
+        "-",
+        "      await conn.close();"
+      ],
+      [
+        "+",
+        "      const result = await work(connection);"
+      ],
+      [
+        "+",
+        "      await connection.commit();"
+      ],
+      [
+        "+",
+        "      return result;"
+      ],
+      [
+        "+",
+        "    } catch (error) {"
+      ],
+      [
+        "+",
+        "      await connection.rollback().catch(rollbackError => console.error(\"Oracle transaction rollback\", rollbackError));"
+      ],
+      [
+        "+",
+        "      throw error;"
+      ],
+      [
+        " ",
+        "    }"
+      ],
+      [
+        " ",
+        "  });"
+      ],
+      [
+        "-",
+        "};"
+      ],
+      [
+        "+",
+        "}"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        " ",
+        "const testExecuteQuery = (query: string, parameters = {}) => {"
+      ],
+      [
+        " ",
+        "  return new Promise<any>(async (resolve, reject) => {"
+      ],
+      [
+        " ",
+        "    let adid = getValue(\"userad\");"
+      ]
+    ],
+    [
+      [
+        " ",
+        "    );"
+      ],
+      [
+        " ",
+        "  });"
+      ],
+      [
+        " ",
+        "};"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        "-",
+        "export default { executeQuery, testExecuteQuery };"
+      ],
+      [
+        "+",
+        "export default { executeQuery, executeMany, withTransaction, testExecuteQuery };"
+      ]
+    ]
+  ]
+}

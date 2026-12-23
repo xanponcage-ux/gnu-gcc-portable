@@ -1,6 +1,3 @@
-import { getValue } from "express-ctx";
-import oracledb from "oracledb";
-
 export const agricoPlant = "4603";
 export const planRowLimit = 5000;
 export const planHeadingLimit = 255;
@@ -114,18 +111,4 @@ export function parseScheduleUpload(body: any): ScheduleUpload {
   });
 
   return { scheduleDate, shift, blocks: validated };
-}
-
-export async function withPlanTransaction<T>(work: (connection: oracledb.Connection) => Promise<T>): Promise<T> {
-  const connection = await oracledb.getPool(getValue("user")).getConnection();
-  try {
-    const result = await work(connection);
-    await connection.commit();
-    return result;
-  } catch (error) {
-    await connection.rollback().catch(rollbackError => console.error("Agrico plan rollback", rollbackError));
-    throw error;
-  } finally {
-    await connection.close().catch(closeError => console.error("Agrico plan connection close", closeError));
-  }
 }

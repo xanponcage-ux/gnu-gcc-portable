@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
-import { planColumns, planTotals } from "./agricoPlanTotals";
+import { planColumns, planTableTotals, planTotals } from "./agricoPlanTotals";
 
 const maxFileBytes = 5 * 1024 * 1024;
 const maxMaterialRows = 5000;
@@ -195,7 +195,26 @@ export async function downloadScheduleSample(scheduleDate) {
     ["DEMO003", "SECOND DISPATCH SAMPLE", 6.7, 5, 450, 90, 3015],
   ]);
 
+  await saveWorkbook(workbook, "Agrico_Dispatch_Schedule_Sample.xlsx");
+}
+
+export async function downloadPlanTable(heading, rows, fileName) {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Dispatch Plan");
+  sheet.columns = [15, 51, 12, 12, 12, 15, 19].map(width => ({ width }));
+  const values = rows.map(row => [
+    String(row.materialNo), row.description, Number(row.weightPerPiece),
+    row.bundleSize === "" ? "" : Number(row.bundleSize),
+    row.quantity === "" ? "" : Number(row.quantity), row.totalBundles, row.totalWeight,
+  ]);
+  const totals = planTableTotals(rows);
+  writeBlock(sheet, heading, values.concat([[
+    "Total", "", "", "", totals?.pieces ?? "—", totals?.bundles ?? "—", totals?.weight ?? "—",
+  ]]));
+  await saveWorkbook(workbook, fileName);
+}
+
+async function saveWorkbook(workbook, fileName) {
   const bytes = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-    "Agrico_Dispatch_Schedule_Sample.xlsx");
+  saveAs(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), fileName);
 }

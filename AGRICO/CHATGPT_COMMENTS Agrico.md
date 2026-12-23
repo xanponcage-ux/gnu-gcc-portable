@@ -213,3 +213,22 @@ npm run build
 ```
 
 If the Windows service has `AGRINXT_SSL_PATH` set to the previous directory, clear or update that setting before restarting. The startup account needs read access to the three files.
+
+## 2026-12-23 — AGSM001, AGSM002 and AGSM003 fixes
+
+- The Planning and Receiving APIs return the original error message with Oracle code prefixes and stack lines removed. For example, `ORA-01031: insufficient privileges` displays as `insufficient privileges`.
+- AGSM003 displays the receiving procedure's message even when an error response only contains `message`. An empty or unsuccessful `LS_OUT_FLAG` still fails the save. AGSM001 reports an email error alongside the ID of the schedule that was already saved.
+- The repositories use `query.executeQuery` for SQL and procedures and `query.executeMany` for bulk writes. Each save keeps its locks, staging, procedure and writes on one authenticated Oracle connection until commit or rollback.
+- Filters take less vertical space. The ribbons use the app's blue header and icon actions. Download is available on each AGSM001 preview table, each AGSM002 schedule and both AGSM003 views. AGSM003 exports the rows that match the table filters. Download Sample and Upload Schedule keep the existing Excel upload workflow.
+
+### Apply in Windows CMD
+
+Run from the updated rough checkout. The bundle is based on the Agrico source as of 23 December and builds on the previous FG Planning and AGSM003 selection changes.
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-23-agsm001-003-fixes
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-23-agsm001-003-fixes
+```
+
+The transfer previews matching source edits and backs up the destination files before applying them. Review any reported conflict against your office edits before applying. Build both projects after transfer.

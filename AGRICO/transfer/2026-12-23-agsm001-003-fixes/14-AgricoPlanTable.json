@@ -1,0 +1,436 @@
+{
+  "hunks": [
+    [
+      [
+        " ",
+        "import React from \"react\";"
+      ],
+      [
+        "+",
+        "import Card from \"@mui/material/Card\";"
+      ],
+      [
+        " ",
+        "import TextField from \"@mui/material/TextField\";"
+      ],
+      [
+        "-",
+        "import { planColumns } from \"./agricoPlanTotals\";"
+      ],
+      [
+        "+",
+        "import DownloadForOfflineIcon from \"@mui/icons-material/DownloadForOffline\";"
+      ],
+      [
+        "+",
+        "import MDBox from \"components/MDBox\";"
+      ],
+      [
+        "+",
+        "import AgricoRibbon, { AgricoRibbonAction } from \"./AgricoRibbon\";"
+      ],
+      [
+        "+",
+        "import { planColumns, planTableTotals } from \"./agricoPlanTotals\";"
+      ],
+      [
+        "+",
+        "import { downloadPlanTable } from \"./agricoPlanWorkbook\";"
+      ],
+      [
+        " ",
+        "import \"./agricoPlanTable.css\";"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        "-",
+        "export default function AgricoPlanTable({ heading, rows, onEdit, disabled }) {"
+      ],
+      [
+        "-",
+        "  const totalsAvailable = rows.every(row => row.totalBundles != null && row.totalWeight != null);"
+      ],
+      [
+        "-",
+        "  const totalPieces = rows.reduce((total, row) => total + (Number(row.quantity) || 0), 0);"
+      ],
+      [
+        "-",
+        "  const totalBundles = totalsAvailable ? rows.reduce((total, row) => total + row.totalBundles, 0) : \"—\";"
+      ],
+      [
+        "-",
+        "  const totalWeight = totalsAvailable ? rows.reduce((total, row) => total + row.totalWeight, 0) : \"—\";"
+      ],
+      [
+        "+",
+        "export default function AgricoPlanTable({"
+      ],
+      [
+        "+",
+        "  title, heading, rows, onEdit, disabled, fileName, onError, actions, children,"
+      ],
+      [
+        "+",
+        "}) {"
+      ],
+      [
+        "+",
+        "  const totals = planTableTotals(rows);"
+      ],
+      [
+        "+",
+        ""
+      ],
+      [
+        "+",
+        "  const download = async () => {"
+      ],
+      [
+        "+",
+        "    try {"
+      ],
+      [
+        "+",
+        "      await downloadPlanTable(heading, rows, fileName);"
+      ],
+      [
+        "+",
+        "    } catch {"
+      ],
+      [
+        "+",
+        "      onError(\"Unable to download the Excel table.\");"
+      ],
+      [
+        "+",
+        "    }"
+      ],
+      [
+        "+",
+        "  };"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        " ",
+        "  const editableCell = (row, field, label) => onEdit ? ("
+      ],
+      [
+        " ",
+        "    <TextField"
+      ],
+      [
+        " ",
+        "      size=\"small\""
+      ]
+    ],
+    [
+      [
+        " ",
+        "    />"
+      ],
+      [
+        " ",
+        "  ) : row[field];"
+      ],
+      [
+        " ",
+        ""
+      ],
+      [
+        " ",
+        "  return ("
+      ],
+      [
+        "-",
+        "    <div className=\"agrico-plan-grid\">"
+      ],
+      [
+        "-",
+        "      <table className=\"agrico-plan-table\" aria-label={heading}>"
+      ],
+      [
+        "-",
+        "        <thead>"
+      ],
+      [
+        "-",
+        "          <tr><th colSpan={7} className=\"agrico-plan-heading\">{heading}</th></tr>"
+      ],
+      [
+        "-",
+        "          <tr>{planColumns.map(column => <th key={column} scope=\"col\">{column}</th>)}</tr>"
+      ],
+      [
+        "-",
+        "        </thead>"
+      ],
+      [
+        "-",
+        "        <tbody>"
+      ],
+      [
+        "-",
+        "          {rows.map((row, index) => ("
+      ],
+      [
+        "-",
+        "            <tr key={row.seq ?? index}>"
+      ],
+      [
+        "-",
+        "              <td>{row.materialNo}</td>"
+      ],
+      [
+        "-",
+        "              <td>{row.description}</td>"
+      ],
+      [
+        "-",
+        "              <td>{Number(row.weightPerPiece).toFixed(3)}</td>"
+      ],
+      [
+        "-",
+        "              <td>{editableCell(row, \"bundleSize\", \"Bundle Size\")}</td>"
+      ],
+      [
+        "-",
+        "              <td>{editableCell(row, \"quantity\", \"Quantity\")}</td>"
+      ],
+      [
+        "-",
+        "              <td>{row.totalBundles ?? \"—\"}</td>"
+      ],
+      [
+        "-",
+        "              <td>{row.totalWeight ?? \"—\"}</td>"
+      ],
+      [
+        "-",
+        "            </tr>"
+      ],
+      [
+        "-",
+        "          ))}"
+      ],
+      [
+        "-",
+        "        </tbody>"
+      ],
+      [
+        "-",
+        "        <tfoot>"
+      ],
+      [
+        "-",
+        "          <tr>"
+      ],
+      [
+        "-",
+        "            <th colSpan={4} scope=\"row\">Total</th>"
+      ],
+      [
+        "-",
+        "            <td>{totalsAvailable ? totalPieces : \"—\"}</td>"
+      ],
+      [
+        "-",
+        "            <td>{totalBundles}</td>"
+      ],
+      [
+        "-",
+        "            <td>{totalWeight}</td>"
+      ],
+      [
+        "-",
+        "          </tr>"
+      ],
+      [
+        "-",
+        "        </tfoot>"
+      ],
+      [
+        "-",
+        "      </table>"
+      ],
+      [
+        "-",
+        "    </div>"
+      ],
+      [
+        "+",
+        "    <Card>"
+      ],
+      [
+        "+",
+        "      <AgricoRibbon title={title}>"
+      ],
+      [
+        "+",
+        "        {actions}"
+      ],
+      [
+        "+",
+        "        <AgricoRibbonAction title=\"Download\" onClick={download} disabled={disabled || !rows.length}>"
+      ],
+      [
+        "+",
+        "          <DownloadForOfflineIcon />"
+      ],
+      [
+        "+",
+        "        </AgricoRibbonAction>"
+      ],
+      [
+        "+",
+        "      </AgricoRibbon>"
+      ],
+      [
+        "+",
+        "      <MDBox px={2} py={1.5}>"
+      ],
+      [
+        "+",
+        "        <div className=\"agrico-plan-grid\">"
+      ],
+      [
+        "+",
+        "          <table className=\"agrico-plan-table\" aria-label={heading}>"
+      ],
+      [
+        "+",
+        "            <thead>"
+      ],
+      [
+        "+",
+        "              <tr><th colSpan={7} className=\"agrico-plan-heading\">{heading}</th></tr>"
+      ],
+      [
+        "+",
+        "              <tr>{planColumns.map(column => <th key={column} scope=\"col\">{column}</th>)}</tr>"
+      ],
+      [
+        "+",
+        "            </thead>"
+      ],
+      [
+        "+",
+        "            <tbody>"
+      ],
+      [
+        "+",
+        "              {rows.map((row, index) => ("
+      ],
+      [
+        "+",
+        "                <tr key={row.seq ?? index}>"
+      ],
+      [
+        "+",
+        "                  <td>{row.materialNo}</td>"
+      ],
+      [
+        "+",
+        "                  <td>{row.description}</td>"
+      ],
+      [
+        "+",
+        "                  <td>{Number(row.weightPerPiece).toFixed(3)}</td>"
+      ],
+      [
+        "+",
+        "                  <td>{editableCell(row, \"bundleSize\", \"Bundle Size\")}</td>"
+      ],
+      [
+        "+",
+        "                  <td>{editableCell(row, \"quantity\", \"Quantity\")}</td>"
+      ],
+      [
+        "+",
+        "                  <td>{row.totalBundles ?? \"—\"}</td>"
+      ],
+      [
+        "+",
+        "                  <td>{row.totalWeight ?? \"—\"}</td>"
+      ],
+      [
+        "+",
+        "                </tr>"
+      ],
+      [
+        "+",
+        "              ))}"
+      ],
+      [
+        "+",
+        "            </tbody>"
+      ],
+      [
+        "+",
+        "            <tfoot>"
+      ],
+      [
+        "+",
+        "              <tr>"
+      ],
+      [
+        "+",
+        "                <th colSpan={4} scope=\"row\">Total</th>"
+      ],
+      [
+        "+",
+        "                <td>{totals?.pieces ?? \"—\"}</td>"
+      ],
+      [
+        "+",
+        "                <td>{totals?.bundles ?? \"—\"}</td>"
+      ],
+      [
+        "+",
+        "                <td>{totals?.weight ?? \"—\"}</td>"
+      ],
+      [
+        "+",
+        "              </tr>"
+      ],
+      [
+        "+",
+        "            </tfoot>"
+      ],
+      [
+        "+",
+        "          </table>"
+      ],
+      [
+        "+",
+        "        </div>"
+      ],
+      [
+        "+",
+        "        {children}"
+      ],
+      [
+        "+",
+        "      </MDBox>"
+      ],
+      [
+        "+",
+        "    </Card>"
+      ],
+      [
+        " ",
+        "  );"
+      ],
+      [
+        " ",
+        "}"
+      ]
+    ]
+  ]
+}

@@ -6,6 +6,8 @@ import MDButton from "components/MDButton";
 import MDTypography from "components/MDTypography";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
+import SaveIcon from "@mui/icons-material/Save";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { MobileDatePicker } from "@mui/x-date-pickers/MobileDatePicker";
@@ -13,6 +15,7 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DefaultNavbar from "examples/Navbars/DefaultNavbar";
 import routes from "routes";
 import AgricoPlanTable from "./AgricoPlanTable";
+import AgricoRibbon, { AgricoRibbonAction } from "./AgricoRibbon";
 import { planRequest } from "./agricoPlanApi";
 import { downloadScheduleSample, readScheduleFile } from "./agricoPlanWorkbook";
 
@@ -105,7 +108,8 @@ export default function AGSM001() {
       });
       clearUpload();
       const message = `Saved ${saved.rowCount} material rows. Schedule IDs ${saved.scheduleIds.join(", ")}.`;
-      setNotice(message + (saved.mailSent ? " Dispatch email sent." : " Dispatch email could not be sent."));
+      const mailNotice = saved.mailSent ? "Dispatch email sent." : "Dispatch email could not be sent.";
+      setNotice([message, mailNotice, !saved.mailSent && saved.mailMessage].filter(Boolean).join(" "));
     } catch (error) {
       setError(error.message);
     } finally {
@@ -125,32 +129,40 @@ export default function AGSM001() {
   return (
     <DashboardLayout>
       <DefaultNavbar routes={routes} module="Planning & Scheduling" page="Plan Upload" />
-      <MDBox pt={9} pb={3}>
+      <MDBox pt={10} pb={3}>
         <Card>
-          <MDBox p={3}>
-            {error && <MDTypography role="alert" variant="body2" color="error" mb={2}>{error}</MDTypography>}
+          <AgricoRibbon title="Filters">
+            <AgricoRibbonAction title="Clear Upload" disabled={busy || !fileName} onClick={clearUpload}>
+              <ClearAllIcon />
+            </AgricoRibbonAction>
+            <AgricoRibbonAction title="Save" onClick={saveSchedule} disabled={busy || !access?.canWrite || !upload.rowCount}>
+              <SaveIcon />
+            </AgricoRibbonAction>
+          </AgricoRibbon>
+          <MDBox px={2} py={1.5}>
+            {error && <MDTypography role="alert" variant="body2" color="error" mb={1}>{error}</MDTypography>}
             {busy && !access && <MDTypography variant="body2">Loading schedule defaults…</MDTypography>}
             {access && (
               <>
-                <Grid container spacing={2} alignItems="center" mb={2}>
-                  <Grid item xs={12} md={3}>
+                <Grid container spacing={1.5} alignItems="center" mb={1}>
+                  <Grid item xs={12} sm={4} md={3}>
                     <TextField label="Plant" value={access.plant.label} size="small" fullWidth
                       InputProps={{ readOnly: true }} />
                   </Grid>
-                  <Grid item xs={12} sm={6} md={3}>
+                  <Grid item xs={7} sm={5} md={2.5}>
                     <LocalizationProvider dateAdapter={AdapterDateFns}>
                       <MobileDatePicker label="Schedule Date" value={scheduleDate} inputFormat="dd-MMM-yyyy"
                         disabled={busy || !access.canWrite} onChange={setScheduleDate} closeOnSelect
                         renderInput={params => <TextField {...params} id="agsm001-schedule-date" size="small" fullWidth />} />
                     </LocalizationProvider>
                   </Grid>
-                  <Grid item xs={12} sm={6} md={2}>
+                  <Grid item xs={5} sm={3} md={1.5}>
                     <TextField label="Shift" select fullWidth size="small" value={shift}
                       onChange={event => setShift(event.target.value)} disabled={busy || !access.canWrite}>
                       {shifts.map(value => <MenuItem value={value} key={value}>{value}</MenuItem>)}
                     </TextField>
                   </Grid>
-                  <Grid item xs={12}>
+                  <Grid item xs={12} md={5}>
                     <TextField label="Subject Title" value={subject} size="small" fullWidth
                       inputProps={{ maxLength: 200 }} disabled={busy || !access.canWrite}
                       onChange={event => setSubject(event.target.value)} />
@@ -173,13 +185,6 @@ export default function AGSM001() {
                     onClick={() => fileInput.current?.click()}>
                     Upload Schedule
                   </MDButton>
-                  <MDButton size="small" color="secondary" disabled={busy || !fileName} onClick={clearUpload}>
-                    Clear Upload
-                  </MDButton>
-                  <MDButton size="small" color="success" disabled={busy || !access.canWrite || !upload.rowCount}
-                    onClick={saveSchedule}>
-                    Save
-                  </MDButton>
                   <MDTypography role="status" variant="caption">
                     {busy ? "Processing…" : notice} {fileName && `(${fileName})`}
                   </MDTypography>
@@ -189,12 +194,9 @@ export default function AGSM001() {
           </MDBox>
         </Card>
         {upload.blocks.map((block, index) => (
-          <MDBox mt={2} key={index}>
-            <Card>
-              <MDBox p={2}>
-                <AgricoPlanTable heading={block.heading} rows={block.rows} />
-              </MDBox>
-            </Card>
+          <MDBox mt={5} key={index}>
+            <AgricoPlanTable title="Dispatch Preview" heading={block.heading} rows={block.rows}
+              fileName={`AGSM001_Dispatch_${index + 1}.xlsx`} onError={setError} disabled={busy} />
           </MDBox>
         ))}
       </MDBox>

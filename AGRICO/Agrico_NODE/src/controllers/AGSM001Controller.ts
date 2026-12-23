@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import AGSM001 from "../models/AGSM001Model";
 import { getDispatchSubject, sendDispatchMail } from "../utils/agricoDispatchMail";
+import { agricoErrorMessage } from "../utils/agricoErrorMessage";
 import { parseScheduleUpload, PlanError } from "../utils/agricoPlan";
 
 export async function defaults(req: Request, res: Response) {
@@ -10,7 +11,7 @@ export async function defaults(req: Request, res: Response) {
     return res.status(200).json({ ...filters, plant, canWrite });
   } catch (error) {
     console.error("AGSM001 defaults", error);
-    return res.status(500).json({ message: "Unable to load the Agrico schedule date and shift." });
+    return res.status(500).json({ message: agricoErrorMessage(error, "Unable to load the Agrico schedule date and shift.") });
   }
 }
 
@@ -22,17 +23,19 @@ export async function save(req: Request, res: Response) {
 
     // Send only after Oracle commits. A mail failure must not prompt a duplicate upload.
     let mailSent = true;
+    let mailMessage: string | undefined;
     try {
       await sendDispatchMail(subject, upload.blocks);
     } catch (error) {
       console.error("AGSM001 dispatch email", error);
       mailSent = false;
+      mailMessage = agricoErrorMessage(error, "") || undefined;
     }
 
-    return res.status(201).json({ ...result, mailSent });
+    return res.status(201).json({ ...result, mailSent, mailMessage });
   } catch (error) {
-    if (error instanceof PlanError) return res.status(error.status).json({ message: error.message });
-    console.error("AGSM001 save", error);
-    return res.status(500).json({ message: "Unable to save the schedule. Check Plan Confirmation before retrying." });
+    const status = error instanceof PlanError ? error.status : 500;
+    if (status === 500) console.error("AGSM001 save", error);
+    return res.status(status).json({ message: agricoErrorMessage(error, "Unable to save the schedule.") });
   }
 }

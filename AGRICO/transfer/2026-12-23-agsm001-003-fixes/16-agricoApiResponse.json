@@ -1,0 +1,3 @@
+{
+  "content": "// axiosAPI resolves failed HTTP requests with { error } instead of rejecting them.\nexport function readAgricoResponse(response, fallback) {\n  if (response?.error) {\n    const body = response.error.response?.data;\n    const message = body?.message ?? body?.error;\n    throw new Error(typeof message === \"string\" && message.trim() ? message : fallback);\n  }\n  if (!response?.data || typeof response.data !== \"object\") throw new Error(fallback);\n  return response.data;\n}\n"
+}

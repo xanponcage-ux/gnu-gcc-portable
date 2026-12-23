@@ -4,7 +4,6 @@ import {
   agricoPlant,
   planHeadingLimit,
   ScheduleUpload,
-  withPlanTransaction,
 } from "../utils/agricoPlan";
 
 export async function getScheduleDefaults() {
@@ -18,14 +17,14 @@ export async function getScheduleDefaults() {
 }
 
 export function saveSchedule(upload: ScheduleUpload, userId: string) {
-  return withPlanTransaction(async connection => {
+  return query.withTransaction(async connection => {
     const scheduleIds: string[] = [];
     const rows = [];
     for (const block of upload.blocks) {
-      const result = await connection.execute<[string]>(
+      const result = await query.executeQuery<[string]>(
         "SELECT TO_CHAR(SCH_SEQ.NEXTVAL, 'TM9') FROM DUAL",
         {},
-        { outFormat: oracledb.OUT_FORMAT_ARRAY, autoCommit: false }
+        { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
       );
       const scheduleId = result.rows?.[0]?.[0];
       if (!scheduleId) throw new Error("Schedule sequence returned no ID.");
@@ -47,7 +46,7 @@ export function saveSchedule(upload: ScheduleUpload, userId: string) {
       }
     }
 
-    const inserted = await connection.executeMany(
+    const inserted = await query.executeMany(
       `INSERT INTO V_SCHEDULE_AG (
          TSA_CD_PLANT, TSA_SCH_DT, TSA_SHIFT, TSA_SCH_ID, TSA_NO_MATNR,
          TSA_MATNR_DESC, TSA_SEQ, TSA_WT_PP, TSA_BUNDLE_SIZE, TSA_SCH_QNTY,
@@ -63,7 +62,7 @@ export function saveSchedule(upload: ScheduleUpload, userId: string) {
        )`,
       rows,
       {
-        autoCommit: false,
+        connection,
         bindDefs: {
           plant: { type: oracledb.STRING, maxSize: 4 },
           scheduleDate: { type: oracledb.STRING, maxSize: 10 },

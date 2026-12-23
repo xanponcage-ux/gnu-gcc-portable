@@ -5,6 +5,9 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
+import DeleteIcon from "@mui/icons-material/Delete";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import SaveIcon from "@mui/icons-material/Save";
 import MDBox from "components/MDBox";
 import MDButton from "components/MDButton";
 import MDTypography from "components/MDTypography";
@@ -12,6 +15,7 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DefaultNavbar from "examples/Navbars/DefaultNavbar";
 import routes from "routes";
 import AgricoPlanTable from "./AgricoPlanTable";
+import AgricoRibbon, { AgricoRibbonAction } from "./AgricoRibbon";
 import { planRequest } from "./agricoPlanApi";
 import { planTotals } from "./agricoPlanTotals";
 
@@ -19,7 +23,7 @@ export default function AGSM002() {
   const [planList, setPlanList] = useState(null);
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [rejecting, setRejecting] = useState(null);
   const processing = useRef(false);
 
@@ -28,7 +32,7 @@ export default function AGSM002() {
     planRequest("agsm002", "pending").then(data => {
       if (active) setPlanList(data);
     }).catch(error => {
-      if (active) setError(error.message);
+      if (active) setError({ message: error.message });
     }).finally(() => {
       if (active) setBusy(false);
     });
@@ -39,11 +43,11 @@ export default function AGSM002() {
     if (busy || processing.current) return;
     setBusy(true);
     setNotice("");
-    setError("");
+    setError(null);
     try {
       setPlanList(await planRequest("agsm002", "pending"));
     } catch (error) {
-      setError(error.message);
+      setError({ message: error.message });
     } finally {
       setBusy(false);
     }
@@ -73,7 +77,7 @@ export default function AGSM002() {
     processing.current = true;
     setBusy(true);
     setNotice("");
-    setError("");
+    setError(null);
     setRejecting(null);
     try {
       const body = { scheduleId: plan.scheduleId };
@@ -91,7 +95,7 @@ export default function AGSM002() {
         ? `Schedule ${plan.scheduleId} confirmed (${result.rowCount} rows). Transaction ${result.transactionNo}.`
         : `Schedule ${plan.scheduleId} rejected (${result.rowCount} rows).`);
     } catch (error) {
-      setError(error.message);
+      setError({ message: error.message, scheduleId: plan.scheduleId });
     } finally {
       processing.current = false;
       setBusy(false);
@@ -101,15 +105,20 @@ export default function AGSM002() {
   return (
     <DashboardLayout>
       <DefaultNavbar routes={routes} module="Planning & Scheduling" page="Plan Confirmation" />
-      <MDBox pt={9} pb={3}>
+      <MDBox pt={10} pb={3}>
         <Card>
-          <MDBox p={2}>
+          <AgricoRibbon title="Filters">
+            <AgricoRibbonAction title="Refresh" onClick={refresh} disabled={busy}>
+              <RefreshIcon />
+            </AgricoRibbonAction>
+          </AgricoRibbon>
+          <MDBox px={2} py={1.5}>
             <div className="agrico-plan-actions">
               {planList && <MDTypography variant="body2">{planList.plant.label} · Current month</MDTypography>}
-              <MDButton size="small" color="info" onClick={refresh} disabled={busy}>Refresh</MDButton>
               <MDTypography role="status" variant="caption">{busy ? "Processing…" : notice}</MDTypography>
             </div>
-            {error && <MDTypography role="alert" variant="body2" color="error" mt={1}>{error}</MDTypography>}
+            {error && !error.scheduleId &&
+              <MDTypography role="alert" variant="body2" color="error" mt={1}>{error.message}</MDTypography>}
             {!busy && planList?.plans.length === 0 &&
               <MDTypography variant="body2" mt={1}>No plans are waiting for confirmation this month.</MDTypography>}
           </MDBox>
@@ -117,27 +126,28 @@ export default function AGSM002() {
         {planList?.plans.map(plan => {
           const invalid = plan.rows.find(row => row.error);
           return (
-            <MDBox key={plan.scheduleId} mt={2}>
-              <Card>
-                <MDBox p={2}>
-                  <MDBox display="flex" alignItems="center" justifyContent="space-between" gap={1} mb={1} flexWrap="wrap">
-                    <MDTypography variant="caption">
-                      Schedule {plan.scheduleId} · {plan.scheduleDate} · Shift {plan.shift}
-                    </MDTypography>
-                    {planList.canWrite && <div className="agrico-plan-actions">
-                      <MDButton size="small" color="success" disabled={busy || Boolean(invalid)}
-                        onClick={() => processPlan(plan, "save")}>Save</MDButton>
-                      <MDButton size="small" color="error" disabled={busy}
-                        onClick={() => setRejecting(plan)}>Delete</MDButton>
-                    </div>}
-                  </MDBox>
-                  <AgricoPlanTable heading={plan.heading} rows={plan.rows} disabled={busy}
-                    onEdit={planList.canWrite ? (seq, field, value) => editRow(plan.scheduleId, seq, field, value) : null} />
-                  {invalid && <MDTypography color="error" role="alert" variant="caption">
-                    Row {invalid.seq}. {invalid.error}
-                  </MDTypography>}
-                </MDBox>
-              </Card>
+            <MDBox key={plan.scheduleId} mt={5}>
+              <AgricoPlanTable
+                title={`Schedule ${plan.scheduleId} · ${plan.scheduleDate} · Shift ${plan.shift}`}
+                heading={plan.heading} rows={plan.rows} disabled={busy}
+                fileName={`AGSM002_Schedule_${plan.scheduleId}.xlsx`}
+                onError={message => setError({ message, scheduleId: plan.scheduleId })}
+                onEdit={planList.canWrite ? (seq, field, value) => editRow(plan.scheduleId, seq, field, value) : null}
+                actions={planList.canWrite && (
+                  <>
+                    <AgricoRibbonAction title="Save" disabled={busy || Boolean(invalid)}
+                      onClick={() => processPlan(plan, "save")}><SaveIcon /></AgricoRibbonAction>
+                    <AgricoRibbonAction title="Delete" disabled={busy}
+                      onClick={() => setRejecting(plan)}><DeleteIcon /></AgricoRibbonAction>
+                  </>
+                )}
+              >
+                {error?.scheduleId === plan.scheduleId &&
+                  <MDTypography color="error" role="alert" variant="body2" mt={1}>{error.message}</MDTypography>}
+                {invalid && <MDTypography color="error" role="alert" variant="caption">
+                  Row {invalid.seq}. {invalid.error}
+                </MDTypography>}
+              </AgricoPlanTable>
             </MDBox>
           );
         })}

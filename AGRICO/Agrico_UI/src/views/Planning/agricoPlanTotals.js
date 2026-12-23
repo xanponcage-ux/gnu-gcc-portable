@@ -18,3 +18,12 @@ export const planColumns = [
   "Mat. No.", "Material Description", "Wt. P/P", "Bundle Size", "QTY.",
   "TOTAL BUNDLE", "TOTAL WEIGHT IN KG",
 ];
+
+export function planTableTotals(rows) {
+  if (rows.some(row => row.totalBundles == null || row.totalWeight == null)) return null;
+  return rows.reduce((totals, row) => ({
+    pieces: totals.pieces + (Number(row.quantity) || 0),
+    bundles: totals.bundles + row.totalBundles,
+    weight: totals.weight + row.totalWeight,
+  }), { pieces: 0, bundles: 0, weight: 0 });
+}

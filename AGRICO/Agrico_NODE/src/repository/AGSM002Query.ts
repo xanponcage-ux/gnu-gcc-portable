@@ -6,7 +6,6 @@ import {
   calculateTotals,
   PlanError,
   PlanMaterial,
-  withPlanTransaction,
 } from "../utils/agricoPlan";
 
 export interface PlanEdit {
@@ -59,14 +58,14 @@ export async function getPendingPlans(): Promise<PendingPlan[]> {
 }
 
 async function lockPlan(connection: oracledb.Connection, scheduleId: string) {
-  const result = await connection.execute<[number, number, string]>(
+  const result = await query.executeQuery<[number, number, string]>(
     `SELECT TSA_SEQ, TSA_WT_PP, TSA_CD_STATUS
        FROM V_SCHEDULE_AG
       WHERE ${planKey} AND ${currentMonth}
       ORDER BY TSA_SEQ
       FOR UPDATE NOWAIT`,
     { plant: agricoPlant, scheduleId },
-    { outFormat: oracledb.OUT_FORMAT_ARRAY, autoCommit: false }
+    { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
   );
   const rows = result.rows || [];
   const sequences = new Set(rows.map(row => row[0]));
@@ -77,14 +76,14 @@ async function lockPlan(connection: oracledb.Connection, scheduleId: string) {
 }
 
 export function rejectPlan(scheduleId: string, userId: string) {
-  return withPlanTransaction(async connection => {
+  return query.withTransaction(async connection => {
     const rows = await lockPlan(connection, scheduleId);
-    const result = await connection.execute(
+    const result = await query.executeQuery(
       `UPDATE V_SCHEDULE_AG
           SET TSA_CD_STATUS = 'RJ', TSA_UPD_DT = SYSDATE, TSA_UPD_BY = :userId
         WHERE ${planKey} AND TSA_CD_STATUS = 'WC' AND ${currentMonth}`,
       { plant: agricoPlant, scheduleId, userId },
-      { autoCommit: false }
+      { connection }
     );
     if (result.rowsAffected !== rows.length) throw new PlanError("The plan changed. Refresh the list.", 409);
     return { rowCount: rows.length };
@@ -92,7 +91,7 @@ export function rejectPlan(scheduleId: string, userId: string) {
 }
 
 export function confirmPlan(scheduleId: string, edits: PlanEdit[], userId: string) {
-  return withPlanTransaction(async connection => {
+  return query.withTransaction(async connection => {
     const rows = await lockPlan(connection, scheduleId);
     const editsBySeq = new Map(edits.map(edit => [edit.seq, edit]));
     if (rows.length !== edits.length || rows.some(row => !editsBySeq.has(row[0]))) {
@@ -124,7 +123,7 @@ export function confirmPlan(scheduleId: string, edits: PlanEdit[], userId: strin
     };
 
     // These two Oracle objects are the agreed sample integration points.
-    const staged = await connection.executeMany(
+    const staged = await query.executeMany(
       `INSERT INTO V_SCHEDULE_TEMP_AG (
          TST_TRANS_NO, TST_CD_PLANT, TST_SCH_ID, TST_SEQ, TST_USER_ID,
          TST_BUNDLE_SIZE, TST_SCH_QNTY, TST_TOT_BUNDLE, TST_TOT_QNTY
@@ -133,11 +132,11 @@ export function confirmPlan(scheduleId: string, edits: PlanEdit[], userId: strin
          :bundleSize, :quantity, :totalBundles, :totalWeight
        )`,
       finalRows.map(row => ({ ...row, transactionNo })),
-      { autoCommit: false, bindDefs: { ...bindDefs, transactionNo: { type: oracledb.STRING, maxSize: 10 } } }
+      { connection, bindDefs: { ...bindDefs, transactionNo: { type: oracledb.STRING, maxSize: 10 } } }
     );
     if (staged.rowsAffected !== finalRows.length) throw new Error("Staged row count did not match the plan.");
 
-    const procedure = await connection.execute(
+    const procedure = await query.executeQuery(
       `BEGIN
          AGRIDBA.P_AGR_PLAN_CONFIRM(:userId, :transactionNo, TO_NUMBER(:scheduleId), :KA_OUT_FLAG);
        END;`,
@@ -145,16 +144,16 @@ export function confirmPlan(scheduleId: string, edits: PlanEdit[], userId: strin
         userId, transactionNo, scheduleId,
         KA_OUT_FLAG: { type: oracledb.STRING, dir: oracledb.BIND_OUT, maxSize: 500 },
       },
-      { autoCommit: false }
+      { connection }
     );
     const out = procedure.outBinds as { KA_OUT_FLAG?: string } | undefined;
     const flag = out?.KA_OUT_FLAG?.trim() || "";
     if (flag !== "Y" && !flag.startsWith("Y-")) {
-      const message = flag.startsWith("N-") && flag.slice(2).trim();
-      throw new PlanError(message || "The Oracle procedure did not confirm the plan.", 422);
+      const message = flag.startsWith("N-") ? flag.slice(2).trim() : flag;
+      throw new PlanError(message && message !== "N" ? message : "The Oracle procedure did not confirm the plan.", 422);
     }
 
-    const result = await connection.executeMany(
+    const result = await query.executeMany(
       `UPDATE V_SCHEDULE_AG
           SET TSA_CD_STATUS = 'CN', TSA_SCH_APPR_DT = SYSDATE, TSA_SCH_APPR_BY = :userId,
               TSA_FINAL_BUNDLE_SIZE = :bundleSize, TSA_FINAL_SCH_QNTY = :quantity,
@@ -162,16 +161,16 @@ export function confirmPlan(scheduleId: string, edits: PlanEdit[], userId: strin
               TSA_UPD_DT = SYSDATE, TSA_UPD_BY = :userId
         WHERE ${planKey} AND TSA_SEQ = :seq AND TSA_CD_STATUS = 'WC'`,
       finalRows,
-      { autoCommit: false, bindDefs }
+      { connection, bindDefs }
     );
     if (result.rowsAffected !== finalRows.length) throw new PlanError("The plan changed. Refresh the list.", 409);
 
-    await connection.execute(
+    await query.executeQuery(
       `DELETE FROM V_SCHEDULE_TEMP_AG
         WHERE TST_TRANS_NO = :transactionNo AND TST_CD_PLANT = :plant
           AND TST_SCH_ID = TO_NUMBER(:scheduleId) AND TST_USER_ID = :userId`,
       { transactionNo, plant: agricoPlant, scheduleId, userId },
-      { autoCommit: false }
+      { connection }
     );
 
     return { rowCount: finalRows.length, transactionNo };
