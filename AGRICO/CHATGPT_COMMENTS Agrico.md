@@ -23,212 +23,66 @@ Prompt:
 
 We are starting a new project AGRINXT for agrico plant (4603).
 Implement following:
-1.in screen AGSM003 , ensure the screen and backend is as follows:
+1.in screen AGSM003 ,implement following corrections the table has unnecessary fields , we will remove all fields which have only null as value in the below data  in column definition and also dont give the usi visible name of the field same as the db field name , like for EIC_UOM just give UOM for EIC_PAR_COIL_NO give Parent Batch etc. , also in ui table all the date fields have value appearing like 2026-04-01T18:30:00.000Z so fix that , also for decimal values round them properly (for weight round to 3 and for dimension round to 2 )  use reference of LDP, and move all the EIC_MS_.. (mass fields to just after status  ) and same for dimension fields  : (remember to fix the date and decimal fields in other screens also in future where clear if in doubt ask)
 
-Screen Filter:
+V_INPUT_COIL:
+EIC_ID_COIL	EIC_CD_CURR_PROC	EIC_CD_NEXT_PROC	EIC_CD_PREV_PROC	EIC_CD_QLTY_ACTL	EIC_CD_QLTY_AIM	EIC_CD_STATUS	EIC_CD_YRD	EIC_TS_CREATION	EIC_FL_HOLD	EIC_FL_REPROC_REQD	EIC_FL_SLEEVE	EIC_IDIA	EIC_NO_CAST	EIC_ID_LOC_X	EIC_ID_LOC_Y	EIC_ID_POS	EIC_LENGTH	EIC_MS_GROSS_ACTL	EIC_MS_GROSS_CAL	EIC_MS_PIECE_ACTL	EIC_MS_PIECE_CAL	EIC_ODIA	EIC_CD_PROD	EIC_SEC1	EIC_SEC2	EIC_ID_ORDER	EIC_ID_ORDER_ITEM	EIC_CD_RSN_SCRAP	EIC_DT_SCRAP	EIC_ID_OP_SCRAP	EIC_CD_SHIFT	EIC_FL_INSP_REQD	EIC_ID_PAR_COIL_NO	EIC_ID_FIRST_PAR	EIC_DT_DECSN	EIC_ID_OP_DECSN	EIC_CD_SHIFT_DECSN	EIC_CD_ST_ACTL	EIC_DT_LOADING	EIC_DT_PIECE_UPD	EIC_MS_SCRAP	EIC_SOURCE	EIC_PASSED_PROC	EIC_TS_COIL_CREATE	EIC_TS_REC_CREATE	EIC_SHAPE_GRADE	EIC_SURFACE_GRADE	EIC_MS_SLEEVE	EIC_ARCHIVAL_IND	EIC_OIL_TYPE	EIC_TDC_AIM	EIC_TDC_ACTL	EIC_CD_EPA	EIC_NO_INVOICE	EIC_WO_NO	EIC_ITEM_NO	EIC_NO_MATNR	EIC_DT_INVOICE	EIC_NO_DELIVERY	EIC_BASIC_VALUE	EIC_BASIC_EX_DUTY	EIC_REMARKS	EIC_IND_MATRL_RECV	EIC_MK_CUSTOMER	EIC_CD_PLANT	EIC_CD_EDGE	EIC_RECV_STATUS	EIC_SOURCE_PLANT	EIC_DELV_ITEM	EIC_PROG_ID	EIC_MARK_CUST	EIC_SOURCE_STOR_LOC	EIC_SOURCE_PGM	EIC_ERROR_CD	EIC_PI_STATUS	EIC_PICK_TIMESTAMP	EIC_ACK_TIMESTAMP	EIC_POST_TIMESTAMP	EIC_PI_IB_MESSAGE_ID	EIC_PI_OB_MESSAGE_ID	EIC_PI_SOURCE_PGM	EIC_TRANSITION_SLAB	EIC_MOTHER_MILL_PLANT	EIC_UPD_ID	EIC_UPD_DATE	EIC_UOM
 
-Plant , Invoice Dt , Invoice No , Delivary no , Coil ID
+G96846	V	 	 	1061	1061	VA		23-12-2026 15:35:43	N	N	 	0					0	16.611	16.611	16.611	16.611	0	204	130	130						 	 	G96846	G96846				1						23-12-2026 15:35:43	23-12-2026 15:35:43			0			 	 	4603	1215306672	 	0	000000000001261315	03-04-2026	0910643558	0	0				025			025	900001	A1AEB002	0	R001	A1AEB002								A1AEB002					TO
+G96437	V	 	 	1062	1062	VA		23-12-2026 11:45:57	N	N	 	0					0	4.734	4.734	4.734	4.734	0	204	130	130						 	 	G96437	G96437				1						23-12-2026 11:45:57	23-12-2026 11:45:57			0			 	 	4603	1215305251	 	0	000000000001262541	02-04-2026	0910632623	0	0				025			025	900003	A1AEB002	0	R001	A1AEB002								A1AEB002					TO
+G02258	V	 	 	1062	1062	VA		22-12-2026 16:12:46	N	N	 	0					0	40.45	40.45	40.45	40.45	0	204	130	130						 	 	G02258	G02258				1						22-12-2026 16:12:46	22-12-2026 16:12:46			0			 	 	4603	1215409383	 	0	000000000001262541	25-08-2026	0911610012	0	0				025			025	900001	A1AEB002	0	R001	A1AEB002								A1AEB002					TO
+M02202	V	 	 	1038	1038	VA		22-12-2026 16:12:46	N	N	 	0					0	76.5	76.5	76.5	76.5	0	204	130	130						 	 	M02202	M02202				1						22-12-2026 16:12:46	22-12-2026 16:12:46			0			 	 	4603	1215409382	 	0	000000000001212068	25-08-2026	0911610011	0	0				025			025	900001	A1AEB002	0	R001	A1AEB002								A1AEB002					TO
+G96425	V	 	 	1062	1062	VA		23-12-2026 11:43:31	N	N	 	0					0	28.403	28.403	28.403	28.403	0	204	130	130						 	 	G96425	G96425				1						23-12-2026 11:43:31	23-12-2026 11:43:31			0			 	 	4603	1215305251	 	0	000000000001262541	02-04-2026	0910632623	0	0				025			025	900002	A1AEB002	0	R001	A1AEB002								A1AEB002					TO
+G96810	V	 	 	1061	1061	VA		23-12-2026 11:43:31	N	N	 	0					0	1.183	1.183	1.183	1.183	0	204	130	130						 	 	G96810	G96810				1						23-12-2026 11:43:31	23-12-2026 11:43:31			0			 	 	4603	1215305251	 	0	000000000001261315	02-04-2026	0910632623	0	0				025			025	900001	A1AEB002	0	R001	A1AEB002								A1AEB002					TO
 
+V_INPUT_COIL_INT_AG:
+EIC_ID_MESSAGE	EIC_READ_FLAG	EIC_SOURCE_ID	EIC_ID_COIL	EIC_CD_CURR_PROC	EIC_CD_NEXT_PROC	EIC_CD_PREV_PROC	EIC_CD_QLTY_ACTL	EIC_CD_QLTY_AIM	EIC_CD_STATUS	EIC_CD_YRD	EIC_TS_CREATION	EIC_FL_HOLD	EIC_FL_REPROC_REQD	EIC_FL_SLEEVE	EIC_IDIA	EIC_NO_CAST	EIC_ID_LOC_X	EIC_ID_LOC_Y	EIC_ID_POS	EIC_LENGTH	EIC_MS_GROSS_ACTL	EIC_MS_GROSS_CAL	EIC_MS_PIECE_ACTL	EIC_MS_PIECE_CAL	EIC_ODIA	EIC_CD_PROD	EIC_SEC1	EIC_SEC2	EIC_ID_ORDER	EIC_ID_ORDER_ITEM	EIC_CD_RSN_SCRAP	EIC_DT_SCRAP	EIC_ID_OP_SCRAP	EIC_CD_SHIFT	EIC_FL_INSP_REQD	EIC_ID_PAR_COIL_NO	EIC_ID_FIRST_PAR	EIC_DT_DECSN	EIC_ID_OP_DECSN	EIC_CD_SHIFT_DECSN	EIC_CD_ST_ACTL	EIC_DT_LOADING	EIC_DT_PIECE_UPD	EIC_MS_SCRAP	EIC_SOURCE	EIC_PASSED_PROC	EIC_TS_COIL_CREATE	EIC_TS_REC_CREATE	EIC_SHAPE_GRADE	EIC_SURFACE_GRADE	EIC_MS_SLEEVE	EIC_ARCHIVAL_IND	EIC_OIL_TYPE	EIC_TDC_AIM	EIC_TDC_ACTL	EIC_CD_EPA	EIC_NO_INVOICE	EIC_WO_NO	EIC_ITEM_NO	EIC_NO_MATNR	EIC_DT_INVOICE	EIC_NO_DELIVERY	EIC_BASIC_VALUE	EIC_BASIC_EX_DUTY	EIC_REMARKS	EIC_IND_MATRL_RECV	EIC_MK_CUSTOMER	EIC_CD_PLANT	EIC_CD_EDGE	EIC_RECV_STATUS	EIC_SOURCE_PLANT	EIC_DELV_ITEM	EIC_PROG_ID	EIC_MARK_CUST	EIC_SOURCE_STOR_LOC	EIC_SOURCE_PGM	EIC_ERROR_CD	EIC_PI_STATUS	EIC_PICK_TIMESTAMP	EIC_ACK_TIMESTAMP	EIC_POST_TIMESTAMP	EIC_PI_IB_MESSAGE_ID	EIC_PI_OB_MESSAGE_ID	EIC_PI_SOURCE_PGM	EIC_TRANSITION_SLAB	EIC_UOM
 
-Screen Display:
-
-· Show the data from table - V_INPUT_COIL_INT_AG
-
-
-Query would be
-
-SELECT * FROM V_INPUT_COIL_INT_AG
-
-WHERE EIC_READ_FLAG='N'
-
-ORDER BY EIC_DT_INVOICE , EIC_ID_MESSAGE
-
-
-· Invoice no Input is mandatory
-
-· Function should be like , display all data from query. If user double clicks on the invoice no field from display , that particular invoice no should get set in “Invoice No” filter condition and fetch query of table should run again with this filter.
-
-· User will select the record and press save button -> genrate a random 10 digit transaction number for this selected lot save .
-
-· Data should get inserted in temp table- V_RM_RECV_TEMP_AG and on successful insertion call procedure - AGRIDBA.A1AEB002
-->(CREATE OR REPLACE PROCEDURE AGRIDBA.A1AEB002(ls_user varchar2, ls_trn_no varchar2, LS_OUT_FLAG OUT VARCHAR2 ) AS)
-· On successful , message should get displayed in screen
-
-· From this screen , intransit and received coils data should get displayed
-V_RM_RECV_TEMP_AG (AGRIDBA.T_RM_RECV_TEMP_AG )
-Column Name	ID	Pk	Null?	Data Type	Default	Histogram	Encryption Alg	Salt
-
-CRT_ID_MESSAGE	1		Y	VARCHAR2 (30 Byte)		No
-CRT_ID_COIL	2		Y	VARCHAR2 (10 Byte)		No
-CRT_INV_NO	3		Y	VARCHAR2 (10 Byte)		No
-CRT_DELV_NO	4		Y	VARCHAR2 (10 Byte)		No
-CRT_USER_ID	5		Y	VARCHAR2 (10 Byte)		No
-CRT_TRANS_NO	6		Y	VARCHAR2 (10 Byte)		No
+2026-12-07-11.24.46.999999	N	A1AEB001	M02202	V	 	 	1038	1038	VA		07-12-2026 11:24:46	N	N	 	0					0	38.5	38.5	38.5	38.5	0	204	130	130						 	 	M02202	M02202				1						07-12-2026 11:24:46	07-12-2026 11:24:46			0			 	 	4603	1215409382	 	0	000000000001212068	25-08-2026	0911610011	0	0				025			025	900001		0	R001											TO
+2026-12-07-11.24.47.100000	N	A1AEB001	G02258	V	 	 	1062	1062	VA		07-12-2026 11:24:47	N	N	 	0					0	40.45	40.45	40.45	40.45	0	204	130	130						 	 	G02258	G02258				1						07-12-2026 11:24:47	07-12-2026 11:24:47			0			 	 	4603	1215409383	 	0	000000000001262541	25-08-2026	0911610012	0	0				025			025	900001		0	R001											TO
+2026-12-07-11.24.48.100001	N	A1AEB001	M02202	V	 	 	1038	1038	VA		07-12-2026 11:24:48	N	N	 	0					0	38	38	38	38	0	204	130	130						 	 	M02202	M02202				1						07-12-2026 11:24:48	07-12-2026 11:24:48			0			 	 	4603	1215409384	 	0	000000000001212068	25-08-2026	0911610013	0	0				025			025	900001		0	R001											TO
+2026-12-07-11.24.49.100002	N	A1AEB001	M02202	V	 	 	1038	1038	VA		07-12-2026 11:24:49	N	N	 	0					0	20.1	20.1	20.1	20.1	0	204	130	130						 	 	M02202	M02202				1						07-12-2026 11:24:49	07-12-2026 11:24:49			0			 	 	4603	1215409385	 	0	000000000001212068	25-08-2026	0911610015	0	0				025			025	900001		0	R001											TO
+2026-12-07-11.24.51.100003	N	A1AEB001	G02258	V	 	 	1062	1062	VA		07-12-2026 11:24:51	N	N	 	0					0	21.2	21.2	21.2	21.2	0	204	130	130						 	 	G02258	G02258				1						07-12-2026 11:24:51	07-12-2026 11:24:51			0			 	 	4603	1215409385	 	0	000000000001262541	25-08-2026	0911610015	0	0				025			025	900002		0	R001											TO
+2026-12-07-11.24.52.100004	N	A1AEB001	G02258	V	 	 	1062	1062	VA		07-12-2026 11:24:52	N	N	 	0					0	39.45	39.45	39.45	39.45	0	204	130	130						 	 	G02258	G02258				1						07-12-2026 11:24:52	07-12-2026 11:24:52			0			 	 	4603	1215409386	 	0	000000000001262541	25-08-2026	0911610016	0	0				025			025	900001		0	R001											TO
+2026-12-07-11.24.53.100005	N	A1AEB001	M02202	V	 	 	1038	1038	VA		07-12-2026 11:24:53	N	N	 	0					0	42.2	42.2	42.2	42.2	0	204	130	130						 	 	M02202	M02202				1						07-12-2026 11:24:53	07-12-2026 11:24:53			0			 	 	4603	1215409387	 	0	000000000001212068	25-08-2026	0911610017	0	0				025			025	900001		0	R001											TO
+2026-12-07-11.24.54.100006	N	A1AEB001	G02258	V	 	 	1062	1062	VA		07-12-2026 11:24:54	N	N	 	0					0	43.4	43.4	43.4	43.4	0	204	130	130						 	 	G02258	G02258				1						07-12-2026 11:24:54	07-12-2026 11:24:54			0			 	 	4603	1215409388	 	0	000000000001262541	25-08-2026	0911610018	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.40.100073	Y	A1AEB001	M02202	V	 	 	1038	1038	VA		04-11-2026 18:43:40	N	N	 	0					0	38.5	38.5	38.5	38.5	0	204	130	130						 	 	M02202	M02202				1						04-11-2026 18:43:40	04-11-2026 18:43:40			0			 	 	4603	1215409382	 	0	000000000001212068	25-08-2026	0911610011	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.40.100074	Y	A1AEB001	G02258	V	 	 	1062	1062	VA		04-11-2026 18:43:40	N	N	 	0					0	40.45	40.45	40.45	40.45	0	204	130	130						 	 	G02258	G02258				1						04-11-2026 18:43:40	04-11-2026 18:43:40			0			 	 	4603	1215409383	 	0	000000000001262541	25-08-2026	0911610012	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.40.100075	Y	A1AEB001	M02202	V	 	 	1038	1038	VA		04-11-2026 18:43:40	N	N	 	0					0	38	38	38	38	0	204	130	130						 	 	M02202	M02202				1						04-11-2026 18:43:40	04-11-2026 18:43:40			0			 	 	4603	1215409384	 	0	000000000001212068	25-08-2026	0911610013	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.40.100076	N	A1AEB001	M02202	V	 	 	1038	1038	VA		04-11-2026 18:43:40	N	N	 	0					0	20.1	20.1	20.1	20.1	0	204	130	130						 	 	M02202	M02202				1						04-11-2026 18:43:40	04-11-2026 18:43:40			0			 	 	4603	1215409385	 	0	000000000001212068	25-08-2026	0911610015	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.40.100077	N	A1AEB001	G02258	V	 	 	1062	1062	VA		04-11-2026 18:43:40	N	N	 	0					0	21.2	21.2	21.2	21.2	0	204	130	130						 	 	G02258	G02258				1						04-11-2026 18:43:40	04-11-2026 18:43:40			0			 	 	4603	1215409385	 	0	000000000001262541	25-08-2026	0911610015	0	0				025			025	900002		0	R001											TO
+2026-11-04-18.43.41.100078	N	A1AEB001	G02258	V	 	 	1062	1062	VA		04-11-2026 18:43:41	N	N	 	0					0	39.45	39.45	39.45	39.45	0	204	130	130						 	 	G02258	G02258				1						04-11-2026 18:43:41	04-11-2026 18:43:41			0			 	 	4603	1215409386	 	0	000000000001262541	25-08-2026	0911610016	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.41.100079	N	A1AEB001	M02202	V	 	 	1038	1038	VA		04-11-2026 18:43:41	N	N	 	0					0	42.2	42.2	42.2	42.2	0	204	130	130						 	 	M02202	M02202				1						04-11-2026 18:43:41	04-11-2026 18:43:41			0			 	 	4603	1215409387	 	0	000000000001212068	25-08-2026	0911610017	0	0				025			025	900001		0	R001											TO
+2026-11-04-18.43.41.100080	N	A1AEB001	G02258	V	 	 	1062	1062	VA		04-11-2026 18:43:41	N	N	 	0					0	43.4	43.4	43.4	43.4	0	204	130	130						 	 	G02258	G02258				1						04-11-2026 18:43:41	04-11-2026 18:43:41			0			 	 	4603	1215409388	 	0	000000000001262541	25-08-2026	0911610018	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.10.999999	N	A1AEB001	M96792	V	 	 	1038	1038	VA		14-12-2026 12:38:10	N	N	 	0					0	18.994	18.994	18.994	18.994	0	204	130	130						 	 	M96792	M96792				1						14-12-2026 12:38:10	14-12-2026 12:38:10			0			 	 	4603	1215309469	 	0	000000000001212068	08-04-2026	0910671907	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.10.100000	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:10	N	N	 	0					0	14.246	14.246	14.246	14.246	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:10	14-12-2026 12:38:10			0			 	 	4603	1215309469	 	0	000000000001212068	08-04-2026	0910671907	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.10.100001	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:10	N	N	 	0					0	34.85	34.85	34.85	34.85	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:10	14-12-2026 12:38:10			0			 	 	4603	1215309475	 	0	000000000001212068	08-04-2026	0910672042	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.10.100002	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:10	N	N	 	0					0	19.005	19.005	19.005	19.005	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:10	14-12-2026 12:38:10			0			 	 	4603	1215309814	 	0	000000000001212068	08-04-2026	0910675526	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.10.100003	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:10	N	N	 	0					0	14.255	14.255	14.255	14.255	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:10	14-12-2026 12:38:10			0			 	 	4603	1215309814	 	0	000000000001212068	08-04-2026	0910675526	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.10.100004	N	A1AEB001	M96792	V	 	 	1038	1038	VA		14-12-2026 12:38:10	N	N	 	0					0	17.388	17.388	17.388	17.388	0	204	130	130						 	 	M96792	M96792				1						14-12-2026 12:38:10	14-12-2026 12:38:10			0			 	 	4603	1215309442	 	0	000000000001212068	08-04-2026	0910671618	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.11.100005	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:11	N	N	 	0					0	25.292	25.292	25.292	25.292	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:11	14-12-2026 12:38:11			0			 	 	4603	1215309442	 	0	000000000001212068	08-04-2026	0910671618	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.11.100006	N	A1AEB001	M96410	V	 	 	1062	1062	VA		14-12-2026 12:38:11	N	N	 	0					0	42.57	42.57	42.57	42.57	0	204	130	130						 	 	M96410	M96410				1						14-12-2026 12:38:11	14-12-2026 12:38:11			0			 	 	4603	1215310284	 	0	000000000001262541	09-04-2026	0910680577	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.11.100007	Y	A1AEB001	G96846	V	 	 	1061	1061	VF		14-12-2026 12:38:11	N	N	 	0					0	16.611	16.611	16.611	16.611	0	204	130	130						 	 	G96846	G96846				1						23-12-2026 15:35:43	14-12-2026 12:38:11			0			 	 	4603	1215306672	 	0	000000000001261315	03-04-2026	0910643558	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.11.100008	N	A1AEB001	G96847	V	 	 	1062	1062	VA		14-12-2026 12:38:11	N	N	 	0					0	13.051	13.051	13.051	13.051	0	204	130	130						 	 	G96847	G96847				1						14-12-2026 12:38:11	14-12-2026 12:38:11			0			 	 	4603	1215306672	 	0	000000000001262541	03-04-2026	0910643558	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.11.100009	N	A1AEB001	G96849	V	 	 	1062	1062	VA		14-12-2026 12:38:11	N	N	 	0					0	3.558	3.558	3.558	3.558	0	204	130	130						 	 	G96849	G96849				1						14-12-2026 12:38:11	14-12-2026 12:38:11			0			 	 	4603	1215306672	 	0	000000000001262541	03-04-2026	0910643558	0	0				025			025	900003		0	R001											TO
+2026-12-14-12.38.11.100010	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:11	N	N	 	0					0	18.965	18.965	18.965	18.965	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:11	14-12-2026 12:38:11			0			 	 	4603	1215306728	 	0	000000000001212068	04-04-2026	0910643929	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.11.100011	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:11	N	N	 	0					0	15.805	15.805	15.805	15.805	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:11	14-12-2026 12:38:11			0			 	 	4603	1215306728	 	0	000000000001212068	04-04-2026	0910643929	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.12.100012	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:12	N	N	 	0					0	33.29	33.29	33.29	33.29	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:12	14-12-2026 12:38:12			0			 	 	4603	1215307393	 	0	000000000001212068	05-04-2026	0910650070	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.12.100013	N	A1AEB001	M96792	V	 	 	1038	1038	VA		14-12-2026 12:38:12	N	N	 	0					0	12.682	12.682	12.682	12.682	0	204	130	130						 	 	M96792	M96792				1						14-12-2026 12:38:12	14-12-2026 12:38:12			0			 	 	4603	1215308104	 	0	000000000001212068	06-04-2026	0910656911	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.12.100014	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:12	N	N	 	0					0	20.608	20.608	20.608	20.608	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:12	14-12-2026 12:38:12			0			 	 	4603	1215308104	 	0	000000000001212068	06-04-2026	0910656911	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.12.100015	N	A1AEB001	M96792	V	 	 	1038	1038	VA		14-12-2026 12:38:12	N	N	 	0					0	15.768	15.768	15.768	15.768	0	204	130	130						 	 	M96792	M96792				1						14-12-2026 12:38:12	14-12-2026 12:38:12			0			 	 	4603	1215307354	 	0	000000000001212068	04-04-2026	0910649634	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.13.100016	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:13	N	N	 	0					0	18.922	18.922	18.922	18.922	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:13	14-12-2026 12:38:13			0			 	 	4603	1215307354	 	0	000000000001212068	04-04-2026	0910649634	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.13.100017	N	A1AEB001	M96792	V	 	 	1038	1038	VA		14-12-2026 12:38:13	N	N	 	0					0	34.87	34.87	34.87	34.87	0	204	130	130						 	 	M96792	M96792				1						14-12-2026 12:38:13	14-12-2026 12:38:13			0			 	 	4603	1215307953	 	0	000000000001212068	05-04-2026	0910655478	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.13.100018	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:13	N	N	 	0					0	20.492	20.492	20.492	20.492	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:13	14-12-2026 12:38:13			0			 	 	4603	1215307485	 	0	000000000001212068	05-04-2026	0910650853	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.14.100019	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:14	N	N	 	0					0	22.108	22.108	22.108	22.108	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:14	14-12-2026 12:38:14			0			 	 	4603	1215307485	 	0	000000000001212068	05-04-2026	0910650853	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.14.100020	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:14	N	N	 	0					0	34.86	34.86	34.86	34.86	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:14	14-12-2026 12:38:14			0			 	 	4603	1215307334	 	0	000000000001212068	04-04-2026	0910649370	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.14.100021	N	A1AEB001	M96792	V	 	 	1038	1038	VA		14-12-2026 12:38:14	N	N	 	0					0	28.526	28.526	28.526	28.526	0	204	130	130						 	 	M96792	M96792				1						14-12-2026 12:38:14	14-12-2026 12:38:14			0			 	 	4603	1215307941	 	0	000000000001212068	05-04-2026	0910655377	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.15.100022	N	A1AEB001	M96804	V	 	 	1038	1038	VA		14-12-2026 12:38:15	N	N	 	0					0	3.169	3.169	3.169	3.169	0	204	130	130						 	 	M96804	M96804				1						14-12-2026 12:38:15	14-12-2026 12:38:15			0			 	 	4603	1215307941	 	0	000000000001212068	05-04-2026	0910655377	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.15.100023	N	A1AEB001	M96806	V	 	 	1038	1038	VA		14-12-2026 12:38:15	N	N	 	0					0	1.545	1.545	1.545	1.545	0	204	130	130						 	 	M96806	M96806				1						14-12-2026 12:38:15	14-12-2026 12:38:15			0			 	 	4603	1215307941	 	0	000000000001212068	05-04-2026	0910655377	0	0				025			025	900003		0	R001											TO
+2026-12-14-12.38.16.100024	N	A1AEB001	M96410	V	 	 	1062	1062	VA		14-12-2026 12:38:16	N	N	 	0					0	33.15	33.15	33.15	33.15	0	204	130	130						 	 	M96410	M96410				1						14-12-2026 12:38:16	14-12-2026 12:38:16			0			 	 	4603	1215308784	 	0	000000000001262541	07-04-2026	0910663436	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.16.100025	N	A1AEB001	M96410	V	 	 	1062	1062	VA		14-12-2026 12:38:16	N	N	 	0					0	42.53	42.53	42.53	42.53	0	204	130	130						 	 	M96410	M96410				1						14-12-2026 12:38:16	14-12-2026 12:38:16			0			 	 	4603	1215308788	 	0	000000000001262541	07-04-2026	0910663470	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.16.100026	N	A1AEB001	M96410	V	 	 	1062	1062	VA		14-12-2026 12:38:16	N	N	 	0					0	33.07	33.07	33.07	33.07	0	204	130	130						 	 	M96410	M96410				1						14-12-2026 12:38:16	14-12-2026 12:38:16			0			 	 	4603	1215308789	 	0	000000000001262541	07-04-2026	0910663483	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.16.100027	Y	A1AEB001	G96810	V	 	 	1061	1061	VF		14-12-2026 12:38:16	N	N	 	0					0	1.183	1.183	1.183	1.183	0	204	130	130						 	 	G96810	G96810				1						23-12-2026 11:43:31	14-12-2026 12:38:16			0			 	 	4603	1215305251	 	0	000000000001261315	02-04-2026	0910632623	0	0				025			025	900001		0	R001											TO
+2026-12-14-12.38.16.100028	Y	A1AEB001	G96425	V	 	 	1062	1062	VF		14-12-2026 12:38:16	N	N	 	0					0	28.403	28.403	28.403	28.403	0	204	130	130						 	 	G96425	G96425				1						23-12-2026 11:43:31	14-12-2026 12:38:16			0			 	 	4603	1215305251	 	0	000000000001262541	02-04-2026	0910632623	0	0				025			025	900002		0	R001											TO
+2026-12-14-12.38.17.100029	Y	A1AEB001	G96437	V	 	 	1062	1062	VF		14-12-2026 12:38:17	N	N	 	0					0	4.734	4.734	4.734	4.734	0	204	130	130						 	 	G96437	G96437				1						23-12-2026 11:45:57	14-12-2026 12:38:17			0			 	 	4603	1215305251	 	0	000000000001262541	02-04-2026	0910632623	0	0				025			025	900003		0	R001											TO
 ```
-
-
-## 2026-12-08 — AGSM003 invoice-lot receiving
-
-Implemented the prompt above for plant 4603.
-
-- AGSM003 has Plant, Invoice Date, Invoice No, Delivery No and Coil ID filters. Initial load shows all unread interface rows for the authorized Agrico plant, ordered by invoice date and message ID.
-- Double-click Invoice No in the table to fill that filter and immediately fetch that invoice. Invoice No is mandatory for **Save**, while browsing all pending invoices remains available.
-- Select the required rows and click **Save selected rows**. The API validates a single invoice, generates one random ten-digit transaction number for the lot, rechecks and locks the selected unread interface records, inserts their identifiers into `V_RM_RECV_TEMP_AG`, then calls `AGRIDBA.A1AEB002(ls_user, ls_trn_no, LS_OUT_FLAG)` once.
-- All inserts and the procedure share the existing authenticated user's database connection, with auto-commit disabled until success. Failed inserts, stale selections and unsuccessful procedure results trigger rollback. `CRT_USER_ID` comes from the authenticated bearer user. The screen displays the result and transaction number, then refreshes pending rows.
-- **In-transit** reads `V_INPUT_COIL_INT_AG` with `EIC_READ_FLAG='N'`. **Received** reads `V_INPUT_COIL_AG`, as clarified in chat, with the same search filters. No extra received-status rule has been inferred.
-- Existing AGSM003 screen authorization decisions and route guards remain in place. The new read endpoint uses the same bearer middleware. Read-only users cannot select/save; Received has no Save action. AGSM004 retains its existing report. Environment settings, login, project authorization and other screens are unchanged.
-- All `V_*` objects are used as existing synonyms. No table or view creation script is supplied.
-
-### Apply only this prompt to the existing office folders — Windows CMD
-
-This is the Agrico equivalent of `LDPIS/Apply-LD150-To-Office.ps1`, using CMD and Node.js. It transfers only the seven source files changed by this prompt; it does not copy the complete project. The transfer itself does not use Git or PowerShell.
-
-First update your rough GitHub checkout to the latest `main`. The following commands select the original AGSM003 change set.
-
-```cmd
-cd /d "D:\Office Work\Striver\gnu-gcc-portable"
-AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-08-agsm003
-AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-08-agsm003
-```
-
-Node.js must be on PATH. The destination must already contain `Agrico_NODE` and `Agrico_UI` with the source supplied for this prompt.
-
-`check` prepares previews in a temporary folder without changing the destination. `apply` repeats all checks, backs up originals, verifies that destination files have not changed, and applies only matching changes. It preserves unrelated edits and existing line endings, skips already-applied changes, and stops on conflicts before writing. If a write fails, it attempts to restore files already written; the printed backup folder remains available. Existing new files with different contents are never overwritten.
-
-After applying:
-
-```cmd
-cd /d "D:\AGRICO\Agrico_NODE"
-npm run build
-cd /d "D:\AGRICO\Agrico_UI"
-npm run build
-```
-
-### Verification and database check
-
-Passed 17 focused automated checks. Also checked TypeScript types for the new receiving repository and compilation of the changed TypeScript/JSX. Checks cover mocked backend transaction behavior, UI invoice filtering/save/read-only behavior, and transfer preflight/idempotence/conflict/rollback behavior.
-
-A live Oracle integration test and the complete office application builds still need to run in your environment. The implementation treats `LS_OUT_FLAG = 'Y'` or `'Y-<message>'` as success, matching the existing procedure flag convention. Verify this against `A1AEB002`. Application rollback covers work that the procedure has not internally committed; its implementation was not supplied.
-
-For the office check: open AGSM003, double-click an invoice, select a subset and save. Confirm that one ten-digit transaction is used for that subset, the procedure runs once, the success message appears, and the received coils are visible from `V_INPUT_COIL_AG`. Also verify that an account with read-only access still cannot save.
-
-
-## 2026-12-08 — AGSM003 row selection and Received filter correction
-
-- In-transit uses the same frozen first-column Tabulator row-selection and select-all formatters as the other Agrico screens. Checkboxes are visible for both read-write and read-only users; Save remains disabled and guarded for read-only users. Received is not selectable.
-- Received uses `V_INPUT_COIL_AG WHERE EIC_READ_FLAG NOT LIKE 'N' AND EIC_CD_EPA = :Plant`; In-transit and the save-side unread-record validation are unchanged. Oracle `NOT LIKE` excludes NULL flags.
-- The existing seven-file bundle is intentionally unchanged. If you have not applied it, apply `2026-12-08-agsm003` first. Then apply the two-file follow-up from Windows CMD after updating the rough checkout to latest main:
-
-```cmd
-AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-08-agsm003-selection
-AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-08-agsm003-selection
-```
-
-Static checks and forward/repeated patch checks passed; actual browser interaction, full application builds and live Oracle verification remain to be performed in the office environment.
-
-## 2026-12-16 — FG Planning, AGSM001 and AGSM002
-
-Both screens are under **Planning & Scheduling → Planning**. Give SPC users read-write access (`RL_RW`) to `AGSM001` and administrators read-write access to `AGSM002` through the existing Agrico screen authorization setup. Use plant 4603 in the users' plant access. Read-only permission permits viewing only.
-
-**Plan Upload (AGSM001).** Schedule Date defaults to Oracle `TRUNC(SYSDATE)` and displays as DD-MON-YYYY. Shift defaults to `SUBSTR(F_TATADATE(SYSDATE), 1, 1)`. Use **Download Sample**, fill the `Schedule` worksheet, and use **Upload Schedule** to preview the Excel file. The `Example` worksheet shows how to add blocks. Each block starts with its full dispatch heading in A, followed by the seven material columns from the sample. Include truck size as `(19 MT)`, or the applicable size. The title may include the dispatch date and Day/Night text. Use the shown heading format, for example `Origin to Destination 16-12-2026 (19 MT) (Night)`. The dispatch date in the heading is separate from the Schedule Date filter.
-
-The app checks quantities, full bundles and any provided row totals. It calculates whole kg as rounded Weight per Piece × Quantity. A block's totals row is for presentation. **Save** allocates one `SCH_SEQ.NEXTVAL` per dispatch block and uses `TSA_SEQ` from 1 within the block. The inserted material row count must match the preview count. It stores the full heading in `V_SCHEDULE_AG.TSA_DISPATCH_HEADING` and the parsed route and truck size in `TSA_CUST_ROUTE` and `TSA_TRUCK_SIZE`. New rows enter status `WC`.
-
-**Plan Confirmation (AGSM002).** Displays current Oracle month `WC` plans. Administrators can edit Bundle Size and Quantity. Quantity must be a multiple of Bundle Size and totals recalculate after edits. **Save** stages the complete plan and calls the Oracle procedure. On success the app sets `CN`, approval date/user, the four final quantity/bundle fields, and update date/user. **Delete** sets the plan to `RJ` with update date/user.
-
-### Apply the FG Planning changes in Windows CMD
-
-From the updated rough checkout run both commands, in order. This bundle applies the new Planning files and the two route registration edits to the existing office projects.
-
-```cmd
-cd /d "D:\Office Work\Striver\gnu-gcc-portable"
-AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-16-fg-planning
-AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-16-fg-planning
-```
-
-`2026-12-16-fg-planning` is the default. For the original AGSM003 transfer or its selection follow-up, pass their change-set names explicitly.
-
-### Oracle contract for this change
-
-Use the existing `V_SCHEDULE_AG` synonym and `SCH_SEQ` sequence. Add the agreed `TSA_DISPATCH_HEADING` column to the underlying schedule table. The application allows up to 255 bytes for the heading. Existing rows with a blank heading display a title assembled from route, schedule date and truck size.
-
-The sample confirmation synonym is `V_SCHEDULE_TEMP_AG`. It must be writable in the same session that calls the procedure.
-
-| Staging column | Value and type expected by the app |
-| --- | --- |
-| `TST_TRANS_NO` | Ten-digit transaction ID as VARCHAR2 |
-| `TST_CD_PLANT` | Plant code as VARCHAR2 |
-| `TST_SCH_ID` | Schedule ID as NUMBER |
-| `TST_SEQ` | Material row sequence as NUMBER |
-| `TST_USER_ID` | Authenticated user ID as VARCHAR2 |
-| `TST_BUNDLE_SIZE` | Final bundle size as NUMBER |
-| `TST_SCH_QNTY` | Final pieces as NUMBER |
-| `TST_TOT_BUNDLE` | Final bundle count as NUMBER |
-| `TST_TOT_QNTY` | Final weight in kg as NUMBER |
-
-The positional procedure call is:
-
-```sql
-AGRIDBA.P_AGR_PLAN_CONFIRM(
-  LS_USER IN VARCHAR2,
-  LS_TRN_NO IN VARCHAR2,
-  LS_SCH_ID IN NUMBER,
-  KA_OUT_FLAG OUT VARCHAR2
-)
-```
-
-Return `Y` or `Y-<message>` for success and `N-<message>` for rejection. The procedure can join the staged material rows to the schedule by plant, schedule ID and sequence. It owns the writes to `YEPA_FG_STOCK` and `V_EPA_LINE_PRODN_AG`. Leave the schedule status and audit updates to Node. The procedure must leave the commit and rollback to the app so the staged work, downstream writes and `CN` update are atomic. Node clears the staged lot on success. These are sample object names and a contract for the DBA to implement.
-
-### Dispatch mail setup
-
-The app triggers the existing Agrico mail transport after the upload commits. Subject Title is editable and the body uses one material table per dispatch block, with totals. Configure the Node process with the approved SMTP sender in `AGRINXT_PLAN_MAIL_FROM`, the To address from the original Dispatch Plan email in `AGRINXT_PLAN_MAIL_TO`, and all 20 original CC addresses in `AGRINXT_PLAN_MAIL_CC`. Use comma-separated addresses. The private CMD config supplied with this change sets the two recipient variables from the supplied mail. From the CMD session used to start the backend, run:
-
-```cmd
-call "C:\path\to\Set-Agrico-Plan-Mail.cmd" "approved-sender-address"
-```
-
-For a service deployment, set those three variables in the Node service environment and restart it. If email fails after Save, the screen reports both the committed schedule and the mail failure. Use the schedule ID to check the saved plan before attempting another upload.
-
-
-## 2026-12-18 — Windows HTTPS certificate path
-
-The Agrico backend resolves the Windows default SSL folder as `..\SSL` from the backend root. With the standard layout, `SSL` sits beside `Agrico_NODE`. This resolves the same way for `src` and `dist` startup, including when a service starts in a different working directory.
-
-The SSL folder must contain `wildcorptslnew.key`, `ServerCertificate.crt`, and `ChainCert.crt`. If the files are in another folder, set the Node process or service variable `AGRINXT_SSL_PATH` to that directory. The app resolves a relative override from the backend root. The fallback on Linux is `/etc/ssl`.
-
-Run these commands in Windows CMD from the updated rough checkout to apply just the SSL path change.
-
-```cmd
-cd /d "D:\Office Work\Striver\gnu-gcc-portable"
-AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-18-ssl-path
-AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-18-ssl-path
-```
-
-From the backend folder, verify the deployed SSL files and rebuild before restarting the HTTPS service.
-
-```cmd
-cd /d "D:\AGRICO\Agrico_NODE"
-dir "..\SSL\wildcorptslnew.key" "..\SSL\ServerCertificate.crt" "..\SSL\ChainCert.crt"
-npm run build
-```
-
-If the Windows service has `AGRINXT_SSL_PATH` set to the previous directory, clear or update that setting before restarting. The startup account needs read access to the three files.
-
-## 2026-12-23 — AGSM001, AGSM002 and AGSM003 fixes
-
-- The Planning and Receiving APIs return the original error message with Oracle code prefixes and stack lines removed. For example, `ORA-01031: insufficient privileges` displays as `insufficient privileges`.
-- AGSM003 displays the receiving procedure's message even when an error response only contains `message`. An empty or unsuccessful `LS_OUT_FLAG` still fails the save. AGSM001 reports an email error alongside the ID of the schedule that was already saved.
-- The repositories use `query.executeQuery` for SQL and procedures and `query.executeMany` for bulk writes. Each save keeps its locks, staging, procedure and writes on one authenticated Oracle connection until commit or rollback.
-- Filters take less vertical space. The ribbons use the app's blue header and icon actions. Download is available on each AGSM001 preview table, each AGSM002 schedule and both AGSM003 views. AGSM003 exports the rows that match the table filters. Download Sample and Upload Schedule keep the existing Excel upload workflow.
-
-### Apply in Windows CMD
-
-Run from the updated rough checkout. The bundle is based on the Agrico source as of 23 December and builds on the previous FG Planning and AGSM003 selection changes.
-
-```cmd
-cd /d "D:\Office Work\Striver\gnu-gcc-portable"
-AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-23-agsm001-003-fixes
-AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-23-agsm001-003-fixes
-```
-
-The transfer previews matching source edits and backs up the destination files before applying them. Review any reported conflict against your office edits before applying. Build both projects after transfer.
