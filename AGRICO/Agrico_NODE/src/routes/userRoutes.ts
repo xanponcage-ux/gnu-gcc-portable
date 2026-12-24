@@ -28,7 +28,10 @@ const usersRoute = Router()
 usersRoute.route('/users/login').post(login);
 usersRoute.route('/users/genaratePasscode').post(genaratePasscode);
 usersRoute.route('/users/resetPassword').post(resetPassword);
-usersRoute.route('/users/logout').post([authenticationMiddleware.refresh, authenticationMiddleware.bearer], logout);
+usersRoute.route('/users/logout').post(logout);
+usersRoute.post("/users/activity", authenticationMiddleware.bearer, (_req, res) => {
+  res.sendStatus(204);
+});
 usersRoute.route('/users/verify_email/:token').get(authenticationMiddleware.verifyEmail, verifyEmail);
 usersRoute.route('/users/refresh_token').post(authenticationMiddleware.refresh, getNewToken);
 usersRoute.route('/users').get(authenticationMiddleware.bearer, getUsers);

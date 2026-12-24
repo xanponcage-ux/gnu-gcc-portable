@@ -1,5 +1,6 @@
 import { randomInt } from "crypto";
 import oracledb from "oracledb";
+import { getValue } from "express-ctx";
 import query from "../infrastructure/database/querys";
 
 export interface ReceivingFilters {
@@ -49,6 +50,29 @@ export const getReceivingCoils = async (filters: ReceivingFilters) => {
   return query.executeQuery(sql, binds);
 };
 
+// Inspect only the session that failed, before the transaction is rolled back.
+// These details are restricted to the API log and never replace the original error.
+async function receiptError(connection: oracledb.Connection, step: string, error: any): Promise<never> {
+  if (error?.errorNum === 1031 || /^ORA-01031:/.test(error?.message || "")) {
+    const details = { step, worker: process.pid, code: "ORA-01031" };
+    try {
+      const context = await query.executeQuery(
+        `SELECT SYS_CONTEXT('USERENV','SESSION_USER') AS SESSION_USER_NAME,
+                SYS_CONTEXT('USERENV','CURRENT_SCHEMA') AS SCHEMA_NAME,
+                SYS_CONTEXT('USERENV','SERVICE_NAME') AS SERVICE_NAME,
+                (SELECT LISTAGG(ROLE, ',') WITHIN GROUP (ORDER BY ROLE) FROM SESSION_ROLES) AS ENABLED_ROLES
+           FROM DUAL`, {}, { connection, outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+      console.error("Agrico AGSM003 privilege failure", {
+        ...details, trace: getValue("agricoTrace"), database: context.rows?.[0],
+      });
+    } catch {
+      console.error("Agrico AGSM003 privilege failure", details);
+    }
+  }
+  throw error;
+}
+
 export const saveReceivingLot = async (
   Plant: string,
   invoiceNo: string,
@@ -63,7 +87,7 @@ export const saveReceivingLot = async (
         "SELECT COUNT(*) FROM V_RM_RECV_TEMP_AG WHERE CRT_TRANS_NO = :transactionNo",
         { transactionNo: candidate },
         { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
-      );
+      ).catch(error => receiptError(connection, "check V_RM_RECV_TEMP_AG", error));
       if (Number(existing.rows?.[0]?.[0]) === 0) {
         transactionNo = candidate;
         break;
@@ -98,7 +122,7 @@ export const saveReceivingLot = async (
           deliveryNo: row.EIC_NO_DELIVERY,
         },
         { connection, outFormat: oracledb.OUT_FORMAT_ARRAY }
-      );
+      ).catch(error => receiptError(connection, "lock V_INPUT_COIL_INT_AG", error));
       if (!result.rows || result.rows.length !== 1) {
         throw new Error(
           "A selected coil has changed or has already been received. Refresh the list."
@@ -131,7 +155,7 @@ export const saveReceivingLot = async (
           transactionNo: { type: oracledb.STRING, maxSize: 10 },
         },
       }
-    );
+    ).catch(error => receiptError(connection, "insert V_RM_RECV_TEMP_AG", error));
     const result = await query.executeQuery(
       "BEGIN AGRIDBA.A1AEB002(:ls_user, :ls_trn_no, :LS_OUT_FLAG); END;",
       {
@@ -144,7 +168,7 @@ export const saveReceivingLot = async (
         },
       },
       { connection }
-    );
+    ).catch(error => receiptError(connection, "call AGRIDBA.A1AEB002", error));
     const out = result.outBinds as { LS_OUT_FLAG?: string } | undefined;
     const flag = out?.LS_OUT_FLAG?.trim() || "";
     if (flag !== "Y" && !flag.startsWith("Y-")) {

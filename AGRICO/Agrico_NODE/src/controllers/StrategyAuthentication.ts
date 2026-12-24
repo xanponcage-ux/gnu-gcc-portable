@@ -4,11 +4,8 @@ import LocalStrategy from "passport-local";
 import BearerStrategy from "passport-http-bearer";
 import { User } from "./../typed/typed";
 import UserModel from "../models/usersModel";
-import tokens from "./token";
 import Error from "../models/errors";
-import env from "../env";
-import jwt from "jsonwebtoken";
-import { setValue } from "express-ctx";
+import tokens from "./token";
 
 const verifyUser = (user: User) => {
   if (!user) {
@@ -46,18 +43,12 @@ passport.use(
 passport.use(
   new BearerStrategy.Strategy(async (token: any, done) => {
     try {
-      //const id: any = await tokens.access.verify(token);
-
-      const tokenDecrypted: any = jwt.verify(token, env.CHAVE_JWT as string);
-      const id: any = tokenDecrypted.payload; //.payload;
-      const sessionId: any = tokenDecrypted.sessionId; //.sessionId;
-      setValue('user', `${id}_${sessionId}`)
-      //const id:any= payload;
-      // const user = await UserModel.prototype.getUserById(id);
-      // @ts-ignore
-      done(null, id, { token });
-    } catch (error: any) {
-      done(error.message + "" + ": Token Expired");
+      const claims = tokens.access.verify(token);
+      if (!claims.sessionId || typeof claims.payload !== "string") return done(null, false);
+      const info = { token, sessionId: claims.sessionId, scope: [] as string[] };
+      return done(null, claims.payload, info);
+    } catch (error) {
+      return done(error);
     }
   })
 );

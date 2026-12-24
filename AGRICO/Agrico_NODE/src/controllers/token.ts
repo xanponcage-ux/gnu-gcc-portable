@@ -1,232 +1,69 @@
-require("dotenv").config();
 import jwt from "jsonwebtoken";
-import crypto from "crypto";
-import moment from "moment";
-import Error from "../models/errors";
+import { randomBytes } from "crypto";
 import env from "../env";
-//import tokenList from "../infrastructure/database/tokenList";
-// import allowlistRefreshToken from '../infrastructure/redis/allowlistRefreshToken'
-// import blocklistAccessToken from '../infrastructure/redis/blocklistAccessToken'
 
-/**
- *
- * @param id
- * @param param1
- */
-function createTokenJWT(id: any, [timeQuantity, timeUnity]: any, sessionId: string) {
-  const payload = id;
+const issuer = "tsmmesProgram";
+const audience = "TSM_MES_API";
+export const accessSeconds = 60 * 60;
+export const sessionSeconds = 12 * 60 * 60;
+const emailSeconds = 60 * 60;
 
-  // Create token
-  const privateKey: any = env.CHAVE_JWT;
-  let APIKEY: any = env.API_KEY;
-  let key = APIKEY.split('-').sort(() => Math.floor(Math.random() * Math.floor(3)) - 1).join('-');
-  const token = jwt.sign(
-    {
-      payload,
-      // apikey: env.API_KEY,
-      signature: key,
-      appName: "tsmmes",
-      sessionId,
-      iat: Math.floor(Date.now() / 1000) - 60,
-    },
-    privateKey,
-    {
-      algorithm: "HS256",
-      notBefore: 0,
-      expiresIn: 300,
-      audience: "TSM_MES_API",
-      issuer: "tsmmesProgram",
+function sign(kind: "access" | "refresh" | "email", payload: unknown,
+  sessionId: string, expiresIn: number) {
+  const key = kind === "refresh" ? env.REFRESH_KEY : env.CHAVE_JWT;
+  return jwt.sign({ payload, kind, appName: "tsmmes", sessionId }, key as string, {
+    algorithm: "HS256", issuer, audience, expiresIn,
+    jwtid: randomBytes(16).toString("hex"),
+  });
+}
+
+function verify(token: string, kind: "access" | "email") {
+  const options: jwt.VerifyOptions & { complete?: false } = { algorithms: ["HS256"], issuer, audience };
+  try {
+    const claims = jwt.verify(token, env.CHAVE_JWT as string, options);
+    if (typeof claims === "string" || claims.kind !== kind || !Number.isFinite(claims.exp)) {
+      throw new jwt.JsonWebTokenError("Invalid token purpose");
     }
-  );
-  return token;
-}
-
-/**
- *
- * @param token
- * @param name
- * @param blocklist
- */
-async function verifyTokenJWT(token: string, name: string, blocklist?: any) {
-  //await verifyTokenNaBlocklist(token, name, blocklist)
-  const id = jwt.verify(token, env.CHAVE_JWT as string);
-  //blocklistAccessToken.add(token);
-  return id;
-}
-
-/**
- *
- * @param token
- * @param name
- * @param blocklist
- */
-async function verifyTokenNaBlocklist(
-  token: string,
-  name: string,
-  blocklist: any
-) {
-  if (!blocklist) {
-    return;
-  }
-
-  const tokenNaBlocklist = await blocklist.containsToken(token);
-  if (tokenNaBlocklist) {
-    throw new jwt.JsonWebTokenError(`${name} invalid logout!`);
-  }
-}
-
-/**
- *
- * @param token
- * @param blocklist
- */
-function invalidTokenJWT(token: string, blocklist: string[]) {
-  return blocklist.push(token);
-}
-
-/**
- *
- * @param id
- * @param param1
- * @param allowlist
- */
-async function createTokenOpacity(
-  id: any,
-  plant: any,
-  company: any,
-  [timeQuantity, timeUnity]: any,
-  sessionId: string
-) {
-  // const tokenOpacity = crypto.randomBytes(24).toString('hex')
-  // const dateExpiration = moment().add(timeQuantity, timeUnity).unix()
-  // //await allowlist.add(tokenOpacity, id, dateExpiration)
-  // return tokenOpacity
-
-  // const payload = id;
-
-  const payload = {
-    id: id,
-    plant: plant,
-    company: company,
-  };
-
-  // Create token
-  const privateKey: any = env.REFRESH_KEY;
-  let APIKEY: any = env.API_KEY;
-  let key = APIKEY.split('-').sort(() => Math.floor(Math.random() * Math.floor(3)) - 1).join('-');
-  const token = jwt.sign(
-    {
-      payload,
-      // apikey: env.API_KEY,
-      signature: key,
-      appName: "tsmmes",
-      sessionId,
-      iat: Math.floor(Date.now() / 1000) - 60,
-    },
-    privateKey,
-    {
-      algorithm: "HS256",
-      notBefore: 0,
-      expiresIn: 24 * 60 * 60 * 1000,
-      audience: "TSM_MES_API",
-      issuer: "tsmmesProgram",
+    return claims;
+  } catch (error) {
+    // jsonwebtoken checks expiry before issuer and audience. Only report an
+    // expired access token if the rest of the signed claims also verify.
+    if (kind === "access" && error instanceof jwt.TokenExpiredError) {
+      const data = jwt.verify(token, env.CHAVE_JWT as string, { ...options, ignoreExpiration: true });
+      if (typeof data === "string" || data.kind !== kind || !data.sessionId ||
+          typeof data.payload !== "string") throw new jwt.JsonWebTokenError("Invalid token purpose");
     }
-  );
-  return token;
-}
-
-/**
- *
- * @param token
- * @param name
- * @param allowlist
- */
-async function verifyTokenOpacity(
-  token: string,
-  name: string,
-  allowlist?: any
-) {
-  verifyTokenSend(token, name);
-  const id = await allowlist.searchValue(token);
-  verifyTokenValido(id, name);
-  return id;
-}
-
-/**
- *
- * @param token
- * @param allowlist
- */
-async function invalidTokenOpacity(token: string, allowlist: any) {
-  await allowlist.deleta(token);
-}
-
-/**
- *
- * @param id
- * @param name
- */
-function verifyTokenValido(id: number, name: string) {
-  if (!id) {
-    throw new Error.InvalidArgumentError(`${name} inválido!`);
-  }
-}
-
-/**
- *
- * @param token
- * @param name
- */
-function verifyTokenSend(token: string, name: string) {
-  if (!token) {
-    throw new Error.InvalidArgumentError(`${name} não enviado!`);
+    throw error;
   }
 }
 
 export default {
-  /**
-   *
-   */
   access: {
     name: "access token",
-    expiration: [15, "m"],
-    create(id: any, sessionId: string) {
-      return createTokenJWT(id, this.expiration, sessionId);
+    expiration: [1, "h"],
+    create(id: string, sessionId: string) {
+      return sign("access", id, sessionId, accessSeconds);
     },
-    // verify(token: any) {
-    //   return verifyTokenJWT(token, this.name)
-    // },
+    verify(token: string) { return verify(token, "access"); },
     invalid(token: string, blockedTokenList: string[]) {
-      return invalidTokenJWT(token, blockedTokenList)
-    }
-  },
-  /**
-   *
-   */
-  refresh: {
-    name: "refresh token",
-    expiration: [5, "d"],
-    create(id: any, plant: any, company: any, sessionId: string) {
-      return createTokenOpacity(id, plant, company, this.expiration, sessionId);
+      return blockedTokenList.push(token);
     },
-    // verify(token: string) {
-    //   return verifyTokenOpacity(token, this.name, this.list)
-    // },
-    // invalid(token: string) {
-    //   return invalidTokenOpacity(token, this.list)
-    // }
   },
-  /**
-   *
-   */
+  refresh: {
+    // Older JSON clients still receive a signed token. Web clients use the
+    // rotating HttpOnly grant managed by agricoSession instead.
+    name: "refresh token",
+    expiration: [12, "h"],
+    create(id: string, plant: string, company: string, sessionId: string) {
+      return sign("refresh", { id, plant, company }, sessionId, sessionSeconds);
+    },
+  },
   verifyEmail: {
     name: "token verify email",
     expiration: [1, "h"],
-    create(id: number, sessionId: string = "") {
-      return createTokenJWT(id, this.expiration, sessionId);
+    create(id: number, sessionId = "") {
+      return sign("email", id, sessionId, emailSeconds);
     },
-    verify(token: string) {
-      return verifyTokenJWT(token, this.name);
-    },
+    verify(token: string) { return verify(token, "email").payload; },
   },
 };

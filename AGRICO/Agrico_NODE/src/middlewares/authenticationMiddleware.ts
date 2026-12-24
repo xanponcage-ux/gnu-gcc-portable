@@ -1,4 +1,5 @@
-// import { Request, Response } from "express";
+import { randomBytes } from "crypto";
+import { deny, sessionReference, validateSession } from "../controllers/agricoSession";
 import { Request, Response, NextFunction } from "express";
 import { setValue } from "express-ctx";
 import passport from "../controllers/StrategyAuthentication";
@@ -23,53 +24,33 @@ passport.authenticate(
     })(req, res, next);
   },
 
-  bearer(req: any, res: Response, next: any) {
-    // passport.authenticate("bearer", { session: false }, async (error, user, info) => {
-passport.authenticate(
-  "bearer",
-  { session: false },
-  async (error: any, user: any, info: any) => {
-
-      if (error) {
-        return next(error);
+  bearer(req: any, res: Response, next: NextFunction) {
+    passport.authenticate("bearer", { session: false }, (error: any, user: string, info: any) => {
+      if (error instanceof jwt.TokenExpiredError) return deny(res, "ACCESS_TOKEN_EXPIRED");
+      if (error || !user || !info?.sessionId) return deny(res, "ACCESS_TOKEN_INVALID");
+      const activity = !req.path.endsWith("/checkPasswordExpiry");
+      const requestId = randomBytes(10).toString("hex");
+      res.set("X-Agrico-Request-Id", requestId);
+      const ref = sessionReference(info.sessionId);
+      const failure = validateSession(info.sessionId, user, activity);
+      if (failure) {
+        console.warn("Agrico session check", { requestId, ref, worker: process.pid, failure });
+        return deny(res, failure);
       }
-      if (info.token) {
-        req.token = info.token;
-        req.user = user;
-        const bearerHeader = req.headers["authorization"];
-        let oldAccessToken = (bearerHeader as string).replace("Bearer ", "");
-        const tokenDecrypted: any = await jwt.verify(
-          oldAccessToken,
-          env.CHAVE_JWT as string
-        );
-        const id: any = tokenDecrypted.payload; //.payload;
-        const sessionId: any = tokenDecrypted.sessionId; //.sessionId;
-        await setValue('user', `${id}_${sessionId}`)
-        return next();
-      } else {
-        return res.status(401).json({ error: "Invalid Token" });
-      }
+      setValue("agricoTrace", { requestId, ref });
+      req.user = user;
+      req.token = info.token;
+      setValue("user", user + "_" + info.sessionId);
+      return next();
     })(req, res, next);
   },
   none(req: any, res: Response, next: any) {
     next();
   },
 
-  async refresh(req: any, res: Response, next: any) {
-    try {
-      //const { refreshToken } = req.body;
-      // const id = await tokens.refresh.verify(refreshToken);
-      //await tokens.refresh.invalid(refreshToken);
-      //const payload:any= jwt.verify(refreshToken, env.CHAVE_JWT as string);
-      //const id:any= payload;
-      //req.user = await UserModel.prototype.getUserById(id);
-      return next();
-    } catch (error: any) {
-      if (error.name === "InvalidArgumentError") {
-        return res.status(401).json({ error: error.message });
-      }
-      return res.status(500).json({ error: error.message });
-    }
+  refresh(_req: Request, _res: Response, next: NextFunction) {
+    // Legacy route hook. Refresh grants are checked and rotated by getNewToken.
+    return next();
   },
 
   async verifyEmail(req: Request, res: Response, next: any) {

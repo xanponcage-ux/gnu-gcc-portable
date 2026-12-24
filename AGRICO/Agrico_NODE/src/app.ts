@@ -69,18 +69,13 @@ export class App {
   }
 
   enableCors() {
-    var whitelist = env.whitelistdUrl;
     const options: cors.CorsOptions = {
-      methods: "",
-      origin: function (origin: any, callback: any) {
-        if (
-          whitelist?.indexOf("*") !== -1 ||
-          whitelist.indexOf(origin) !== -1
-        ) {
-          callback(null, true);
-        } else {
-          callback("Not allowed by CORS");
-        }
+      credentials: true,
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      origin(origin, callback) {
+        const local = env.deploy === "N" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin || "");
+        if (!origin || local || env.whitelistdUrl?.includes(origin)) return callback(null, true);
+        return callback(new Error("Origin not allowed"));
       },
     };
     this.app.use(cors(options));
