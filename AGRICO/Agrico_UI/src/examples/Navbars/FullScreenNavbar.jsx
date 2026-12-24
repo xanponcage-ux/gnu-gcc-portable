@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 // @mui material components
 import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
@@ -8,10 +8,8 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
 import Preloader from "components/Preloader/Preloader";
-import moment from "moment";
 import MDButton from "components/MDButton";
 import AppBar from "@mui/material/AppBar";
-import alertify from "alertifyjs";
 import "./FullScreenNavigation.css";
 // Material Dashboard 2 React example components
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
@@ -25,22 +23,15 @@ import LockClockIcon from '@mui/icons-material/LockClock';
 import MuiLink from "@mui/material/Link";
 import SettingsApplicationsIcon from '@mui/icons-material/SettingsApplications';
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
-import serverDetails from "variables/serverDetails";
 import EventRepeatIcon from "@mui/icons-material/EventRepeat";
 import DefaultNavbar from "./DefaultNavbar";
 
 // import ManageHistoryIcon from '@mui/icons-material/ManageHistory';
 
 import routes from "routes";
-import { GetAuthorization } from "utils";
-import axiosAPI from "../../axiosAPI";
 
 export default function FullScreenNavBar(props) {
-  const [initialLoad, setInitialLoad] = useState(false);
-  const [loading, setLoading] = React.useState(false);
-  const [isAdmin, setAdmin] = React.useState(false);
-  const [isRestricted, setRestricted] = React.useState(true);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(props.open === "true");
 
   const Routs = [
     { link: "#/agsm003", text: "Receive Raw Material", icon: <PrecisionManufacturingIcon fontSize="large" color="info" /> },
@@ -48,72 +39,6 @@ export default function FullScreenNavBar(props) {
     { link: "#/agsm004", text: "In-transit / RM Receiving Report", icon: <AvTimerIcon fontSize="large" color="info" /> },
     { link: "#/agsm012", text: "Inventory", icon: <InventoryIcon fontSize="large" color="info" /> },
   ];
-
-  async function check() {
-    var data = JSON.parse(localStorage.getItem("userCredential"));
-    if (!data) {
-      sessionStorage.clear();
-      localStorage.clear();
-      window.location.href = "#/signin";
-    }
-  }
-
-  async function fetchData() {
-    if (serverDetails.devMode) {
-      setRestricted(false);
-    }
-    if (initialLoad == false) {
-      if (props.open == "true") {
-        setOpen(true);
-      }
-      setInitialLoad(true);
-      
-    }
-
-  }
-
-  const checkPasswordExpiry = () =>
-    new Promise((resolve, reject) => {
-      GetAuthorization().then((token) => {
-        var defaultOptions = {
-          headers: {
-            Authorization: "Bearer " + token.accessToken,
-          },
-        };
-        var url = "api/users/checkPasswordExpiry";
-        axiosAPI
-          .post(url, {}, defaultOptions)
-          .then(async (response) => {
-            if (response.statusText != "" && response.statusText != "OK") {
-              return reject(false)
-            } else {
-              let EXPIRY_DATE = response.data[0][1];
-              if (!EXPIRY_DATE) return resolve(true)
-              const diff = moment(EXPIRY_DATE).diff(moment(), "days")
-              if (diff > 15) return resolve(true)
-              alertify.warning(`Your password is expiring in ${diff} days (${moment(EXPIRY_DATE).format("DD-MMM-YYYY")}), Please change your password.`);
-              resolve(true)
-            }
-            resolve(true)
-          });
-      });
-    });
-
-
-
-  //page load
-  useEffect(() => {
-    fetchData();
-    check();
-    checkPasswordExpiry();
-
-    const timer = setInterval(() => {
-      check();
-    }, 5000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
 
   const closeNav = () => {
     //document.getElementById("myNav").style.width = "0%";
@@ -162,27 +87,27 @@ export default function FullScreenNavBar(props) {
             </Grid> */}
             <Grid
               container
-              spacing={4}
-              style={{ maxWidth: "900px", margin: "0.5rem auto" }}
+              spacing={{ xs: 1, md: 4 }}
+              style={{ width: "100%", maxWidth: "900px", margin: "0.5rem auto" }}
               direction="row"
               justifyContent="center"
               alignItems="center"
             >
               {Routs.map((x, i) => (
-                <Grid item xs={4} key={i}>
+                <Grid item xs={6} md={4} key={i}>
                   <MuiLink href={x.link} target="_blank">
                     <Card
                       style={{ maxWidth: "220px", margin: "auto" }}
                       className="onHoverUnderline"
                     >
-                      <MDBox px={3} py={3}>
+                      <MDBox px={{ xs: 1, md: 3 }} py={{ xs: 1, md: 3 }}>
                         {x.icon}
                       </MDBox>
                       <MDBox
-                        px={3}
+                        px={{ xs: 1, md: 3 }}
                         py={2}
                         className="onHover"
-                        style={{ fontSize: "20px" }}
+                        sx={{ fontSize: { xs: "15px", md: "20px" }, overflowWrap: "anywhere" }}
                       >
                         {x.text}
                       </MDBox>

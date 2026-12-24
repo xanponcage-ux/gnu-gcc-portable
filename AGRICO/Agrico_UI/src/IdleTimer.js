@@ -1,58 +1,44 @@
-class IdleTimer {
-    constructor({ timeout, onTimeout, onExpired }) {
-      this.timeout = timeout;
-      this.onTimeout = onTimeout;
-  
-      const expiredTime = parseInt(localStorage.getItem("_expiredTime") || 0, 10);
-      if (expiredTime > 0 && expiredTime < Date.now()) {
-        onExpired();
-        return;
+import api, { signOut } from "./agricoApi";
+
+const idleMs = 60 * 60 * 1000;
+const activityKey = "agrico.lastActivity";
+
+export default function monitorSession(active) {
+  const events = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
+  const offset = (active.serverTime || Date.now()) - Date.now();
+  const now = () => Date.now() + offset;
+  let last = active.idleUntil - idleMs;
+  let sent = last;
+  let timer;
+  const check = () => {
+    const shared = Number(localStorage.getItem(activityKey));
+    if (shared > last && shared <= now()) last = shared;
+    if (now() >= active.expiresAt || now() >= last + idleMs) {
+      signOut();
+      return false;
+    }
+    return true;
+  };
+  const activity = event => {
+    if (!event.isTrusted || !check() || now() - last < 1000) return;
+    last = now();
+    localStorage.setItem(activityKey, String(last));
+    // Only trusted input schedules activity. Polling and refresh never do.
+    if (!timer) timer = setTimeout(() => {
+      timer = undefined;
+      if (last > sent && check()) {
+        sent = last;
+        api.post("api/users/activity", {}).catch(() => {});
       }
-  
-      this.eventHandler = this.updateExpiredTime.bind(this);
-      this.tracker();
-      this.startInterval();
-    }
-  
-    startInterval() {
-      this.updateExpiredTime();
-  
-      this.interval = setInterval(() => {
-        const expiredTime = parseInt(
-          localStorage.getItem("_expiredTime") || 0,
-          10
-        );
-        if (expiredTime < Date.now()) {
-          if (this.onTimeout) {
-            this.onTimeout();
-            this.cleanUp();
-          }
-        }
-      }, 1000);
-    }
-  
-    updateExpiredTime() {
-      if (this.timeoutTracker) {
-        clearTimeout(this.timeoutTracker);
-      }
-      this.timeoutTracker = setTimeout(() => {
-        localStorage.setItem("_expiredTime", Date.now() + this.timeout * 1000);
-      }, 300);
-    }
-  
-    tracker() {
-      window.addEventListener("mousemove", this.eventHandler);
-      window.addEventListener("scroll", this.eventHandler);
-      window.addEventListener("keydown", this.eventHandler);
-    }
-  
-    cleanUp() {
-      localStorage.removeItem("_expiredTime");
-      clearInterval(this.interval);
-      window.removeEventListener("mousemove", this.eventHandler);
-      window.removeEventListener("scroll", this.eventHandler);
-      window.removeEventListener("keydown", this.eventHandler);
-    }
-  }
-  export default IdleTimer;
-  
+    }, 30000);
+  };
+  const interval = setInterval(check, 1000);
+  events.forEach(name => window.addEventListener(name, activity, { passive: true }));
+  document.addEventListener("visibilitychange", check);
+  return () => {
+    clearInterval(interval);
+    clearTimeout(timer);
+    events.forEach(name => window.removeEventListener(name, activity));
+    document.removeEventListener("visibilitychange", check);
+  };
+}

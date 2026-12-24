@@ -15,9 +15,10 @@ import Grid from "@mui/material/Grid";
 import alertify from "alertifyjs";
 import "../alertifyjs.css";
 import { useParams } from "react-router-dom";
-import logoTube from "../../assets/Logo/logo.jpeg";
+import agricoLogo from "../../assets/Logo/agricologo.jpg";
+import Preloader from "components/Preloader/Preloader";
 
-import axiosAPI from "../../axiosAPI";
+import { account as axiosAPI } from "agricoApi";
 import BasicLayout from "layouts/authentication/components/BasicLayout";
 import CardMedia from "@mui/material/CardMedia";
 import CardContent from "@mui/material/CardContent";
@@ -26,8 +27,10 @@ export default function PasswordReset(props) {
     const { id } = useParams();
     const [loading, setLoading] = useState(false);
 
-    const Onsend = (e) => {
+    const sending = React.useRef(false);
+    const Onsend = async (e) => {
         e.preventDefault();
+        if (sending.current) return;
         var password = document.getElementById("password").value;
         var url = "api/users/resetPassword";
         if (!(password && password?.length > 0)) {
@@ -35,27 +38,25 @@ export default function PasswordReset(props) {
             return;
         }
         const data = {
-            url: id?.replace('%2F', '/'),
+            url: id?.replace(/%2F/gi, '/'),
             password: password
         }
-        axiosAPI
-            .post(url, data)
-            .then((response) => {
-                setLoading(false);
-                if (response?.statusText != "" && response?.statusText != "OK") {
-                    // auto logout if 401 response returned from api
-                    // logout();
-                    return Promise.reject(response.statusText);
-                } else if (response?.data?.status === true) {
-                    alertify.success(response?.data?.message ?? "Something went wrong!");
-                } else {
-                    alertify.error(response?.data?.Err ?? "Something went wrong!");
-                }
-            })
-            .catch((e) => {
-                setLoading(false);
-                alertify.error("Something went wrong!");
-            });
+        sending.current = true;
+        setLoading(true);
+        try {
+            const response = await axiosAPI.post(url, data);
+            if (response.data?.status === true) {
+                alertify.success(response.data.message || "Password updated. Please sign in.");
+                window.location.hash = "/signin";
+            } else {
+                alertify.error(response.data?.Err || "Unable to reset your password.");
+            }
+        } catch (error) {
+            alertify.error(error.response?.data?.Err || "Unable to reset your password.");
+        } finally {
+            sending.current = false;
+            setLoading(false);
+        }
     }
 
     return (
@@ -75,7 +76,7 @@ export default function PasswordReset(props) {
                         <CardMedia
                             component="img"
                             height="194"
-                            image={logoTube}
+                            image={agricoLogo}
                             alt="Logo"
                         />
                         <CardContent>
@@ -85,10 +86,10 @@ export default function PasswordReset(props) {
                                 color="dark"
                                 mt={1}
                             >
-                                TUBES NXT MES
+                                AGRICO MES
                             </MDTypography>
                             <MDTypography variant="h6" fontWeight="light" color="dark" mt={1}>
-                                Please enter your credentials
+                                Enter your new password
                             </MDTypography>
                         </CardContent>
                     </Card>
@@ -113,7 +114,7 @@ export default function PasswordReset(props) {
                                 variant="gradient"
                                 color="info"
                                 fullWidth
-                                type="submit"
+                                type="submit" disabled={loading}
                             >
                                 Reset Password
                             </MDButton>

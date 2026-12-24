@@ -13,8 +13,7 @@ import MDButton from "components/MDButton";
 import ReactSelect from "components/Select/ReactSelect";
 import { TabulatorFull as Tabulator } from "tabulator-tables";
 import alertify from "alertifyjs";
-import axiosAPI from "../../axiosAPI";
-import { GetAuthorization } from "../../utils";
+import axiosAPI from "agricoApi";
 import AgricoRibbon, { AgricoRibbonAction } from "./AgricoRibbon";
 import { readAgricoResponse } from "./agricoApiResponse";
 
@@ -117,10 +116,7 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
   const fetchRows = async (next) => {
     setResult(emptyResult);
     setLoadedFilters("");
-    const token = await GetAuthorization();
-    const response = await axiosAPI.post("api/agsm003/getReceivingCoils", next, {
-      headers: { Authorization: "Bearer " + token.accessToken },
-    });
+    const response = await axiosAPI.post("api/agsm003/getReceivingCoils", next);
     const data = readAgricoResponse(response, "Unable to fetch coils. Please retry.");
     if (!Array.isArray(data.columns) || !Array.isArray(data.rows)) {
       throw new Error(data.message || "Unable to fetch coils. Please retry.");
@@ -184,7 +180,7 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     });
     const instance = new Tabulator(tableElement.current, {
       data: result.rows, columns, height: 420, layout: "fitDataFill",
-      selectable: selectable ? true : false,
+      selectableRows: selectable,
     });
     table.current = instance;
     instance.on("rowSelectionChanged", data => setSelectedCount(data.length));
@@ -237,14 +233,13 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
     setBusy(true);
     setMessage("");
     try {
-      const token = await GetAuthorization();
       const response = await axiosAPI.post("api/agsm003/save", {
         Plant: filters.Plant, invoiceNo: filters.invoiceNo.trim(),
         dt: rows.map(row => ({
           EIC_ID_MESSAGE: String(row.EIC_ID_MESSAGE ?? ""), EIC_ID_COIL: String(row.EIC_ID_COIL ?? ""),
           EIC_NO_INVOICE: String(row.EIC_NO_INVOICE ?? ""), EIC_NO_DELIVERY: String(row.EIC_NO_DELIVERY ?? ""),
         })),
-      }, { headers: { Authorization: "Bearer " + token.accessToken } });
+      });
       const receipt = readAgricoResponse(response, "The server did not confirm receipt.");
       if (receipt.status !== "Y") throw new Error(receipt.message || "The server did not confirm receipt.");
       if (!mounted.current) return;
@@ -259,8 +254,6 @@ export default function AGSM003Receiving({ plants, initialPlant, readOnly }) {
       }
     } catch (error) {
       if (mounted.current) {
-        setResult(emptyResult);
-        setLoadedFilters("");
         showError(error.message || "Unable to save.");
       }
     } finally {

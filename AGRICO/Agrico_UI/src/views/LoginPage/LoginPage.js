@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 
 // react-router-dom components
 import { Link } from "react-router-dom";
@@ -21,8 +21,7 @@ import Grid from "@mui/material/Grid";
 import alertify from "alertifyjs";
 import "../alertifyjs.css";
 
-import axiosAPI from "../../axiosAPI";
-import serverDetails from "../../variables/serverDetails";
+import api, { account as axiosAPI, signIn } from "agricoApi";
 import logo from "../../assets/img/Tata_White.png";
 import agricoLogo from "../../assets/Logo/agricologo.jpg";
 import BasicLayout from "layouts/authentication/components/BasicLayout";
@@ -43,57 +42,49 @@ import {
 export default function LoginPage(props) {
   const [cardAnimaton, setCardAnimation] = React.useState("cardHidden");
   const [loading, setLoading] = React.useState(false);
-  const [initialLoad, setInitialLoad] = React.useState(false);
+  const submitting = React.useRef(false);
   const [pin, setPin] = React.useState(Array(6).fill(""));
   const [newPin, setNewPin] = React.useState(Array(6).fill(""));
   const [isNewReq, setIsNewReq] = React.useState(false);
   const [isNewGen, setIsNewGen] = React.useState(false);
 
-  setTimeout(function () {
-    setCardAnimation("");
-  }, 700);
-
-  function setCookie(cname, cvalue, exdays) {
-    const d = new Date();
-    d.setTime(d.getTime() + exdays * 24 * 60 * 60 * 1000);
-    let expires = "expires=" + d.toUTCString();
-    document.cookie = cname + "=" + cvalue + ";secure;" + expires + ";path=/";
-  }
-
-  function fetchData() {
-    if (initialLoad == false) {
-      localStorage.removeItem("tmm_accessToken");
-      localStorage.removeItem("tmm_refreshToken");
-      //localStorage.removeItem("tmm_sessionId");
-      //localStorage.removeItem("tmm_compCd");
-      localStorage.removeItem("idleTime");
-
-      //localStorage.removeItem("tmm_plantCd");
-      setInitialLoad(true);
-    }
-  }
-
   useEffect(() => {
-    sessionStorage.clear();
-    const tmm_sessionId = localStorage.getItem("tmm_sessionId");
-    localStorage.clear();
-    localStorage.setItem("tmm_sessionId", tmm_sessionId);
-    setCookie("routes", "", 0);
-    fetchData();
-    //validateUser();
-    return () => {
-      setInitialLoad(false);
-    };
+    const timer = setTimeout(() => setCardAnimation(""), 700);
+    return () => clearTimeout(timer);
   }, []);
+
+  const finish = () => {
+    submitting.current = false;
+    setLoading(false);
+  };
+
+  const checkDowntime = async () => {
+    try {
+      const { data } = await api.post("api/users/downTime", {});
+      const available = data?.rows?.[0]?.[0];
+      if (available == null) throw new Error("Missing availability status");
+      window.location.hash = available == 1 ? "/navigate" : "/undermaintenance";
+    } catch {
+      alertify.error("Signed in, but the availability check failed. Retry the check.");
+      setRetryCheck(true);
+    }
+  };
+  const [retryCheck, setRetryCheck] = React.useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    sessionStorage.clear();
+    if (submitting.current) return;
+    if (retryCheck) {
+      submitting.current = true;
+      setLoading(true);
+      try { await checkDowntime(); } finally { finish(); }
+      return;
+    }
     var uName = document.getElementById("adid").value;
     var pWord = document.getElementById("password").value;
 
     var username = uName.replaceAll(" ", "");
-    var password = pWord.replaceAll(" ", "");
+    var password = pWord;
 
     if (
       !username ||
@@ -114,21 +105,12 @@ export default function LoginPage(props) {
       alertify.error("Please provide New Passcode");
       return;
     }
+    submitting.current = true;
     setLoading(true);
-    var url = "api/users/login";
-    var text = username + ":" + password;
-    let sId = '';
-    try {
-      sId = localStorage.getItem("tmm_sessionId");
-    } catch (e) {
-      sId = '';
-    }
-    localStorage.clear();
     let paramData = {
       username: username,
       password: password,
       passcode: pin.join(""),
-      sessionId: sId,
       ...(isNewReq && { newPasscode: newPin.join("") }),
     };
     var t = "21144S3984CEF5c659C44ZCK37299B4208375IG7DC792A30";
@@ -139,71 +121,25 @@ export default function LoginPage(props) {
     var data = {
       userDetails: base64String,
     };
-    axiosAPI
-      .post(url, data)
-      .then((response) => {
-        setLoading(false);
-        console.log(response?.data);
-        if (response.statusText != "" && response.statusText != "OK") {
-          // auto logout if 401 response returned from api
-          // logout();
-          return Promise.reject(response.statusText);
-        } else if (response?.data?.status !== true) {
-          if (response?.data?.Err?.slice(0, 3) === "NP-") {
-            setIsNewReq(true);
-          } else {
-            setIsNewReq(false);
-            setIsNewGen(false);
-            setNewPin(Array(6).fill(""));
-            setPin(Array(6).fill(""));
-            console.log(response?.data, response);
-            alertify.error(response?.data?.Err ?? response?.data?.error);
-          }
-          return;
-        } else if (response.data.accessToken && response.data.refreshToken) {
-          localStorage.setItem("tmm_accessToken", response.data.accessToken);
-          localStorage.setItem("tmm_refreshToken", response.data.refreshToken);
-          serverDetails.AccessToken = response.data.accessToken;
-          serverDetails.RefreshToken = response.data.refreshToken;
-          serverDetails.CompanyCode = response.data.companyCode;
-
-          localStorage.setItem("tmm_sessionId", response.data.sessionId);
-
-          serverDetails.PersonalNo = username;
-
-          localStorage.setItem("userCredential", JSON.stringify(data));
-          localStorage.setItem("userId", username);
-          localStorage.setItem("userName", response?.data?.results?.[0]?.[1]);
-          localStorage.setItem("idleTime", response?.data?.idleTime);
-
-          var defaultOptions = {
-            headers: {
-              Authorization: "Bearer " + response.data.accessToken,
-            },
-          };
-          var urld = "api/users/downTime";
-          axiosAPI.post(urld, {}, defaultOptions).then((resp) => {
-            if (resp.statusText != "" && resp.statusText != "OK") {
-            } else {
-              if (resp.data.rows[0][0] == 1) {
-                window.location.href = "/AGRICOMES/#/navigate";
-              } else {
-                window.location.href = "#/undermaintenance";
-              }
-            }
-          });
-        } else if (response.data.message) {
-          setIsNewReq(false);
-          setIsNewGen(false);
-          setNewPin(Array(6).fill(""));
-          setPin(Array(6).fill(""));
-          alertify.success(response.data.message);
-        }
-      })
-      .catch((e) => {
-        setLoading(false);
-        alertify.error("Invalid Credentials");
-      });
+    try {
+      const result = await signIn(data);
+      if (result?.status === true && result.accessToken) {
+        await checkDowntime();
+      } else if (result?.Err?.startsWith("NP-")) {
+        setIsNewReq(true);
+      } else {
+        setIsNewReq(false);
+        setIsNewGen(false);
+        setNewPin(Array(6).fill(""));
+        setPin(Array(6).fill(""));
+        if (result?.status && result.message) alertify.success(result.message);
+        else alertify.error(result?.Err || "Unable to sign in.");
+      }
+    } catch (error) {
+      alertify.error(error.response?.data?.message || error.message || "Sign-in failed.");
+    } finally {
+      finish();
+    }
   };
 
   const handlPinChange = (event, i) => {
@@ -254,7 +190,7 @@ export default function LoginPage(props) {
     var pWord = document.getElementById("password").value;
 
     var username = uName.replaceAll(" ", "");
-    var password = pWord.replaceAll(" ", "");
+    var password = pWord;
 
     if (
       !username ||
@@ -273,6 +209,8 @@ export default function LoginPage(props) {
       }
     }
 
+    if (submitting.current) return;
+    submitting.current = true;
     setLoading(true);
     var url = "api/users/genaratePasscode";
     var text = username + ":" + password;
@@ -290,7 +228,7 @@ export default function LoginPage(props) {
     axiosAPI
       .post(url, data)
       .then((response) => {
-        setLoading(false);
+        finish();
         if (response?.statusText != "" && response?.statusText != "OK") {
           // auto logout if 401 response returned from api
           // logout();
@@ -312,19 +250,17 @@ export default function LoginPage(props) {
         } else if (response?.data?.status === true) {
           setNewPin(Array(6).fill(""));
           setPin(Array(6).fill(""));
-          setIsNewGen(false);
+          // Forgot already authenticated the user. Wait for the new passcode
+          // instead of automatically resubmitting the same credentials.
+          setIsNewGen(Boolean(isForgot));
           setIsNewReq(false);
-          if (isForgot) {
-            onGenerate(false, true);
-          } else {
-            alertify.success(response.data.message);
-          }
+          if (!isForgot) alertify.success(response.data.message);
         } else {
           alertify.error("Something went wrong!");
         }
       })
       .catch((e) => {
-        setLoading(false);
+        finish();
         alertify.error("Something went wrong!");
       });
   };
@@ -338,6 +274,8 @@ export default function LoginPage(props) {
       return;
     }
 
+    if (submitting.current) return;
+    submitting.current = true;
     setLoading(true);
     var url = "api/users/resetPassword";
     var data = {
@@ -346,19 +284,19 @@ export default function LoginPage(props) {
     axiosAPI
       .post(url, data)
       .then((response) => {
-        setLoading(false);
+        finish();
         if (response?.statusText != "" && response?.statusText != "OK") {
           // auto logout if 401 response returned from api
           // logout();
           return Promise.reject(response.statusText);
         } else if (response?.data?.status === true) {
-          alertify.error(response?.data?.message ?? "Something went wrong!");
+          alertify.success(response?.data?.message ?? "Reset requested.");
         } else {
           alertify.error(response?.data?.Err ?? "Something went wrong!");
         }
       })
       .catch((e) => {
-        setLoading(false);
+        finish();
         alertify.error("Something went wrong!");
       });
   };
@@ -392,7 +330,7 @@ export default function LoginPage(props) {
                 color="dark"
                 mt={1}
               >
-                AGRINXT MES
+                AGRICO MES
               </MDTypography>
               <MDTypography variant="h6" fontWeight="light" color="dark" mt={1}>
                 Please enter your credentials
@@ -402,7 +340,7 @@ export default function LoginPage(props) {
         </MDBox>
 
         <MDBox pt={4} pb={3} px={3}>
-          <MDBox component="form" role="form">
+          <MDBox component="form" role="form" onSubmit={handleSubmit}>
             <MDBox mb={2}>
               <MDTypography
                 fontWeight="regular"
@@ -479,6 +417,8 @@ export default function LoginPage(props) {
                 <Dialog
                   open={isNewReq || isNewGen}
                   onClose={() => {
+                    if (submitting.current) return;
+                    setNewPin(Array(6).fill(""));
                     setIsNewGen(false);
                     setIsNewReq(false);
                   }}
@@ -509,20 +449,22 @@ export default function LoginPage(props) {
                           ? () => {
                             setIsNewGen(false);
                             setIsNewReq(false);
+                            setNewPin(Array(6).fill(""));
                           }
                           : null
                       }
                     >
-                      CLose
+                      Close
                     </MDButton>
                     <MDButton
                       variant="gradient"
                       color="info"
-                      type="submit"
+                      type="button"
+                      disabled={loading}
                       onClick={
                         !loading
                           ? isNewGen
-                            ? () => onGenerate(false, isNewGen ? true : false)
+                            ? () => onGenerate(false, true)
                             : handleSubmit
                           : null
                       }
@@ -589,9 +531,9 @@ export default function LoginPage(props) {
                 color="info"
                 fullWidth
                 type="submit"
-                onClick={handleSubmit}
+                disabled={loading}
               >
-                sign in
+                {retryCheck ? "Retry availability check" : "Sign in"}
               </MDButton>
             </MDBox>
           </MDBox>

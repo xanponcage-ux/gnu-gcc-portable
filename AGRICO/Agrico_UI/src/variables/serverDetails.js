@@ -36,8 +36,6 @@ const serverDetails = {
   // baseURL: 'https://tsmwebapps01.corp.tatasteel.com:5559/',
 
   RefreshTokenAPI: "api/users/refresh_token",
-  REFRESH_KEY: "9231f9cc-557c-4dd8-ac5c-babc20aad792",
-  SCREEN_AUTH_KEY: "8e38c77d-ec78-481d-8658-8911d5a1e142",
   PersonalNo: "",
   AccessToken: "",
   RefreshToken: "",

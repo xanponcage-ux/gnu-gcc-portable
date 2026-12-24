@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 
 // react-router components
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
@@ -7,68 +7,99 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 
-
 // Material Dashboard 2 React themes
 import theme from "assets/theme";
-
-
 
 // Material Dashboard 2 React routes
 import routes from "routes";
 
 // Material Dashboard 2 React contexts
-import {
-  useMaterialUIController,
-  setMiniSidenav,
-  setOpenConfigurator,
-} from "context";
-
-// Images
-
-
+import { useMaterialUIController } from "context";
 import "./alertify.css";
-import IdleTimer from "./IdleTimer";
+import monitorSession from "./IdleTimer";
+import api, { currentSession, restore, sessionEvent, signOut } from "./agricoApi";
+import moment from "moment";
+import alertify from "alertifyjs";
 
+function ProtectedRoutes({ children }) {
+  const { pathname } = useLocation();
+  const [active, setActive] = useState(currentSession);
+  const [failure, setFailure] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const update = () => setActive(currentSession());
+    let mounted = true;
+    window.addEventListener(sessionEvent, update);
+    restore().then(update).catch(error => { if (mounted) setFailure(error.message); });
+    return () => {
+      mounted = false;
+      window.removeEventListener(sessionEvent, update);
+    };
+  }, [attempt]);
+
+  // Track only screen paths for the desktop menu's duplicate-tab warning.
+  // The previous HTML load handler also captured reset links and cleared other apps.
+  useEffect(() => {
+    if (!active || !/^\/agsm\d{3}$/i.test(pathname)) return;
+    const route = pathname.toLowerCase();
+    const name = "agrico_routes";
+    let registered = false;
+    const update = add => {
+      if (registered === add) return;
+      const item = document.cookie.split(/;\s*/).find(pair => pair.startsWith(name + "="));
+      const open = (item?.slice(name.length + 1) || "").split("|").filter(Boolean);
+      if (add) open.push(route);
+      else if (open.includes(route)) open.splice(open.indexOf(route), 1);
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = name + "=" + open.join("|") + "; SameSite=Strict" + secure;
+      registered = add;
+    };
+    const show = () => update(true);
+    const hide = () => update(false);
+    show();
+    window.addEventListener("pageshow", show);
+    window.addEventListener("pagehide", hide);
+    return () => {
+      window.removeEventListener("pageshow", show);
+      window.removeEventListener("pagehide", hide);
+      hide();
+    };
+  }, [active?.sessionId, pathname]);
+
+  useEffect(() => {
+    if (!active) return;
+    const stop = monitorSession(active);
+    const checked = "agrico.passwordChecked";
+    const login = localStorage.getItem("agrico.session");
+    if (localStorage.getItem(checked) !== login) {
+      localStorage.setItem(checked, login);
+      api.post("api/users/checkPasswordExpiry", {}).then(({ data }) => {
+        const expiry = data?.[0]?.[1];
+        if (!expiry) return;
+        const days = moment(expiry).diff(moment(), "days");
+        if (days <= 15) alertify.warning("Your password expires in " + days + " days (" +
+          moment(expiry).format("DD-MMM-YYYY") + "). Please change your password.");
+      }).catch(() => {
+        if (localStorage.getItem(checked) === login) localStorage.removeItem(checked);
+      });
+    }
+    return stop;
+  }, [active]);
+
+  if (active) return children;
+  if (failure) return <div role="alert">
+    Unable to restore your Agrico session. {failure}
+    <button onClick={() => { setFailure(""); setAttempt(n => n + 1); }}>Retry</button>
+    <button onClick={() => signOut()}>Sign in again</button>
+  </div>;
+  return <div role="status">Checking your session…</div>;
+}
 
 export default function App() {
-  const [controller, dispatch] = useMaterialUIController();
-  const {
-    miniSidenav,
-    direction,
-    layout,
-    openConfigurator,
-    sidenavColor,
-    transparentSidenav,
-    whiteSidenav,
-    darkMode,
-  } = controller;
-  const [onMouseEnter, setOnMouseEnter] = useState(false);
-  const [rtlCache, setRtlCache] = useState(null);
+  const [{ direction }] = useMaterialUIController();
   const { pathname } = useLocation();
-
-  // useEffect(() => {
-  //   //document.body.style.zoom = "85%";
-  // }, []);
-
-  // Open sidenav when mouse enter on mini sidenav
-  const handleOnMouseEnter = () => {
-    if (miniSidenav && !onMouseEnter) {
-      setMiniSidenav(dispatch, false);
-      setOnMouseEnter(true);
-    }
-  };
-
-  // Close sidenav when mouse leave mini sidenav
-  const handleOnMouseLeave = () => {
-    if (onMouseEnter) {
-      setMiniSidenav(dispatch, true);
-      setOnMouseEnter(false);
-    }
-  };
-
-  // Change the openConfigurator state
-  const handleConfiguratorOpen = () =>
-    setOpenConfigurator(dispatch, !openConfigurator);
+  const isPublic = ["/", "/signin", "/undermaintenance"].includes(pathname) ||
+    pathname.startsWith("/resetPassword/");
 
   // Setting the dir attribute for the body element
   useEffect(() => {
@@ -99,7 +130,7 @@ export default function App() {
             exact
             path={route.route}
             element={route.component}
-            key={route.key}
+            key={route.key || route.route}
           />
         );
       }
@@ -107,33 +138,16 @@ export default function App() {
       return null;
     });
 
-  useEffect(() => {
-    const timer = new IdleTimer({
-      timeout: 3600, //expire after 60 mins
-      onTimeout: () => {
-        window.close();
-        window.location.href = "#/signin";
-      },
-      onExpired: () => {
-        // do something if expired on load
-        window.location.href = "#/signin";
-      }
-    });
-
-    return () => {
-      timer.cleanUp();
-    };
-  }, []);
-
-
-
+  const pages = (
+    <Routes>
+      {getRoutes(routes)}
+      <Route path="/" element={<Navigate to="/signin" replace />} />
+    </Routes>
+  );
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Routes>
-        {getRoutes(routes)}
-        <Route path="/" element={<Navigate to="/signin" />} />
-      </Routes>
+      {isPublic ? pages : <ProtectedRoutes>{pages}</ProtectedRoutes>}
     </ThemeProvider>
   );
 }

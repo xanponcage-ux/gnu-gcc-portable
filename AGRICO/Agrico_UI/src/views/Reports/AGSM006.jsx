@@ -1,3 +1,4 @@
+import { format, isValid } from "date-fns";
 import React, { useEffect, useState, useRef, forwardRef } from "react";
 // @mui material components
 
@@ -11,7 +12,7 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
 import Preloader from "components/Preloader/Preloader";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
+import AgricoTable from "components/AgricoTable";
 import "tabulator-tables/dist/css/tabulator_simple.min.css";
 import ReactSelect from "components/Select/ReactSelect";
 import DatePicker from "components/DateTime/DatePicker";
@@ -28,7 +29,6 @@ import FormHelperText from "@mui/material/FormHelperText";
 import alertify from "alertifyjs";
 import "../../alertify.css";
 import "moment/locale/en-gb.js";
-import jwt from "jsonwebtoken";
 import { styled } from "@mui/material/styles";
 // Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
@@ -45,7 +45,7 @@ import authorsTableData from "layouts/tables/data/authorsTableData";
 import projectsTableData from "layouts/tables/data/projectsTableData";
 import routes from "routes";
 
-import axiosAPI from "../../axiosAPI";
+import axiosAPI, { screenAccess } from "agricoApi";
 import serverDetails from "../../variables/serverDetails";
 import Tooltip from "@mui/material/Tooltip";
 import EventRepeat from "@mui/icons-material/EventRepeat";
@@ -53,7 +53,6 @@ import Event from "@mui/icons-material/Event";
 import Today from "@mui/icons-material/Today";
 
 import "../../tabulatorCss.scss";
-import { GetAuthorization } from "utils";
 
 export default function AGSM006() {
   const [state, setState] = React.useState({
@@ -109,257 +108,88 @@ export default function AGSM006() {
     setAllValues({ ...allValues, [e.target.name]: e.target.value });
   };
 
-  function fetchData() {
-    if (serverDetails.devMode) {
-      setRestricted(false);
-    }
-    setLoading(true);
-    GetAuthorization().then((token) => {
-      validateUser(token);
-      //page load functions here
-      Promise.all([getGroupPlantId(token.accessToken)]).finally(() => {
-        setLoading(false);
-      });
-      // getProdCat();
-    });
-  }
-
-  //page load
   useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      try {
+        const access = await screenAccess("AGSM006");
+        const allowed = access.PS_AUTH_DML === "Y" || serverDetails.devMode;
+        setRestricted(!allowed);
+        setAdmin(allowed);
+        setReadWriteAccess(access.LS_READ_WRITE_FLAG !== "RL_RW");
+        if (!allowed) return;
+        await getGroupPlantId();
+      } catch (error) {
+        alertify.error(error.message);
+      } finally {
+        setLoading(false);
+      }
+    }
     fetchData();
   }, []);
-  useEffect(() => {
-    if (prodInquiryData) {
-      setprodInquiryTable(
-        new Tabulator("#inquiryTable", {
-          //   pagination: "local", //enable local pagination.
-          data: prodInquiryData,
-          columns: prodInquiryColumn,
-          height: 400,
-          layout: "fitDataFill",
-        })
-      );
-    }
-  }, [prodInquiryData]);
 
-  const validateUser = async (token) => {
-    try {
-      var plant = "";
-      //if (serverDetails.PersonalNo === ``)
-      {
-        var userDetails = jwt.verify(
-          token.refreshToken,
-          serverDetails.REFRESH_KEY
-        );
+  const getGroupPlantId = () => {
 
-        plant = userDetails.payload.plant;
-        serverDetails.PersonalNo = userDetails.payload.id;
-        serverDetails.Plant = userDetails.payload.plant;
-        serverDetails.Company = userDetails.payload.company;
-      }
-
-      if (
-        serverDetails.PersonalNo == null ||
-        serverDetails.PersonalNo == undefined ||
-        serverDetails.PersonalNo === ``
-      ) {
-        window.location.href = "#/signin";
-      }
-
-      var userId = serverDetails.PersonalNo;
-      var pageName = "AGSM006";
-
-      var authDetails = await getScreenAuth(
-        plant,
-        userId,
-        pageName,
-        token.accessToken
-      );
-
-      if (authDetails) {
-        setRestricted(false);
-        if (authDetails.payload.PS_AUTH_DML == "Z") {
-          setRestricted(true);
-          setAdmin(false);
-        } else if (authDetails.payload.PS_AUTH_DML == "Y") {
-          setAdmin(true);
-          if (authDetails.payload.LS_READ_WRITE_FLAG == "RL_RW") {
-            setReadWriteAccess(false);
-            alertify.success(
-              "You are authorized to make changes from this page"
-            );
-          } else {
-            setReadWriteAccess(true);
-            alertify.error(
-              "You are not authorized to make changes from this page"
-            );
-          }
-        } else {
-          alertify.error(
-            "You are not authorized to make changes from this page"
-          );
-        }
-        // }
-      } else {
-        setRestricted(true);
-        setAdmin(false);
-      }
-    } catch {
-      setRestricted(true);
-      setAdmin(false);
-      if (serverDetails.devMode == false) {
-        window.location.href = "#/signin";
-      }
-    }
-
-    if (serverDetails.devMode == true) {
-      setRestricted(false);
-      setAdmin(true);
-    }
-  };
-
-  const getScreenAuth = (plantCd, userId, pageName, accessToken) =>
-    new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/users/screenAuth";
-
-      if (serverDetails.devMode == true) {
-        //(userId = "198447"), (pageName = "TSMCPPF001");
-      }
-      var data = { plantCd: plantCd, user: userId, page: pageName };
-
-      axiosAPI.post(url, data, defaultOptions).then((response) => {
-        if (response.statusText != "" && response.statusText != "OK") {
-          reject(null);
-        } else {
-          var encryptUserInfo = response.data;
-          var authDetails = jwt.verify(
-            encryptUserInfo,
-            serverDetails.SCREEN_AUTH_KEY
-          );
-          if (authDetails) {
-            resolve(authDetails);
-          } else {
-            reject(null);
-          }
-        }
+    let data = {
+      adid: serverDetails.PersonalNo,
+    };
+    var url = "api/common/getGroupPlant";
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.filter(row => String(row[1]) === "4603").map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = String(row[1]);
+          items.push(obj);
+        });
+        setPlant(items);
+        if (!items.length) { return; }
+        setSelectedPlant(items[0]);
+        return Promise.all([getProcessList(items[0]), getProductName(items[0]),getMatGrp(items[0])]);
       });
-    });
-
-  const getGroupPlantId = (accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-
-      let data = {
-        adid: serverDetails.PersonalNo,
-      };
-      var url = "api/common/getGroupPlant";
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-            resolve();
-          } else {
-            var items = [];
-            response.data.filter(row => String(row[1]) === "4603").map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = String(row[1]);
-              items.push(obj);
-            });
-            setPlant(items);
-            if (!items.length) { resolve(); return; }
-            setSelectedPlant(items[0]);
-            Promise.all([getProcessList(items[0], accessToken), getProductName(items[0], accessToken),getMatGrp(items[0], accessToken)]).finally(() => {
-              resolve();
-            });
-          }
-        })
-        .catch((f) => {
-          resolve();
-        });
-    });
   };
 
-  const getProcessList = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getProcessList = (value) => {
 
-      // var url = "api/ttsm007/GetCustDesc";
-      var url = "api/agsm006/getProcess";
-      let data = {
-        plant: value.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[1];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setProcessList(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    // var url = "api/ttsm007/GetCustDesc";
+    var url = "api/agsm006/getProcess";
+    let data = {
+      plant: value.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[1];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setProcessList(items);
+      });
   };
 
-  const getMatGrp = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getMatGrp = (value) => {
 
-      var url = "api/agsm006/getMatGrp";
-      let data = {
-        plant: value.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            console.log(response.data);
-            response.data.map((row) => {
-              var obj = new Object();
-              console.log(row);
-              obj.label = row[0];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setMatGrp(items);
-            console.log(matGrp);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/agsm006/getMatGrp";
+    let data = {
+      plant: value.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setMatGrp(items);
+      });
   };
 
   const handlePlantChange = (value) => {
@@ -368,10 +198,9 @@ export default function AGSM006() {
     if (value) {
       setProcessList(0);
       setLoading(true);
-      GetAuthorization().then((token) => {
-        Promise.all([getProcessList(value, token.accessToken), getProductName(value, token.accessToken)]).finally(() => {
-          setLoading(false);
-        });
+      Promise.all([getProcessList(value), getProductName(value)]).catch(error => alertify.error(error.message))
+        .finally(() => {
+        setLoading(false);
       });
     }
   };
@@ -419,66 +248,50 @@ export default function AGSM006() {
     }
 
     setLoading(true);
-    GetAuthorization().then((token) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + token.accessToken,
-        },
-      };
-      var url;
-      // var data = {
-      //     plant: selectedPlant.value,
-      //     // BUnit :value[0]
-      // };
-      var ProdDtFrm = document.getElementById("ProdDtFrm").value;
-      var ProdDtTo = document.getElementById("ProdDtTo").value;
-      // var SchedDtFrm = document.getElementById("SchedDtFrm").value;
-      // var SchedDtTo = document.getElementById("SchedDtTo").value;
+    var url;
+    // var data = {
+    //     plant: selectedPlant.value,
+    //     // BUnit :value[0]
+    // };
+    var ProdDtFrm = isValid(dateValueFrom) ? format(dateValueFrom, "dd-MMM-yyyy") : "";
+    var ProdDtTo = isValid(dateValueTO) ? format(dateValueTO, "dd-MMM-yyyy") : "";
 
-      var data = {
-        plant: selectedPlant ? selectedPlant.value : "",
-        Process: selectedProcess ? selectedProcess.value : "",
-        pname: selectedPname ? selectedPname.value  : "",
-        matGrp: selectedMatGrp ? selectedMatGrp.value : "",
-        //NextProcess: selectedNextProcess ? selectedNextProcess : "",
-        // Order_ID: allValues.order,
-        // OrderItem: allValues.item,
-        Batch_Id: allValues.Batch_Id,
-        MBatch_Id: allValues.MBatch_Id,
-        ThickMax: allValues.thikMax,
-        ThickMin: allValues.thikMin,
-        WidthMax: allValues.widthMax,
-        WidthMin: allValues.widthMin,
-        //shift: selectedShift ? selectedShift.value : "",
-        ProdDtFrom: ProdDtFrm,
-        ProdDtTo: ProdDtTo,
-        prodType: prodType !== null ? prodType?.value : "",
-        // SchedDtFrom: SchedDtFrm,
-        // SchedDtTo: SchedDtTo,
-      };
-      url = "api/agsm006/getProdInqData";
+    var data = {
+      plant: selectedPlant ? selectedPlant.value : "",
+      Process: selectedProcess ? selectedProcess.value : "",
+      pname: selectedPname ? selectedPname.value  : "",
+      matGrp: selectedMatGrp ? selectedMatGrp.value : "",
+      //NextProcess: selectedNextProcess ? selectedNextProcess : "",
+      // Order_ID: allValues.order,
+      // OrderItem: allValues.item,
+      Batch_Id: allValues.Batch_Id,
+      MBatch_Id: allValues.MBatch_Id,
+      ThickMax: allValues.thikMax,
+      ThickMin: allValues.thikMin,
+      WidthMax: allValues.widthMax,
+      WidthMin: allValues.widthMin,
+      //shift: selectedShift ? selectedShift.value : "",
+      ProdDtFrom: ProdDtFrm,
+      ProdDtTo: ProdDtTo,
+      prodType: prodType !== null ? prodType?.value : "",
+      // SchedDtFrom: SchedDtFrm,
+      // SchedDtTo: SchedDtTo,
+    };
+    url = "api/agsm006/getProdInqData";
 
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            if (response.data[1]) {
-              setProdInquiryData(response.data[1]);
-            } else {
-              alertify.error("No Data Found");
-            }
-          }
-        })
-        .catch((error) => {
-          setProdInquiryData([]);
-          // setprodInquiryTable(null);
-        })
-        .finally((f) => {
-          setLoading(false);
-        });
-    });
+    axiosAPI
+      .post(url, data)
+      .then((response) => {
+        if (response.data[1]) {
+          setProdInquiryData(response.data[1]);
+        } else {
+          alertify.error("No Data Found");
+        }
+      })
+      .catch(error => alertify.error(error.message))
+      .finally((f) => {
+        setLoading(false);
+      });
   };
 
   const handleShiftChange = (value) => {
@@ -1151,43 +964,30 @@ export default function AGSM006() {
     }
     var date = new Date();
     var fileName = "AGSM006 " + date.toString() + ".xlsx";
+    if (!prodInquiryTable?.download) return;
     prodInquiryTable.download("xlsx", fileName, {
       sheetName: "Sheet1",
     });
   };
 
-  const getProductName = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getProductName = (value) => {
 
-      var url = "api/ttsm005/getpphProductName";
-      let data = {
-        plant: value.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setPname(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/ttsm005/getpphProductName";
+    let data = {
+      plant: value.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setPname(items);
+      });
   };
 
   const handlePnameChange = (value) => {
@@ -1672,7 +1472,7 @@ export default function AGSM006() {
                     ></Grid>
                     <Grid container spacing={1}>
                       <Grid item xs={12}>
-                        <div id="inquiryTable" />
+                        <AgricoTable id="inquiryTable" rows={prodInquiryData} columns={prodInquiryColumn} onReady={setprodInquiryTable} height={400} />
                         {/* <ReactTabulator
                                                     id="getCustomerTable"
                                                     ref={ref => { customerTable = ref }}

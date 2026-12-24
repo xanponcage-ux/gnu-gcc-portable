@@ -28,7 +28,7 @@ import MDTypography from "components/MDTypography";
 // Material Dashboard 2 React base styles
 import typography from "assets/theme/base/typography";
 
-function Footer({ light }) {
+function Footer({ light = false }) {
   const { size } = typography;
 
   return (
@@ -131,11 +131,6 @@ function Footer({ light }) {
     </MDBox>
   );
 }
-
-// Setting default props for the Footer
-Footer.defaultProps = {
-  light: false,
-};
 
 // Typechecking props for the Footer
 Footer.propTypes = {

@@ -151,9 +151,9 @@ export default function AGSM001() {
                   </Grid>
                   <Grid item xs={7} sm={5} md={2.5}>
                     <LocalizationProvider dateAdapter={AdapterDateFns}>
-                      <MobileDatePicker label="Schedule Date" value={scheduleDate} inputFormat="dd-MMM-yyyy"
+                      <MobileDatePicker label="Schedule Date" value={scheduleDate} format="dd-MMM-yyyy"
                         disabled={busy || !access.canWrite} onChange={setScheduleDate} closeOnSelect
-                        renderInput={params => <TextField {...params} id="agsm001-schedule-date" size="small" fullWidth />} />
+                        slotProps={{ textField: { id: "agsm001-schedule-date", size: "small", fullWidth: true } }} />
                     </LocalizationProvider>
                   </Grid>
                   <Grid item xs={5} sm={3} md={1.5}>

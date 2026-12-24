@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
-const defaultChangeSet = "2026-12-16-fg-planning";
+const defaultChangeSet = "2026-12-24-react19-session";
 const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 
 function relativePath(value) {
@@ -20,7 +20,10 @@ function relativePath(value) {
 function targetPath(root, project, file) {
   if (!["Agrico_NODE", "Agrico_UI"].includes(project)) throw new Error("Invalid Agrico project");
   relativePath(file);
-  if (!file.startsWith("src/")) throw new Error("Only application source files may be transferred");
+  const buildFile = project === "Agrico_UI" && [
+    "package.json", "package-lock.json", ".gitignore", "public/index.html", "config-overrides.js", "azure-pipelines.yml",
+  ].includes(file);
+  if (!buildFile && !file.startsWith("src/")) throw new Error("Unexpected transfer target: " + file);
   let current = root;
   for (const part of [project, ...file.split("/")]) {
     current = path.join(current, part);
@@ -86,6 +89,52 @@ function patchFile(bytes, patch) {
     (document.trailing ? document.eol : ""), "utf8") : bytes;
 }
 
+// Match complete original or updated blocks without duplicating credentials,
+// environment-specific context or the npm lockfile in the transfer manifest.
+function sourcePatch(job, original) {
+  const source = targetPath(path.dirname(__dirname), job.Project, job.File);
+  const bytes = fs.readFileSync(source);
+  const desired = decode(bytes);
+  const hash = lines => digest(lines.join("\n"));
+  if (hash(desired.lines) !== job.SourceSHA256) {
+    throw new Error("Source version differs from the manifest. Use the matching rough checkout.");
+  }
+  if (original === null) {
+    if (job.NewFile) return bytes;
+    throw new Error("Missing existing file");
+  }
+  const doc = decode(original);
+  if (hash(doc.lines) === job.SourceSHA256) return original;
+  if (job.NewFile) {
+    // This file was ignored in the previous UI. It is backed up before npm ci.
+    if (job.Project === "Agrico_UI" && job.File === "package-lock.json") return bytes;
+    throw new Error("New file already exists with different contents");
+  }
+  if (!job.blocks?.length) throw new Error("Missing source change blocks");
+  const normal = lines => lines.map(line => line.trimEnd());
+  const hits = (lines, length, first, expected) => {
+    const matches = [];
+    for (let i = 0; i + length <= lines.length; i++) {
+      if (digest(lines[i]) === first && hash(lines.slice(i, i + length)) === expected) matches.push(i);
+    }
+    return matches;
+  };
+  for (const [length, first, before, start, end] of job.blocks) {
+    const text = desired.lines.slice(start, end);
+    const after = normal(text);
+    const lines = normal(doc.lines);
+    const oldAt = hits(lines, length, first, before);
+    const newAt = hits(lines, after.length, digest(after[0]), hash(after));
+    const within = (found, size, at, count) => found.every(i => i >= at && i + size <= at + count);
+    if (oldAt.length === 1 && within(newAt, text.length, oldAt[0], length)) {
+      doc.lines.splice(oldAt[0], length, ...text);
+    } else if (newAt.length !== 1 || !within(oldAt, length, newAt[0], text.length)) {
+      throw new Error("Changed or ambiguous block near source line " + (start + 1) + ". No files written.");
+    }
+  }
+  return Buffer.from(doc.bom + doc.lines.join(doc.eol) + (doc.trailing ? doc.eol : ""), "utf8");
+}
+
 function snapshot(file) {
   if (!fs.existsSync(file)) return null;
   if (!fs.statSync(file).isFile()) throw new Error("Target is not a file: " + file);
@@ -126,10 +175,14 @@ function main(args) {
     if (!fs.statSync(path.join(root, job.Project)).isDirectory()) throw new Error("Missing project folder");
     if (targets.has(file.toLowerCase())) throw new Error("Duplicate target in transfer manifest");
     targets.add(file.toLowerCase());
-    const patch = JSON.parse(fs.readFileSync(path.join(bundle, relativePath(job.Patch)), "utf8"));
+    const patch = job.SourceSHA256 ? null :
+      JSON.parse(fs.readFileSync(path.join(bundle, relativePath(job.Patch)), "utf8"));
     const original = snapshot(file);
     let next;
-    if (job.NewFile) {
+    if (job.SourceSHA256) {
+      try { next = sourcePatch(job, original); }
+      catch (error) { throw new Error(job.Project + "/" + job.File + ": " + error.message); }
+    } else if (job.NewFile) {
       if (typeof patch.content !== "string") throw new Error("Missing new file content");
       next = Buffer.from(patch.content, "utf8");
       if (original !== null) {

@@ -21,9 +21,8 @@ import Button from "@mui/material/Button";
 import { Link } from "react-router-dom";
 // prop-types is a library for typechecking of props.
 import PropTypes from "prop-types";
-import { useNavigate } from "react-router-dom";
 import moment from "moment";
-import axiosAPI from "../../../axiosAPI";
+import axiosAPI, { signOut } from "agricoApi";
 import alertify from "alertifyjs";
 import ProfilePic from "../../../../src/assets/img/th.jpeg"
 // @mui material components
@@ -85,18 +84,18 @@ import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import CloseIcon from "@mui/icons-material/Close";
+import MenuIcon from "@mui/icons-material/Menu";
 import Tooltip from "@mui/material/Tooltip";
-import { GetAuthorization } from "utils";
 
 function DefaultNavbar({
-  brand,
+  brand = "AGRICO MES",
   routes,
-  transparent,
-  light,
-  action,
-  sticky,
-  relative,
-  center,
+  transparent = false,
+  light = false,
+  action = false,
+  sticky = false,
+  relative = false,
+  center = false,
   module,
   page,
 }) {
@@ -137,71 +136,9 @@ function DefaultNavbar({
     return () => window.removeEventListener("resize", displayMobileNavbar);
   }, []);
 
-  // LOGOUT AREA
-  const [counts, setcounts] = useState(0);
-  const history = useNavigate();
-
-  async function check() {
-    var data = JSON.parse(localStorage.getItem("userCredential"));
-    checkLastActive();
-    if (!data) {
-      sessionStorage.clear();
-      const tmm_sessionId = localStorage.getItem("tmm_sessionId");
-      localStorage.clear();
-      localStorage.setItem("tmm_sessionId", tmm_sessionId);
-      window.top.close();
-      history("/signin");
-    }
-    setcounts(counts + 1);
-  }
-  async function checkLastActive() {
-    var unix = localStorage.getItem("lastActiveTime");
-    if (unix) {
-      const idleTime = parseInt(localStorage.getItem("idleTime"))
-        ? parseInt(localStorage.getItem("idleTime"))
-        : 60;
-      var lastTime = moment.unix(unix);
-      var duration = moment.duration(moment().diff(lastTime));
-      var minutes = duration.asMinutes();
-      if (minutes > idleTime) {
-        // number in minutes
-        logoutFunc();
-      }
-    }
-  }
-
-  // Write this line
-  useEffect(() => {
-    document.title = page;
-    check();
-    const timer = setInterval(() => {
-      check();
-    }, 5000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-
-  const logoutFunc = () =>
-    new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + localStorage.getItem("tmm_accessToken"),
-        },
-      };
-      var url = serverDetails.baseURL + "api/users/logout";
-      axiosAPI
-        .post(
-          url,
-          { refreshToken: localStorage.getItem("tmm_refreshToken") },
-          defaultOptions
-        )
-        .then(async () => {
-          sessionStorage.clear();
-          localStorage.clear();
-          history("/signin");
-        });
-    });
+  const changingPassword = useRef(false);
+  const logoutFunc = () => signOut();
+  useEffect(() => { document.title = page; }, [page]);
 
   const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     "& .MuiDialogContent-root": {
@@ -268,20 +205,12 @@ function DefaultNavbar({
       />
     ));
 
-  function getCookie(cname) {
-    let name = cname + "=";
-    let decodedCookie = decodeURIComponent(document.cookie);
-    let ca = decodedCookie.split(";");
-    for (let i = 0; i < ca.length; i++) {
-      let c = ca[i];
-      while (c.charAt(0) == " ") {
-        c = c.substring(1);
-      }
-      if (c.indexOf(name) == 0) {
-        return c.substring(name.length, c.length);
-      }
+  function checkOpenTab(event, route) {
+    const cookie = document.cookie.split(/;\s*/).find(item => item.startsWith("agrico_routes="));
+    if (cookie?.slice("agrico_routes=".length).split("|").includes(route)) {
+      event.preventDefault();
+      alertify.error("This page is already opened!");
     }
-    return "";
   }
 
   // Render the routes on the dropdown menu
@@ -331,43 +260,12 @@ function DefaultNavbar({
                       {col.collapse.map((item, i) => (
                         <MDTypography
                           key={i}
-                          onClick={
-                            JSON.parse(getCookie("routes") || "[]")?.includes(
-                              item.route
-                            )
-                              ? () => {
-                                alertify.error(
-                                  "This page is already opened!"
-                                );
-                              }
-                              : null
-                          }
-                          component={
-                            !JSON.parse(getCookie("routes") || "[]")?.includes(
-                              item.route
-                            )
-                              ? item.route
-                                ? Link
-                                : MuiLink
-                              : null
-                          }
-                          to={
-                            !window.location.hash?.includes(item.route)
-                              ? item.route
-                                ? item.route
-                                : ""
-                              : ""
-                          }
-                          href={
-                            !window.location.hash?.includes(item.route)
-                              ? item.href
-                                ? item.href
-                                : (e) => e.preventDefault()
-                              : (e) => e.preventDefault()
-                          }
-                          // // target={item.href ? "_blank" : ""}
+                          onClick={event => checkOpenTab(event, item.route)}
+                          component={item.route ? Link : MuiLink}
+                          to={item.route || undefined}
+                          href={item.href || undefined}
                           target="_blank"
-                          rel={item.href ? "noreferrer" : "noreferrer"}
+                          rel="noreferrer"
                           minWidth="11.25rem"
                           display="block"
                           variant="button"
@@ -692,78 +590,38 @@ function DefaultNavbar({
     setOpen(true);
   };
 
-  const handleClose = (e) => {
-    setOpen(false);
-    e.preventDefault();
-    var old = document.getElementById("oldPass").value;
-    var newP = document.getElementById("newPass").value;
-    var OldPassword = old.replaceAll(" ", "");
-    var NewPassword = newP.replaceAll(" ", "");
-
-    if (
-      !OldPassword ||
-      !NewPassword ||
-      OldPassword.length == 0 ||
-      NewPassword.length == 0
-    ) {
-      alertify.error("Please provide Old and New Password");
+  const handleClose = async (event) => {
+    event.preventDefault();
+    if (changingPassword.current) return;
+    const oldpass = document.getElementById("oldPass").value;
+    const newpass = document.getElementById("newPass").value;
+    if (!oldpass || !newpass) {
+      alertify.error("Enter the old and new password.");
       return;
     }
 
-    GetAuthorization().then((token) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + token.accessToken,
-        },
-      };
-
-      var url = serverDetails.baseURL + "api/users/changePassword";
-
-      var data = {
-        user: serverDetails.PersonalNo,
-        newpass: NewPassword,
-        oldpass: OldPassword,
-      };
-
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-          } else {
-            if (response.data) {
-              console.log(response.data);
-              if (
-                response.data.offset == 0 &&
-                response.data.errorNum == 28008
-              ) {
-                alertify.error("Error: invalid old password Or new password");
-              } else if (
-                response.data.offset == 0 &&
-                response.data.errorNum == 28003
-              ) {
-                alertify.error(
-                  "Error: password verification for the specified password failed, Password should differ by at least 3 characters. Select a password which has is 8 characters long and contains atleast one alphabet, one numeric digit and one special character"
-                );
-              } else if (
-                response.data.offset == 0 &&
-                response.data.errorNum == 28007
-              ) {
-                alertify.error("Error: the password cannot be reused");
-              } else if (response.data.rowsAffected == 0) {
-                alertify.success(
-                  "Password changed successfully, please login again"
-                );
-                sessionStorage.clear();
-                localStorage.clear();
-                history("/signin");
-              }
-            } else {
-              alertify.error("Invalid Request !!!");
-            }
-          }
-        })
-        .finally((f) => { });
-    });
+    changingPassword.current = true;
+    try {
+      const { data } = await axiosAPI.post("api/users/changePassword", {
+        user: serverDetails.PersonalNo, oldpass, newpass,
+      });
+      if (data?.errorNum || data?.rowsAffected !== 0) {
+        const messages = {
+          28008: "Check the old and new passwords.",
+          28003: "The new password does not meet the password policy.",
+          28007: "This password cannot be reused.",
+        };
+        alertify.error(messages[data?.errorNum] || "Unable to change the password.");
+        return;
+      }
+      setOpen(false);
+      alertify.success("Password changed. Please sign in again.");
+      await signOut();
+    } catch (error) {
+      alertify.error(error.message);
+    } finally {
+      changingPassword.current = false;
+    }
   };
 
   const handleCancel = () => {
@@ -773,13 +631,13 @@ function DefaultNavbar({
   return (
     <AppBar sx={{ position: "fixed", top: 0, zIndex: 10 }}>
       <BootstrapDialog
-        onClose={handleClose}
+        onClose={handleCancel}
         aria-labelledby="customized-dialog-title"
         open={open}
       >
         <BootstrapDialogTitle
           id="customized-dialog-title"
-          onClose={handleClose}
+          onClose={handleCancel}
         >
           Change Password
         </BootstrapDialogTitle>
@@ -844,7 +702,7 @@ function DefaultNavbar({
       <FullScreenNavBar open="false" />
       <MDBox
         py={1}
-        px={{ xs: 4, sm: transparent ? 2 : 3, lg: transparent ? 0 : 2 }}
+        px={{ xs: 1, sm: transparent ? 2 : 3, lg: transparent ? 0 : 2 }}
         width="100%"
         shadow={transparent ? "none" : "md"}
         color={light ? "white" : "dark"}
@@ -874,10 +732,11 @@ function DefaultNavbar({
             <img
               src={logo}
               alt="logo"
-              style={{ width: "7rem", height: "2rem", marginLeft: "3rem" }}
+              style={{ width: mobileView ? "5rem" : "7rem", height: mobileView ? "auto" : "2rem", marginLeft: "3rem" }}
             />
           </MDBox>
           <MDBox
+            display={{ xs: "none", sm: "block" }}
             lineHeight={1}
             py={transparent ? 1.5 : 0.75}
             pl={relative || transparent ? 0 : { xs: 0, lg: 1 }}
@@ -889,7 +748,7 @@ function DefaultNavbar({
             >
               {brand}
             </MDTypography>
-            <Breadcrumbs aria-label="breadcrumb">
+            <Breadcrumbs aria-label="breadcrumb" sx={{ display: { xs: "none", lg: "block" } }}>
               <MDTypography
                 fontWeight="regular"
                 fontSize="small"
@@ -919,17 +778,18 @@ function DefaultNavbar({
           >
             {renderNavbarItems}
           </MDBox>
-          <CurrentWeek />
-          <CurrentDate />
+          {!mobileView && <CurrentWeek />}
+          {!mobileView && <CurrentDate />}
           <MDBox
             display="flex"
             justifyContent="space-between"
             alignItems="center"
           >
             <img
-              alt="../../assets/img/altImg.JPG"
+              alt=""
               src={url}
               style={{
+                display: mobileView ? "none" : "block",
                 width: "2rem",
                 borderRadius: "50%",
                 marginTop: "0.5rem",
@@ -947,57 +807,70 @@ function DefaultNavbar({
               {serverDetails.PersonalNo}
             </MDTypography>
 
-            <MuiLink
-              style={{ cursor: "pointer" }}
-              onClick={PwordChangeFunc}
-              variant="button"
-              color="secondary"
-            >
-              <MDBox
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-              >
-                <PasswordIcon color="primary" />
-                <MDTypography
-                  fontWeight="regular"
-                  fontSize="small"
-                  textTransform="capitalize"
-                  variant="h6"
-                  color={"dark"}
-                  noWrap
-                  style={{ marginLeft: "0.1rem" }}
+            {mobileView ? (
+              <>
+                <IconButton aria-label="Change Password" onClick={PwordChangeFunc}>
+                  <PasswordIcon color="primary" />
+                </IconButton>
+                <IconButton aria-label="Log Out" onClick={logoutFunc}>
+                  <PowerSettingsNewIcon color="primary" />
+                </IconButton>
+              </>
+            ) : (
+              <>
+                <MuiLink
+                  style={{ cursor: "pointer" }}
+                  onClick={PwordChangeFunc}
+                  variant="button"
+                  color="secondary"
                 >
-                  Change Password
-                </MDTypography>
-              </MDBox>
-            </MuiLink>
+                  <MDBox
+                    display="flex"
+                    justifyContent="space-between"
+                    alignItems="center"
+                  >
+                    <PasswordIcon color="primary" />
+                    <MDTypography
+                      fontWeight="regular"
+                      fontSize="small"
+                      textTransform="capitalize"
+                      variant="h6"
+                      color={"dark"}
+                      noWrap
+                      style={{ marginLeft: "0.1rem" }}
+                    >
+                      Change Password
+                    </MDTypography>
+                  </MDBox>
+                </MuiLink>
 
-            <MuiLink
-              style={{ cursor: "pointer" }}
-              onClick={logoutFunc}
-              variant="button"
-              color="secondary"
-            >
-              <MDBox
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-              >
-                <PowerSettingsNewIcon color="primary" />
-                <MDTypography
-                  fontWeight="regular"
-                  fontSize="small"
-                  textTransform="capitalize"
-                  variant="h6"
-                  color={"dark"}
-                  noWrap
-                  style={{ marginLeft: "0.1rem" }}
+                <MuiLink
+                  style={{ cursor: "pointer" }}
+                  onClick={logoutFunc}
+                  variant="button"
+                  color="secondary"
                 >
-                  Log Out
-                </MDTypography>
-              </MDBox>
-            </MuiLink>
+                  <MDBox
+                    display="flex"
+                    justifyContent="space-between"
+                    alignItems="center"
+                  >
+                    <PowerSettingsNewIcon color="primary" />
+                    <MDTypography
+                      fontWeight="regular"
+                      fontSize="small"
+                      textTransform="capitalize"
+                      variant="h6"
+                      color={"dark"}
+                      noWrap
+                      style={{ marginLeft: "0.1rem" }}
+                    >
+                      Log Out
+                    </MDTypography>
+                  </MDBox>
+                </MuiLink>
+              </>
+            )}
           </MDBox>
 
           <MDBox ml={{ xs: "auto", lg: 0 }}>
@@ -1034,17 +907,16 @@ function DefaultNavbar({
                 </MDButton>
               ))}
           </MDBox>
-          <MDBox
-            display={{ xs: "inline-block", lg: "none" }}
-            lineHeight={0}
-            py={1.5}
-            pl={1.5}
-            color={transparent ? "white" : "inherit"}
-            sx={{ cursor: "pointer" }}
-            onClick={openMobileNavbar}
-          >
-            <Icon fontSize="default">{mobileNavbar ? "close" : "menu"}</Icon>
-          </MDBox>
+          {mobileView && (
+            <IconButton
+              aria-label="Navigation menu"
+              aria-expanded={mobileNavbar}
+              onClick={openMobileNavbar}
+              color="inherit"
+            >
+              {mobileNavbar ? <CloseIcon /> : <MenuIcon />}
+            </IconButton>
+          )}
         </MDBox>
         <MDBox
           bgColor={transparent ? "white" : "transparent"}
@@ -1053,7 +925,7 @@ function DefaultNavbar({
           px={transparent ? 2 : 0}
         >
           {mobileView && (
-            <DefaultNavbarMobile routes={routes} open={mobileNavbar} />
+            <DefaultNavbarMobile routes={routes.filter(route => route.name !== "User")} open={mobileNavbar} />
           )}
         </MDBox>
       </MDBox>
@@ -1062,17 +934,6 @@ function DefaultNavbar({
     </AppBar>
   );
 }
-
-// Setting default values for the props of DefaultNavbar
-DefaultNavbar.defaultProps = {
-  brand: "AGRICO MES",
-  transparent: false,
-  light: false,
-  action: false,
-  sticky: false,
-  relative: false,
-  center: false,
-};
 
 // Typechecking props for the DefaultNavbar
 DefaultNavbar.propTypes = {

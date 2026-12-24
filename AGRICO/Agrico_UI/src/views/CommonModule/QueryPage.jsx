@@ -28,7 +28,6 @@ import FormHelperText from "@mui/material/FormHelperText";
 import alertify from "alertifyjs";
 import "../../alertify.css";
 import "moment/locale/en-gb.js";
-import jwt from "jsonwebtoken";
 import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AlarmIcon from "@mui/icons-material/Alarm";
@@ -42,7 +41,7 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DefaultNavbar from "examples/Navbars/DefaultNavbar";
 import DataTable from "examples/Tables/DataTable";
 import breakpoints from "assets/theme/base/breakpoints";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
+import AgricoTable from "components/AgricoTable";
 import "tabulator-tables/dist/css/tabulator_simple.min.css";
 // Data
 import MDAlert from "components/MDAlert";
@@ -50,7 +49,7 @@ import authorsTableData from "layouts/tables/data/authorsTableData";
 import projectsTableData from "layouts/tables/data/projectsTableData";
 import routes from "routes";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
-import axiosAPI from "../../axiosAPI";
+import axiosAPI, { screenAccess } from "agricoApi";
 import serverDetails from "../../variables/serverDetails";
 import EventRepeat from "@mui/icons-material/EventRepeat";
 import Event from "@mui/icons-material/Event";
@@ -66,7 +65,6 @@ import { styled } from "@mui/material/styles";
 import PropTypes from "prop-types";
 import CloseIcon from "@mui/icons-material/Close";
 import { LocalConvenienceStoreOutlined } from "@mui/icons-material";
-import { GetAuthorization } from "utils";
 
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
@@ -146,182 +144,28 @@ export default function QueryPage() {
     const [valueRadio, setValueRadio] = React.useState("S");
     const [connMsg, setConnMsg] = React.useState("");
 
-    function fetchData() {
-        if (serverDetails.devMode) {
-            setRestricted(false);
-        }
-
-        setLoading(true);
-        GetAuthorization().then((token) => {
-            validateUser(token);
-            //page load functions here
-            // getPlantList();
-            Promise.all([getUserScreenAccess(token.accessToken)]).finally(() => {
-                setLoading(false);
-            });
-        });
-    }
-
+    const dbLogin = useRef("");
     useEffect(() => {
-        var o = localStorage.getItem("dbLogin");
-        var salt = "21144S3984CEF5c659C44ZCK37299B4208375IG7DC792A30";
-        if (o) {
-            o = decodeURI(o);
-            if (salt && o.indexOf(salt) != 0)
-                throw new Error('object cannot be decrypted');
-            o = o.substring(salt.length).split('');
-            for (var i = 0, l = o.length; i < l; i++)
-                if (o[i] == '{')
-                    o[i] = '}';
-                else if (o[i] == '}')
-                    o[i] = '{';
-            var d = JSON.parse(o.join(''));
-            console.log(d, "+++++++++++");
-
-            if (d) {
-                setConnMsg("Connection Restored");
-                var s = d.dbUri.split(/[:/]/);
-                setAllValues({
-                    Server: s[0],
-                    Port: s[1],
-                    DBName: s[2],
-                    testId: d.testId,
-                    testCode: d.testCode,
+        async function fetchData() {
+            setLoading(true);
+            try {
+                const auth = await screenAccess("TTSC003");
+                if (auth.PS_AUTH_DML !== "Y" && !serverDetails.devMode) return;
+                const { data } = await axiosAPI.post("api/users/execQueryScreenAccess", {
+                    user: serverDetails.PersonalNo,
                 });
-            } else {
-                setConnMsg("");
+                const allowed = Number(data?.rows?.[0]?.[0]) === 1;
+                setRestricted(!allowed);
+                setAdmin(allowed);
+            } catch (error) {
+                setRestricted(true);
+                alertify.error(error.message);
+            } finally {
+                setLoading(false);
             }
         }
         fetchData();
     }, []);
-
-    const validateUser = async (token) => {
-        try {
-            var plant = "";
-            {
-                var userDetails = jwt.verify(
-                    token.refreshToken,
-                    serverDetails.REFRESH_KEY
-                );
-
-                plant = userDetails.payload.plant;
-                serverDetails.PersonalNo = userDetails.payload.id;
-                serverDetails.Plant = userDetails.payload.plant;
-                serverDetails.Company = userDetails.payload.company;
-            }
-
-            if (
-                serverDetails.PersonalNo == null ||
-                serverDetails.PersonalNo == undefined ||
-                serverDetails.PersonalNo === ``
-            ) {
-                window.location.href = "#/signin";
-            }
-
-            var userId = serverDetails.PersonalNo;
-            var pageName = "TTSC003";
-
-            var authDetails = await getScreenAuth(
-                plant,
-                userId,
-                pageName,
-                token.accessToken
-            );
-
-            if (authDetails) {
-                setRestricted(false);
-            } else {
-
-            }
-        } catch {
-            setRestricted(true);
-            setAdmin(false);
-            if (serverDetails.devMode == false) {
-                window.location.href = "#/signin";
-            }
-        }
-
-        if (serverDetails.devMode == true) {
-            setRestricted(false);
-            setAdmin(true);
-        }
-    };
-
-    const getScreenAuth = (plantCd, userId, pageName, accessToken) =>
-        new Promise((resolve, reject) => {
-            var defaultOptions = {
-                headers: {
-                    Authorization: "Bearer " + accessToken,
-                },
-            };
-            var url = "api/users/screenAuth";
-
-            if (serverDetails.devMode == true) {
-                //(userId = "198447"), (pageName = "TSMCPPF001");
-            }
-            var data = { plantCd: plantCd, user: userId, page: pageName };
-
-            axiosAPI.post(url, data, defaultOptions).then((response) => {
-                if (response.statusText != "" && response.statusText != "OK") {
-                    reject(null);
-                } else {
-                    var encryptUserInfo = response.data;
-                    var authDetails = jwt.verify(
-                        encryptUserInfo,
-                        serverDetails.SCREEN_AUTH_KEY
-                    );
-                    if (authDetails) {
-                        resolve(authDetails);
-                    } else {
-                        reject(null);
-                    }
-                }
-            });
-        });
-
-    useEffect(() => {
-        if (resultData && resultData.length > 0 && resultDataClm && resultDataClm.length > 0) {
-            setResultDataTable(
-                new Tabulator("#resulttable", {
-                    data: resultData,
-                    columns: resultDataClm,
-                    maxHeight: 400,
-                    layout: "fitDataFill",
-                    pagination: "local", //enable local pagination.
-                    paginationSize: 12,
-                })
-            );
-        }
-    }, [resultData, resultDataClm]);
-
-    const getUserScreenAccess = async (accessToken) => {
-        return new Promise((resolve) => {
-            var defaultOptions = {
-                headers: {
-                    Authorization: "Bearer " + accessToken,
-                },
-            };
-
-            let data = {
-                user: serverDetails.PersonalNo,
-            };
-
-            var url = "api/users/execQueryScreenAccess";
-            axiosAPI.post(url, data, defaultOptions).then((response) => {
-                console.log(response.data.rows[0][0])
-                if (response.statusText != "" && response.statusText != "OK") {
-                    setLoading(false);
-                } else {
-                    if (response.data.rows[0][0] != 1) {
-                        setRestricted(true);
-                        setAdmin(false);
-                        setLoading(false);
-                    }
-                    setLoading(false);
-                }
-            });
-        });
-    };
 
     const handlePlantChange = (value) => {
         setSelectedPlant(value);
@@ -329,7 +173,7 @@ export default function QueryPage() {
     };
 
     const checkQueryType = () => {
-        var getLoc = localStorage.getItem("dbLogin");
+        var getLoc = dbLogin.current;
 
         if (getLoc) {
             if (selectedPlant?.value == "ExecuteOperation") {
@@ -367,49 +211,41 @@ export default function QueryPage() {
         var data = {
             queryType: selectedPlant?.value,
             query: b,
-            dt: localStorage.getItem("dbLogin")
+            dt: dbLogin.current
         };
 
         setLoading(true);
-        GetAuthorization().then((token) => {
-            var defaultOptions = {
-                headers: {
-                    Authorization: "Bearer " + token.accessToken,
-                },
-            };
-            axiosAPI
-                .post(url, data, defaultOptions)
-                .then((response) => {
-                    if (response.statusText != "" && response.statusText != "OK") {
-                        setResultExeErrData(response?.error?.response?.data?.name??"Something wents wrong!");
-                    } if (response?.data?.rows) {
-                        alertify.confirm(
-                            `Number of rows will get effected = ${response?.data?.rows?.length}!`, "",
-                            function () {
-                                setTimeout(function () {
-                                    alertify.confirm(
-                                        `Do you want to Execute this?`, "",
-                                        function () {
-                                            ExecuteQuery();
-                                        },
-                                        function () {
-                                            console.log("Cancel");
-                                        }
-                                    );
-                                }, 1000)
-                            },
-                            function () {
-                                console.log("Cancel");
-                            }
-                        );
-                    } else {
-                        setResultExeData(response?.data)
-                    }
-                })
-                .finally((f) => {
-                    setLoading(false);
-                });
-        });
+          axiosAPI
+              .post(url, data)
+              .then((response) => {
+                  if (response.statusText != "" && response.statusText != "OK") {
+                      setResultExeErrData(response?.error?.response?.data?.name??"Something wents wrong!");
+                  } if (response?.data?.rows) {
+                      alertify.confirm(
+                          `Number of rows will get effected = ${response?.data?.rows?.length}!`, "",
+                          function () {
+                              setTimeout(function () {
+                                  alertify.confirm(
+                                      `Do you want to Execute this?`, "",
+                                      function () {
+                                          ExecuteQuery();
+                                      },
+                                      function () {
+                                      }
+                                  );
+                              }, 1000)
+                          },
+                          function () {
+                          }
+                      );
+                  } else {
+                      setResultExeData(response?.data)
+                  }
+              })
+              .catch(error => alertify.error(error.message))
+          .finally((f) => {
+                  setLoading(false);
+              });
     };
 
     const ExecuteQuery = () => {
@@ -433,35 +269,28 @@ export default function QueryPage() {
         var data = {
             queryType: selectedPlant?.value,
             query: b,
-            dt: localStorage.getItem("dbLogin")
+            dt: dbLogin.current
         };
 
         setLoading(true);
-        GetAuthorization().then((token) => {
-            var defaultOptions = {
-                headers: {
-                    Authorization: "Bearer " + token.accessToken,
-                },
-            };
-            axiosAPI
-                .post(url, data, defaultOptions)
-                .then((response) => {
-                    console.log(response)
-                    if (response.statusText != "" && response.statusText != "OK") {
-                        setResultExeErrData(response?.error?.response?.data?.name??"Something wents wrong!");
-                    } else {
-                        if (selectedPlant?.value == "SelectOperation") {
-                            setResultData(response.data[1]);
-                            setResultDataClm(response.data[0]);
-                        } else {
-                            setResultExeData(response?.data)
-                        }
-                    }
-                })
-                .finally((f) => {
-                    setLoading(false);
-                });
-        });
+          axiosAPI
+              .post(url, data)
+              .then((response) => {
+                  if (response.statusText != "" && response.statusText != "OK") {
+                      setResultExeErrData(response?.error?.response?.data?.name??"Something wents wrong!");
+                  } else {
+                      if (selectedPlant?.value == "SelectOperation") {
+                          setResultData(response.data[1]);
+                          setResultDataClm(response.data[0]);
+                      } else {
+                          setResultExeData(response?.data)
+                      }
+                  }
+              })
+              .catch(error => alertify.error(error.message))
+          .finally((f) => {
+                  setLoading(false);
+              });
     };
 
     function encrypt(o, salt) {
@@ -489,50 +318,31 @@ export default function QueryPage() {
 
         var salt = "21144S3984CEF5c659C44ZCK37299B4208375IG7DC792A30";
         var encrypted = encrypt(data, salt);
-        localStorage.setItem("dbLogin", encrypted);
+        dbLogin.current = "";
         setLoading(true);
-        GetAuthorization().then((token) => {
-            var defaultOptions = {
-                headers: {
-                    Authorization: "Bearer " + token.accessToken,
-                },
-            };
-            axiosAPI
-                .post(url, data, defaultOptions)
-                .then((response) => {
-                    if (response.statusText != "" && response.statusText != "OK") {
-                        if (response?.data?.errorNum == 1017) {
-                            alertify.error("Error: ORA-01017: invalid username/password; logon denied");
-                            setConnMsg("Error: ORA-01017: invalid username/password; logon denied")
-                            setLoading(false);
-                        } else if (response?.data?.metaData != 0) {
-                            setConnMsg("Connection Successful")
-                        }
-                        setLoading(false);
-                    } else {
-                        if (response?.data?.errorNum == 1017) {
-                            alertify.error("Error: ORA-01017: invalid username/password; logon denied");
-                            setConnMsg("Error: ORA-01017: invalid username/password; logon denied")
-                            setLoading(false);
-                        } else if (response?.data?.metaData != 0) {
-                            setConnMsg("Connection Successful")
-                        }
-                        setLoading(false);
-
-                    }
-                })
-                .finally((f) => {
-                    setLoading(false);
-                });
-        });
+          axiosAPI
+              .post(url, data)
+              .then((response) => {
+                  if (response.data?.errorNum || !response.data?.metaData) {
+                      setConnMsg("Connection failed");
+                      alertify.error(response.data?.message || "Database connection failed.");
+                      return;
+                  }
+                  dbLogin.current = encrypted;
+                  setConnMsg("Connection Successful");
+              })
+              .catch(error => alertify.error(error.message))
+          .finally((f) => {
+                  setLoading(false);
+              });
     }
 
     const disconnect = async () => {
-        localStorage.removeItem('dbLogin');
+        dbLogin.current = "";
+        setConnMsg("");
     }
 
     const handleChangeQuery = (e) => {
-        console.log(e.target.value);
         setQueryState(e.target.value);
     };
 
@@ -901,7 +711,7 @@ export default function QueryPage() {
                                             ></Grid>
                                             <Grid container spacing={1}>
                                                 <Grid item xs={12}>
-                                                    <div id="resulttable" />
+                                                    <AgricoTable id="resulttable" rows={resultData} columns={resultDataClm} onReady={setResultDataTable} paginationSize={12} revision={resultDataClm} />
 
                                                 </Grid>
                                             </Grid>

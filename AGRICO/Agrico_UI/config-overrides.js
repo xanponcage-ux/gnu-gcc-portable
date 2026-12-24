@@ -13,10 +13,11 @@ module.exports = function override(config, env) {
   };
   config.plugins.push(
     new webpack.ProvidePlugin({
-      process: "process/browser",
+      process: require.resolve("process/browser.js"),
       Buffer: ["buffer", "Buffer"],
     })
   );
 
+  if (env === "production") config.devtool = false;
   return config;
 };

@@ -122,3 +122,76 @@ Changing only React and React DOM from 17.0.2 to 19.3.1 failed because Material 
 - **Session release first.** Expect zero refreshes for valid access and one refresh for ten concurrent expired requests in a tab. Test two tabs, late failures, API restart, idle logout and user changes. A denied screen or Oracle error must produce zero refreshes. A failed refresh must settle every caller. Verify one business transaction and at most one dispatch email per save.
 - **React release second.** Build and test at 18.3.1, then 19.3.1. Verify deep links, login, permitted and denied roles, Excel upload and download, confirmation and rejection, selected coil receipt, the read-only report, production and inventory. Check for duplicate tables, listeners and requests.
 - **Rollout.** Validate both releases in DEV with separate rollback points. The later CMD transfer will include only changed AGSM, login, dashboard and required shared files, with no Git operations in the office folders.
+
+---
+
+## 2026-12-24 — React 19 and Agrico sessions
+
+**This replaces the proposed release order and five-minute access token above.** The approved upgrade goes directly to React and React DOM 19.3.1 with MUI 5.18.0 and MUI X date pickers 7.29.4. The API and UI have separate commits. Deploy both in the same window and sign in again. The existing page permissions, plant checks, read/write decisions and Oracle transaction boundaries stay in place. No TTSM files, environment files, SSL paths, driver paths or database objects are changed.
+
+### What users will see
+
+- Each access token lasts **one hour**. It proves sign-in to the API. The next protected request can renew it in the background while the session is valid. Typing or clicking on a long form sends a lightweight activity signal without saving the form. If you start at 08:00 and keep editing until 09:05, Save can renew the token and submit once.
+- A session ends after **60 minutes idle** or **12 hours from sign-in**, whichever comes first. For example, an active 08:00 login ends at 20:00. Refresh alone does not count as activity. Logout clears Agrico's session across tabs without clearing LDPIS storage.
+- The browser keeps access tokens in memory. A rotating HttpOnly cookie restores the session on reload and in new tabs. The API uses the authenticated user's existing Oracle pool. A failed login closes its own temporary pool. A restart or a lost pool requires a fresh login.
+- Only a verified `ACCESS_TOKEN_EXPIRED` response before processing permits a single automatic retry. Concurrent requests in a tab share one renewal. Credential changes, connection tests and manual SQL are never automatically repeated. Temporary network, permission, business and database failures do not trigger a save retry.
+- AGSM001 and AGSM002 use the shared planning client. AGSM004 uses the read-only mode of AGSM003. AGSM006 and AGSM012 use the same session client. The dashboard, account actions, menus, date controls, tables and shared query screen are covered.
+
+### Transfer from the rough checkout using Windows Command Prompt
+
+Use the matching updated copy of `gnu-gcc-portable`. Stop local development servers before applying. The office folders should already contain the previous application. The default change set is `2026-12-24-react19-session`. Run the check first.
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO"
+```
+
+Review the preview. If a file conflicts, compare it with the corresponding source before proceeding. Check writes only to a temporary directory. Apply rechecks the files, backs up originals, skips applied changes and preserves unrelated local edits outside the matched blocks. The new tracked UI lockfile replaces the old ignored copy after backup. Neither office folder needs Git or PowerShell.
+
+```cmd
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO"
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO"
+```
+
+Keep the printed `Original files` backup in a restricted location. A complete first transfer can change 47 files. After applying, expect zero pending files. For rollback, stop the applications, restore each previously existing file from the backup and remove only files marked `existed: false` in its manifest after checking for newer local edits. Restore the previous UI dependencies and redeploy the previous pair of builds.
+
+### Build and check DEV
+
+Use **Node 24 and npm 11 for the UI**. The UI pipeline now uses the committed lockfile. Build from the UI folder in CMD.
+
+```cmd
+cd /d "D:\AGRICO\Agrico_UI"
+node -v
+npm -v
+npm ci
+npm run build
+```
+
+Use the existing API toolchain and installed API dependencies in the Node project.
+
+```cmd
+cd /d "D:\AGRICO\Agrico_NODE"
+npm run build
+```
+
+- Serve UI and API over HTTPS in DEV. Keep the full UI origin in the environment allowlist. Preserve `Origin`, `Authorization`, `X-Agrico-Client`, `Set-Cookie` and `Cookie` through IIS. The browser scopes the refresh cookie to the external API users directory. For local HTTP use `localhost` consistently on both ports.
+- Run one API worker or route each session consistently to its owning process. A load balancer pinned only to the host is insufficient if the host has multiple Node workers. Check sign-in, reload, a second tab, logout, restart and a second user.
+- For AGSM003 `ORA-01031` match the response's `X-Agrico-Request-Id` to the restricted API log. Check the allocation, row lock, staging insert or procedure step, session user, current schema, service and enabled roles. Have the DBA confirm the synonym target and required privilege. No grants are changed. For account locks, correlate failed sign-ins with the Oracle audit and actual account status.
+- In DEV verify a real permitted and denied account, reset email delivery, the deployed Oracle client location, receipt and plan transactions, and one dispatch email per successful upload. Keep credentials, cookies and tokens out of screenshots and logs.
+
+### Verification
+
+A clean UI dependency installation with strict peer checks and the React 19 production build passed on Node 24.24.0 and npm 11.21.3. The build still reports a large main bundle and older toolchain dependencies. TypeScript checks passed for the Agrico and shared API routes. The separate startup check used placeholder routers for unrelated modules excluded from the working copy.
+
+The browser checks used Chromium with simulated API responses. They covered all six AGSM routes, dashboard links, mobile navigation, direct links and reload, reset and passcode flows, maintenance, change password, a denied role, a read-only role, logout across tabs, planning Excel upload and download, confirmation, rejection, receipt and repeated report loads. A fresh load also preserved another application's storage. The transfer was tested on a copy with Windows line endings, an existing lockfile, local edits, a conflict and a second application. These checks did not access the office folders, IIS, Oracle or SMTP.
+
+Three regression tests stay in the rough checkout. They use mock Oracle pools, mock HTTP responses and synthetic accounts. From the rough checkout with UI and API dependencies installed, run them with Node 24 in CMD.
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+node AGRICO\tests\session-server.cjs
+node AGRICO\tests\session-client.cjs
+node AGRICO\tests\receipt-errors.cjs
+```
+
+The API test checks an active form at 59 minutes and 59 seconds, token renewal at one hour, an idle session with a recent background renewal, and the twelve-hour shift limit. The client test checks a single renewal for ten concurrent expired requests, one processed save, no unsafe replays and no late responses after logout. The receipt test checks the four Oracle failure points and verifies rollback even when the diagnostic query fails.

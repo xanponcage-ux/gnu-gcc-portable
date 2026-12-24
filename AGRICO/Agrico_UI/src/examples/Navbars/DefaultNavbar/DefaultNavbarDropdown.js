@@ -30,11 +30,11 @@ import MDTypography from "components/MDTypography";
 function DefaultNavbarDropdown({
   name,
   icon,
-  children,
-  collapseStatus,
-  light,
-  href,
-  route,
+  children = false,
+  collapseStatus = false,
+  light = false,
+  href = "",
+  route = "",
   collapse,
   ...rest
 }) {
@@ -95,15 +95,6 @@ function DefaultNavbarDropdown({
     </>
   );
 }
-
-// Setting default values for the props of DefaultNavbarDropdown
-DefaultNavbarDropdown.defaultProps = {
-  children: false,
-  collapseStatus: false,
-  light: false,
-  href: "",
-  route: "",
-};
 
 // Typechecking props for the DefaultNavbarDropdown
 DefaultNavbarDropdown.propTypes = {

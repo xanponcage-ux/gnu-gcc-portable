@@ -20,9 +20,7 @@ import Grid from "@mui/material/Grid";
 import alertify from "alertifyjs";
 import "../alertifyjs.css";
 
-import axiosAPI from "../../axiosAPI";
 
-import serverDetails from "../../variables/serverDetails";
 
 import logo from "../../assets/img/Tata_White.png";
 import BasicLayout from "layouts/authentication/components/BasicLayout";
@@ -31,12 +29,6 @@ import ReactSelect from "components/Select/ReactSelect";
 import Preloader from "components/Preloader/Preloader";
 
 export default function NotAvailable(props) {
-    const defaultOptions = {
-        headers: {
-            Authorization: "bearer " + serverDetails.accessToken,
-        },
-    };
-
     const [cardAnimaton, setCardAnimation] = React.useState("cardHidden");
     const [loading, setLoading] = React.useState(false);
     const [initialLoad, setInitialLoad] = React.useState(false);

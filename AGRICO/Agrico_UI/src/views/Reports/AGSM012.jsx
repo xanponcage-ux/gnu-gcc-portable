@@ -12,7 +12,7 @@ import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
 import Preloader from "components/Preloader/Preloader";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
+import AgricoTable from "components/AgricoTable";
 import "tabulator-tables/dist/css/tabulator_simple.min.css";
 import ReactSelect from "components/Select/ReactSelect";
 import MonthPicker from "components/DateTime/DatePicker";
@@ -29,7 +29,6 @@ import FormHelperText from "@mui/material/FormHelperText";
 import alertify from "alertifyjs";
 import "../../alertify.css";
 import "moment/locale/en-gb.js";
-import jwt from "jsonwebtoken";
 import { styled } from "@mui/material/styles";
 // Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
@@ -44,7 +43,7 @@ import IconButton from "@mui/material/IconButton";
 import authorsTableData from "layouts/tables/data/authorsTableData";
 import projectsTableData from "layouts/tables/data/projectsTableData";
 import routes from "routes";
-import axiosAPI from "../../axiosAPI";
+import axiosAPI, { screenAccess } from "agricoApi";
 import serverDetails from "../../variables/serverDetails";
 import Tooltip from "@mui/material/Tooltip";
 import EventRepeat from "@mui/icons-material/EventRepeat";
@@ -52,7 +51,6 @@ import Event from "@mui/icons-material/Event";
 import Today from "@mui/icons-material/Today";
 
 import "../../tabulatorCss.scss";
-import { GetAuthorization } from "utils";
 
 export default function AGSM012() {
   const [state, setState] = React.useState({
@@ -178,336 +176,133 @@ export default function AGSM012() {
     { label: "FG", value: "FG" },
   ];
 
-  //page load
   useEffect(() => {
-    function fetchData() {
-      if (serverDetails.devMode) {
-        setRestricted(false);
-      }
+    async function fetchData() {
       setLoading(true);
-      GetAuthorization().then((token) => {
-        validateUser(token);
-        //page load functions here
-        Promise.all([
-          getGroupPlantId(token.accessToken),
-          getProdCat(token.accessToken),
-        ]).finally(() => {
-          setLoading(false);
-        });
-      });
+      try {
+        const access = await screenAccess("AGSM012");
+        const allowed = access.PS_AUTH_DML === "Y" || serverDetails.devMode;
+        setRestricted(!allowed);
+        setAdmin(allowed);
+        setReadWriteAccess(access.LS_READ_WRITE_FLAG !== "RL_RW");
+        if (!allowed) return;
+        await Promise.all([getGroupPlantId(), getProdCat()]);
+      } catch (error) {
+        alertify.error(error.message);
+      } finally {
+        setLoading(false);
+      }
     }
     fetchData();
   }, []);
 
-  useEffect(() => {
-    if (tabValue == 0) {
-      if (inventoryData && inventoryData.length > 0) {
-        setInventoryDataTable(
-          new Tabulator("#inventoryTable", {
-            //   pagination: "local", //enable local pagination.
-            data: inventoryData,
-            columns: inventoryInfoColumn,
-            maxHeight: 400,
-            layout: "fitDataFill",
-          })
-        );
-      }
-    }
-  }, [inventoryData]);
+  const getGroupPlantId = () => {
 
-  const validateUser = async (token) => {
-    try {
-      var plant = "";
-      //if (serverDetails.PersonalNo === ``)
-      {
-        var userDetails = jwt.verify(
-          token.refreshToken,
-          serverDetails.REFRESH_KEY
-        );
+    let data = {
+      adid: serverDetails.PersonalNo,
+    };
+    var url = "api/common/getGroupPlant";
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.filter(row => String(row[1]) === "4603").map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = String(row[1]);
+          items.push(obj);
+        });
+        setPlant(items);
+        if (!items.length) { return; }
 
-        plant = userDetails.payload.plant;
-        serverDetails.PersonalNo = userDetails.payload.id;
-        serverDetails.Plant = userDetails.payload.plant;
-        serverDetails.Company = userDetails.payload.company;
-      }
-
-      if (
-        serverDetails.PersonalNo == null ||
-        serverDetails.PersonalNo == undefined ||
-        serverDetails.PersonalNo === ``
-      ) {
-        window.location.href = "#/signin";
-      }
-
-      var userId = serverDetails.PersonalNo;
-      var pageName = "AGSM012";
-
-      var authDetails = await getScreenAuth(
-        plant,
-        userId,
-        pageName,
-        token.accessToken
-      );
-
-      if (authDetails) {
-        // if (authDetails.payload.PS_AUTH_USER_SCR != "Y") {
-        //   setRestricted(true);
-        // } else {
-        setRestricted(false);
-        if (authDetails.payload.PS_AUTH_DML == "Z") {
-          setRestricted(true);
-          setAdmin(false);
-        } else if (authDetails.payload.PS_AUTH_DML == "Y") {
-          setAdmin(true);
-          if (authDetails.payload.LS_READ_WRITE_FLAG == "RL_RW") {
-            setReadWriteAccess(false);
-            alertify.success(
-              "You are authorized to make changes from this page"
-            );
-          } else {
-            setReadWriteAccess(true);
-            alertify.error(
-              "You are not authorized to make changes from this page"
-            );
-          }
-        } else {
-          alertify.error(
-            "You are not authorized to make changes from this page"
-          );
-        }
-        // }
-      } else {
-        setRestricted(true);
-        setAdmin(false);
-      }
-    } catch {
-      setRestricted(true);
-      setAdmin(false);
-      if (serverDetails.devMode == false) {
-        window.location.href = "#/signin";
-      }
-    }
-
-    if (serverDetails.devMode == true) {
-      setRestricted(false);
-      setAdmin(true);
-    }
-  };
-
-  const getScreenAuth = (plantCd, userId, pageName, accessToken) =>
-    new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/users/screenAuth";
-
-      if (serverDetails.devMode == true) {
-        //(userId = "198447"), (pageName = "TSMCPPF001");
-      }
-      var data = { plantCd: plantCd, user: userId, page: pageName };
-
-      axiosAPI.post(url, data, defaultOptions).then((response) => {
-        if (response.statusText != "" && response.statusText != "OK") {
-          reject(null);
-        } else {
-          var encryptUserInfo = response.data;
-          var authDetails = jwt.verify(
-            encryptUserInfo,
-            serverDetails.SCREEN_AUTH_KEY
-          );
-          if (authDetails) {
-            resolve(authDetails);
-          } else {
-            reject(null);
-          }
-        }
+        //page_load plant setup for ground inventory
+        setSelectedPlant(items[0]);
+        setSelectedPlantMerg(items[0]);
+        return Promise.all([
+          getCustDesc(items[0]),
+          getOrdTyp(items[0]),
+          getBusinessCd(items[0]),
+          getOdiaFrm(items[0]),
+          getOdiaTo(items[0]),
+         ]);
       });
-    });
-
-  const getGroupPlantId = (accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-
-      let data = {
-        adid: serverDetails.PersonalNo,
-      };
-      var url = "api/common/getGroupPlant";
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-            resolve();
-          } else {
-            var items = [];
-            response.data.filter(row => String(row[1]) === "4603").map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = String(row[1]);
-              items.push(obj);
-            });
-            setPlant(items);
-            if (!items.length) { resolve(); return; }
-
-            //page_load plant setup for ground inventory
-            setSelectedPlant(items[0]);
-            Promise.all([
-              getCustDesc(items[0], accessToken),
-              getOrdTyp(items[0], accessToken),
-              getBusinessCd(items[0], accessToken),
-              getOdiaFrm(items[0], accessToken),
-              getOdiaTo(items[0], accessToken),
-            ]).finally(() => {
-              resolve();
-            });
-
-            //page_load plant setup for merged inventory
-            setSelectedPlantMerg(items[0]);
-          }
-        })
-        .catch((f) => {
-          resolve();
-        });
-    });
   };
 
-  const getBusinessCd = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getBusinessCd = (value) => {
 
-      var url = "api/ttsm007/getBUnitCd";
-      let data = {
-        plant: value?.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[1];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setBunit(items[0]);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/ttsm007/getBUnitCd";
+    let data = {
+      plant: value?.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[1];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setBunit(items[0]);
+      });
   };
 
-  const getCustDesc = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getCustDesc = (value) => {
 
-      var url = "api/ttsm007/GetCustDesc";
-      let data = {
-        plant: value?.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[1];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setCustomerDesc(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/ttsm007/GetCustDesc";
+    let data = {
+      plant: value?.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[1];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setCustomerDesc(items);
+      });
   };
 
-  const getOrdTyp = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getOrdTyp = (value) => {
 
-      var url = "api/ttsm007/GetOrdTyp";
-      let data = {
-        plant: value?.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = row[1];
-              items.push(obj);
-            });
-            setOrdType(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/ttsm007/GetOrdTyp";
+    let data = {
+      plant: value?.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[1];
+          items.push(obj);
         });
-    });
+        setOrdType(items);
+      });
   };
 
-  const getProdCat = (accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getProdCat = () => {
 
-      var url = "api/ttsm007/GetProdCat";
-      axiosAPI
-        .post(url, {}, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = row[1];
-              items.push(obj);
-            });
-            setProdCat(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/ttsm007/GetProdCat";
+    return axiosAPI
+      .post(url, {})
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[1];
+          items.push(obj);
         });
-    });
+        setProdCat(items);
+      });
   };
 
   const handlePlantChange = (value) => {
@@ -525,93 +320,64 @@ export default function AGSM012() {
     setSelectedStockType([]);
 
     setInventoryDataTable(null);
-    setInventoryData([,]);
+    setInventoryData([]);
     //clear filter end
 
     setSelectedPlant(value);
     //     alert( setSelectedPlant(value));
     if (value) {
       setLoading(true);
-      GetAuthorization().then((token) => {
-        Promise.all([
-          getCustDesc(value, token.accessToken),
-          getOrdTyp(value, token.accessToken),
-          getBusinessCd(value, token.accessToken),
-          getOdiaFrm(value, token.accessToken),
-          getOdiaTo(value, token.accessToken),
-        ]).finally(() => {
-          setLoading(false);
-        });
+      Promise.all([
+        getCustDesc(value),
+        getOrdTyp(value),
+        getBusinessCd(value),
+        getOdiaFrm(value),
+        getOdiaTo(value),
+      ]).catch(error => alertify.error(error.message))
+        .finally(() => {
+        setLoading(false);
       });
     }
   };
 
-  const getOdiaFrm = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getOdiaFrm = (value) => {
 
-      var url = "api/agsm003/odiafrm";
-      let data = {
-        plant: value?.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row.toFixed(3);
-              obj.value = row.toFixed(3);
-              items.push(obj);
-            });
-            setOdiaFrmList(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/agsm003/odiafrm";
+    let data = {
+      plant: value?.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row.toFixed(3);
+          obj.value = row.toFixed(3);
+          items.push(obj);
         });
-    });
+        setOdiaFrmList(items);
+      });
   };
 
-  const getOdiaTo = (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
+  const getOdiaTo = (value) => {
 
-      var url = "api/agsm003/odiato";
-      let data = {
-        plant: value?.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row.toFixed(3);
-              obj.value = row.toFixed(3);
-              items.push(obj);
-            });
-            setOdiaToList(items);
-          }
-        })
-        .finally((f) => {
-          resolve();
+    var url = "api/agsm003/odiato";
+    let data = {
+      plant: value?.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row.toFixed(3);
+          obj.value = row.toFixed(3);
+          items.push(obj);
         });
-    });
+        setOdiaToList(items);
+      });
   };
 
   const handleCustomerChange = (value) => {
@@ -627,25 +393,9 @@ export default function AGSM012() {
   };
 
   //get date helper
-  const getProdFromDate = () => {
-    var dt = document.getElementById("OrddtFrDate")?.value;
-    return dt;
-  };
 
-  const getProdToDate = () => {
-    var dt = document.getElementById("OrddtToDate")?.value;
-    return dt;
-  };
 
-  const getDespFromDate = () => {
-    var dt = document.getElementById("DespFrDate")?.value;
-    return dt;
-  };
 
-  const getDespToDate = () => {
-    var dt = document.getElementById("DespToDate")?.value;
-    return dt;
-  };
 
   const getData = () => {
     //If Session(CommonConstants.SPC_BUS_UNIT) = "TUBES" Or Session(CommonConstants.SPC_BUS_UNIT) = "LP" Then
@@ -656,176 +406,163 @@ export default function AGSM012() {
     }
 
     setLoading(true);
-    GetAuthorization().then((token) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + token.accessToken,
-        },
-      };
-      var url;
-      var data = {
-        plant: selectedPlant?.value,
-        orderType: selectedOrderType?.label,
-        customer: selectCustomerDesc?.value,
-        widthFrm: selectedOdiaFrm?.value ? selectedOdiaFrm.value : "",
-        widthTo: selectedOdiaTo?.value ? selectedOdiaTo.value : "",
-        // ProdFromDate : getProdFromDate(),
-        // ProdToDate : getProdToDate(),
-        // DespFromDate : getDespFromDate(),
-        // DespToDate : getDespToDate()
+    var url;
+    var data = {
+      plant: selectedPlant?.value,
+      orderType: selectedOrderType?.label,
+      customer: selectCustomerDesc?.value,
+      widthFrm: selectedOdiaFrm?.value ? selectedOdiaFrm.value : "",
+      widthTo: selectedOdiaTo?.value ? selectedOdiaTo.value : "",
 
-        ProdFromDate: prodFrmDt
-          ? prodFrmDt
-            .toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-            .replace(/ /g, "-").replace("Sept", "Sep")
-          : "",
-        ProdToDate: prodToDt
-          ? prodToDt
-            .toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-            .replace(/ /g, "-").replace("Sept", "Sep")
-          : "",
-        DespFromDate: despFrmDt
-          ? despFrmDt
-            .toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-            .replace(/ /g, "-").replace("Sept", "Sep")
-          : "",
-        DespToDate: despToDt
-          ? despToDt
-            .toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
-            .replace(/ /g, "-").replace("Sept", "Sep")
-          : "",
-        stockType: selectedStockType?.value ? selectedStockType.value : "",
-      };
 
-      data = { ...data, ...allValues };
+      ProdFromDate: prodFrmDt
+        ? prodFrmDt
+          .toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+          .replace(/ /g, "-").replace("Sept", "Sep")
+        : "",
+      ProdToDate: prodToDt
+        ? prodToDt
+          .toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+          .replace(/ /g, "-").replace("Sept", "Sep")
+        : "",
+      DespFromDate: despFrmDt
+        ? despFrmDt
+          .toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+          .replace(/ /g, "-").replace("Sept", "Sep")
+        : "",
+      DespToDate: despToDt
+        ? despToDt
+          .toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+          .replace(/ /g, "-").replace("Sept", "Sep")
+        : "",
+      stockType: selectedStockType?.value ? selectedStockType.value : "",
+    };
 
-      if (selectedPlant?.value === "4603") {
-        url = "api/agsm012/getInventoryData";
-      }
+    data = { ...data, ...allValues };
 
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            // setInventoryData(response.data);
-            if (response.data.length == 0) {
-              alertify.error("No Data Found");
-              setInventoryData([,]);
-            } else {
-              var rows = [];
-              for (var i in response.data) {
-                var rowdata = response.data[i];
+    if (selectedPlant?.value === "4603") {
+      url = "api/agsm012/getInventoryData";
+    }
 
-                rows.push({
-                  CREATION_DATE: rowdata.CREATION_DATE,
-                  PLANT: rowdata.PLANT,
-                  STORAGE_LOC: rowdata.STORAGE_LOC,
-                  CURRENT_WORK_CENTER: rowdata.CURRENT_WORK_CENTER,
-                  PLANNED_WORK_CENTER: rowdata.PLANNED_WORK_CENTER,
-                  NEXT_WORK_CENTER: rowdata.NEXT_WORK_CENTER,
-                  PLANNED_CUST_NAME: rowdata.PLANNED_CUST_NAME,
-                  RECVPLANT: rowdata.RECVPLANT,
-                  BATCH_ID: rowdata.BATCH_ID,
-                  THICK: rowdata.THICK,
-                  WIDTH: rowdata.WIDTH,
-                  IDIA: rowdata.IDIA,
-                  LENGTH: rowdata.LENGTH,
-                  NET_WT: rowdata.NET_WT,
-                  CUST_ORDER: rowdata.CUST_ORDER,
-                  CUST_ITEM: rowdata.CUST_ITEM,
-                  ENC_ORDER_TYPE: rowdata.ENC_ORDER_TYPE,
-                  ROLLING_LENGTH: rowdata.ROLLING_LENGTH,
-                  NA: rowdata.NA,
-                  SO_THICK: rowdata.SO_THICK,
-                  SO_ODIA: rowdata.SO_ODIA,
-                  SO_IDIA: rowdata.SO_IDIA,
-                  SO_LENGTH: rowdata.SO_LENGTH,
-                  SO_OD_TOL: rowdata.SO_OD_TOL,
-                  SO_THICK_TOL: rowdata.SO_THICK_TOL,
-                  SO_LENGTH_TOL: rowdata.SO_LENGTH_TOL,
-                  SO_GRADE: rowdata.SO_GRADE,
-                  ACTUAL_TDC: rowdata.ACTUAL_TDC,
-                  PROD_CD: rowdata.PROD_CD,
-                  QLTY: rowdata.QLTY,
-                  PLANNED_ROUTE: rowdata.PLANNED_ROUTE,
-                  SURFASE_SIZE: rowdata.SURFASE_SIZE,
-                  SO_FINISH: rowdata.SO_FINISH,
-                  FG_MATERIAL_NO: rowdata.FG_MATERIAL_NO,
-                  FG_MATERIAL_DESC: rowdata.FG_MATERIAL_DESC,
-                  PLANNED_STAGE_REMARK: rowdata.PLANNED_STAGE_REMARK,
-                  PLANNED_HEADER_REMARK: rowdata.PLANNED_HEADER_REMARK,
-                  UNRESTRICTED_STOCK: rowdata.UNRESTRICTED_STOCK,
-                  GROSS_WT: rowdata.GROSS_WT,
-                  MATERIAL_DESC: rowdata.MATERIAL_DESC,
-                  STOCK_IN_QINSP: rowdata.STOCK_IN_QINSP,
-                  BLOCKED_STOCK: rowdata.BLOCKED_STOCK,
-                  BATCH_AGE: rowdata.BATCH_AGE,
-                  STOCK_IN_TRANSIT: rowdata.STOCK_IN_TRANSIT,
-                  MATERIAL_GROUP: rowdata.MATERIAL_GROUP,
-                  MATERIAL_TYPE: rowdata.MATERIAL_TYPE,
-                  SOURCE: rowdata.SOURCE,
-                  CAST_NO: rowdata.CAST_NO,
-                  DIVISON: rowdata.DIVISON,
-                  HSN_CODE: rowdata.HSN_CODE,
-                  PLAN_QUANTITY: rowdata.PLAN_QUANTITY,
-                  NO_OF_PIECES: rowdata.NO_OF_PIECES,
-                  PHYSICAL_LOC: rowdata.PHYSICAL_LOC,
-                  UOM: rowdata.UOM,
-                  PREV_PROC: rowdata.PREV_PROC,
-                  CURR_PROC: rowdata.CURR_PROC,
-                  NEXT_PROC: rowdata.NEXT_PROC,
-                  STATUS: rowdata.STATUS,
-                  PARENT_BATCH: rowdata.PARENT_BATCH,
-                  MOTHER_BATCH: rowdata.MOTHER_BATCH,
-                  MOTHER_BATCH_AGE: rowdata.MOTHER_BATCH_AGE,
-                  MOTHER_BATCH_WT: rowdata.MOTHER_BATCH_WT,
-                  RM_MATRL_NO: rowdata.RM_MATRL_NO,
-                  RM_MATERIAL_DESC: rowdata.RM_MATERIAL_DESC,
-                  ACTUAL_ROUTE: rowdata.ACTUAL_ROUTE,
-                  PLANT_NM: rowdata.PLANT_NM,
-                  SCRAP_WT: rowdata.SCRAP_WT,
-                  MERGED_BATCH: rowdata.MERGED_BATCH,
-                  PROD_STRT_TM: rowdata.PROD_STRT_TM,
-                  PROD_END_TM: rowdata.PROD_END_TM,
-                  PROCESSING_FLAG: rowdata.PROCESSING_FLAG,
-                  EOM_OPER_COMMENT: rowdata.EOM_OPER_COMMENT,
-                  STATUS_DESC: rowdata.STATUS_DESC,
-                  EOM_SCRAP_REMARKS: rowdata.EOM_SCRAP_REMARKS,
-                  WIP_MAT: rowdata.WIP_MAT,
-                  WIP_MAT_DESC: rowdata.WIP_MAT_DESC,
-                  FG_MAT_NO: rowdata.FG_MAT_NO,
-                  FG_MAT_DESC: rowdata.FG_MAT_DESC,
-                  SPEC: rowdata.SPEC,
-                  EIC_TDC_ACTL: rowdata.EIC_TDC_ACTL
-                });
-              }
+    axiosAPI
+      .post(url, data)
+      .then((response) => {
+        // setInventoryData(response.data);
+        if (response.data.length == 0) {
+          alertify.error("No Data Found");
+          setInventoryData([]);
+        } else {
+          var rows = [];
+          for (var i in response.data) {
+            var rowdata = response.data[i];
 
-              setInventoryData(rows);
-            }
+            rows.push({
+              CREATION_DATE: rowdata.CREATION_DATE,
+              PLANT: rowdata.PLANT,
+              STORAGE_LOC: rowdata.STORAGE_LOC,
+              CURRENT_WORK_CENTER: rowdata.CURRENT_WORK_CENTER,
+              PLANNED_WORK_CENTER: rowdata.PLANNED_WORK_CENTER,
+              NEXT_WORK_CENTER: rowdata.NEXT_WORK_CENTER,
+              PLANNED_CUST_NAME: rowdata.PLANNED_CUST_NAME,
+              RECVPLANT: rowdata.RECVPLANT,
+              BATCH_ID: rowdata.BATCH_ID,
+              THICK: rowdata.THICK,
+              WIDTH: rowdata.WIDTH,
+              IDIA: rowdata.IDIA,
+              LENGTH: rowdata.LENGTH,
+              NET_WT: rowdata.NET_WT,
+              CUST_ORDER: rowdata.CUST_ORDER,
+              CUST_ITEM: rowdata.CUST_ITEM,
+              ENC_ORDER_TYPE: rowdata.ENC_ORDER_TYPE,
+              ROLLING_LENGTH: rowdata.ROLLING_LENGTH,
+              NA: rowdata.NA,
+              SO_THICK: rowdata.SO_THICK,
+              SO_ODIA: rowdata.SO_ODIA,
+              SO_IDIA: rowdata.SO_IDIA,
+              SO_LENGTH: rowdata.SO_LENGTH,
+              SO_OD_TOL: rowdata.SO_OD_TOL,
+              SO_THICK_TOL: rowdata.SO_THICK_TOL,
+              SO_LENGTH_TOL: rowdata.SO_LENGTH_TOL,
+              SO_GRADE: rowdata.SO_GRADE,
+              ACTUAL_TDC: rowdata.ACTUAL_TDC,
+              PROD_CD: rowdata.PROD_CD,
+              QLTY: rowdata.QLTY,
+              PLANNED_ROUTE: rowdata.PLANNED_ROUTE,
+              SURFASE_SIZE: rowdata.SURFASE_SIZE,
+              SO_FINISH: rowdata.SO_FINISH,
+              FG_MATERIAL_NO: rowdata.FG_MATERIAL_NO,
+              FG_MATERIAL_DESC: rowdata.FG_MATERIAL_DESC,
+              PLANNED_STAGE_REMARK: rowdata.PLANNED_STAGE_REMARK,
+              PLANNED_HEADER_REMARK: rowdata.PLANNED_HEADER_REMARK,
+              UNRESTRICTED_STOCK: rowdata.UNRESTRICTED_STOCK,
+              GROSS_WT: rowdata.GROSS_WT,
+              MATERIAL_DESC: rowdata.MATERIAL_DESC,
+              STOCK_IN_QINSP: rowdata.STOCK_IN_QINSP,
+              BLOCKED_STOCK: rowdata.BLOCKED_STOCK,
+              BATCH_AGE: rowdata.BATCH_AGE,
+              STOCK_IN_TRANSIT: rowdata.STOCK_IN_TRANSIT,
+              MATERIAL_GROUP: rowdata.MATERIAL_GROUP,
+              MATERIAL_TYPE: rowdata.MATERIAL_TYPE,
+              SOURCE: rowdata.SOURCE,
+              CAST_NO: rowdata.CAST_NO,
+              DIVISON: rowdata.DIVISON,
+              HSN_CODE: rowdata.HSN_CODE,
+              PLAN_QUANTITY: rowdata.PLAN_QUANTITY,
+              NO_OF_PIECES: rowdata.NO_OF_PIECES,
+              PHYSICAL_LOC: rowdata.PHYSICAL_LOC,
+              UOM: rowdata.UOM,
+              PREV_PROC: rowdata.PREV_PROC,
+              CURR_PROC: rowdata.CURR_PROC,
+              NEXT_PROC: rowdata.NEXT_PROC,
+              STATUS: rowdata.STATUS,
+              PARENT_BATCH: rowdata.PARENT_BATCH,
+              MOTHER_BATCH: rowdata.MOTHER_BATCH,
+              MOTHER_BATCH_AGE: rowdata.MOTHER_BATCH_AGE,
+              MOTHER_BATCH_WT: rowdata.MOTHER_BATCH_WT,
+              RM_MATRL_NO: rowdata.RM_MATRL_NO,
+              RM_MATERIAL_DESC: rowdata.RM_MATERIAL_DESC,
+              ACTUAL_ROUTE: rowdata.ACTUAL_ROUTE,
+              PLANT_NM: rowdata.PLANT_NM,
+              SCRAP_WT: rowdata.SCRAP_WT,
+              MERGED_BATCH: rowdata.MERGED_BATCH,
+              PROD_STRT_TM: rowdata.PROD_STRT_TM,
+              PROD_END_TM: rowdata.PROD_END_TM,
+              PROCESSING_FLAG: rowdata.PROCESSING_FLAG,
+              EOM_OPER_COMMENT: rowdata.EOM_OPER_COMMENT,
+              STATUS_DESC: rowdata.STATUS_DESC,
+              EOM_SCRAP_REMARKS: rowdata.EOM_SCRAP_REMARKS,
+              WIP_MAT: rowdata.WIP_MAT,
+              WIP_MAT_DESC: rowdata.WIP_MAT_DESC,
+              FG_MAT_NO: rowdata.FG_MAT_NO,
+              FG_MAT_DESC: rowdata.FG_MAT_DESC,
+              SPEC: rowdata.SPEC,
+              EIC_TDC_ACTL: rowdata.EIC_TDC_ACTL
+            });
           }
-        })
-        .finally((f) => {
-          setLoading(false);
-        });
-    });
+
+          setInventoryData(rows);
+        }
+      })
+      .catch(error => alertify.error(error.message))
+      .finally((f) => {
+        setLoading(false);
+      });
   };
 
   const handleChangeSwitch = (event) => {
@@ -843,7 +580,7 @@ export default function AGSM012() {
   const handleStockTypeChange = (e) => {
     setSelectedStockType(e);
     setInventoryDataTable(null);
-    setInventoryData([,]);
+    setInventoryData([]);
   };
 
   const options = {
@@ -1672,44 +1409,13 @@ export default function AGSM012() {
     }
   ]
 
-  useEffect(() => {
-    if (tabValue == 2) {
-      if (reversedInfoData && reversedInfoData.length > 0) {
-        setReversedInfoTableData(
-          new Tabulator("#reversedInfoTable", {
-            data: reversedInfoData,
-            columns: reversedInfoColumns,
-            layout: "fitDataFill",
-            maxHeight: 400,
-          })
-        );
-      }
-    }
-  }, [reversedInfoData]);
-
-  useEffect(() => {
-    if (tabValue == 1) {
-      if (mergedInvData && mergedInvData.length > 0) {
-        setMergedInvTableData(
-          new Tabulator("#mergedInvTable", {
-            //   pagination: "local", //enable local pagination.
-            data: mergedInvData,
-            columns: mergedInvColumns,
-            maxHeight: 400,
-            layout: "fitColumns",
-          })
-        );
-      }
-    }
-  }, [mergedInvData]);
-
   const handlePlantChangeMerg = (e) => {
     //handle clear all
     setAllValuesMerg({});
     setFromDtMerg(null);
     setToDtMerg(null);
     setSelectedMergedTypeMerg([]);
-    setMergedInvData([,]);
+    setMergedInvData([]);
     setMergedInvTableData(null);
     //end handle clear all
     setSelectedPlantMerg(e);
@@ -1719,7 +1425,7 @@ export default function AGSM012() {
     setSelectedMergedTypeMerg(e);
   };
 
-  const getMergedInventory = async (newToken = false) => {
+  const getMergedInventory = async () => {
     //If Session(CommonConstants.SPC_BUS_UNIT) = "TUBES" Or Session(CommonConstants.SPC_BUS_UNIT) = "LP" Then
 
     if (selectedPlantMerg?.value === undefined) {
@@ -1753,62 +1459,52 @@ export default function AGSM012() {
     }
 
     setLoading(true);
-    GetAuthorization().then((token) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + token.accessToken,
-        },
-      };
-      var url;
-      var data = {
-        plant: selectedPlantMerg?.value,
-        mergedType: selectedMergedTypeMerg?.value,
-        fromDt: fromDt,
-        toDt: toDt,
-      };
+    var url;
+    var data = {
+      plant: selectedPlantMerg?.value,
+      mergedType: selectedMergedTypeMerg?.value,
+      fromDt: fromDt,
+      toDt: toDt,
+    };
 
-      data = { ...data, ...allValuesMerg };
+    data = { ...data, ...allValuesMerg };
 
-      // if (bUnit.label === "TUBES") {
-      url = "api/agsm012/mergedinv";
-      // }
+    // if (bUnit.label === "TUBES") {
+    url = "api/agsm012/mergedinv";
+    // }
 
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            if (response.data.length == 0) {
-              alertify.error("No Data Found");
-              setMergedInvData([,]);
-            } else {
-              var rows = [];
-              for (var i in response.data) {
-                var rowdata = response.data[i];
+    axiosAPI
+      .post(url, data)
+      .then((response) => {
+        if (response.data.length == 0) {
+          alertify.error("No Data Found");
+          setMergedInvData([]);
+        } else {
+          var rows = [];
+          for (var i in response.data) {
+            var rowdata = response.data[i];
 
-                rows.push({
-                  rowId: i,
-                  FG_MATERIAL_DESC: rowdata.FG_MATERIAL_DESC,
-                  FG_MATERIAL_NO: rowdata.FG_MATERIAL_NO,
-                  MERGED_BATCH: rowdata.MERGED_BATCH,
-                  MERGED_BATCH_QTY: rowdata.MERGED_BATCH_QTY,
-                  MERGED_BY_USER: rowdata.MERGED_BY_USER,
-                  MERGE_DT: rowdata.MERGE_DT,
-                  PLANT: rowdata.PLANT,
-                  SLIT_COIL: rowdata.SLIT_COIL,
-                  SLIT_COIL_QTY: rowdata.SLIT_COIL_QTY,
-                  MERGED_TYPE: rowdata.MERGED_TYPE,
-                });
-              }
-              setMergedInvData(rows);
-            }
+            rows.push({
+              rowId: i,
+              FG_MATERIAL_DESC: rowdata.FG_MATERIAL_DESC,
+              FG_MATERIAL_NO: rowdata.FG_MATERIAL_NO,
+              MERGED_BATCH: rowdata.MERGED_BATCH,
+              MERGED_BATCH_QTY: rowdata.MERGED_BATCH_QTY,
+              MERGED_BY_USER: rowdata.MERGED_BY_USER,
+              MERGE_DT: rowdata.MERGE_DT,
+              PLANT: rowdata.PLANT,
+              SLIT_COIL: rowdata.SLIT_COIL,
+              SLIT_COIL_QTY: rowdata.SLIT_COIL_QTY,
+              MERGED_TYPE: rowdata.MERGED_TYPE,
+            });
           }
-        })
-        .finally((f) => {
-          setLoading(false);
-        });
-    });
+          setMergedInvData(rows);
+        }
+      })
+      .catch(error => alertify.error(error.message))
+      .finally((f) => {
+        setLoading(false);
+      });
   };
 
   const getReversedBatchInformation = async () => {
@@ -1823,39 +1519,29 @@ export default function AGSM012() {
     // }
 
     setLoading(true);
-    GetAuthorization().then((token) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + token.accessToken,
-        },
-      };
 
-      var data = {
-        plant: selectedPlantMerg?.value,
-        batchId: allValuesRev.batchId,
-        mergeBatch: allValuesRev.mergeBatch
-      };
+    var data = {
+      plant: selectedPlantMerg?.value,
+      batchId: allValuesRev.batchId,
+      mergeBatch: allValuesRev.mergeBatch
+    };
 
-      var url = "api/agsm012/getReversedBatchInfo";
+    var url = "api/agsm012/getReversedBatchInfo";
 
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            if (response.data.length == 0) {
-              alertify.error("No Data Found");
-              setreversedInfoData([,]);
-            } else {
-              setreversedInfoData(response.data);
-            }
-          }
-        })
-        .finally((f) => {
-          setLoading(false);
-        });
-    });
+    axiosAPI
+      .post(url, data)
+      .then((response) => {
+        if (response.data.length == 0) {
+          alertify.error("No Data Found");
+          setreversedInfoData([]);
+        } else {
+          setreversedInfoData(response.data);
+        }
+      })
+      .catch(error => alertify.error(error.message))
+      .finally((f) => {
+        setLoading(false);
+      });
   };
 
   const downloadExcelcustomerTableData = () => {
@@ -1872,7 +1558,7 @@ export default function AGSM012() {
       return;
     }
 
-    var len = inventoryDataTable.getData();
+    var len = inventoryDataTable.getData().length;
     if (len == 0) {
       alertify.error("No Data exists in table for Downloading");
       return;
@@ -1880,6 +1566,7 @@ export default function AGSM012() {
 
     var date = new Date();
     var fileName = "AGSM012_GroundInventory " + date.toString() + ".xlsx";
+    if (!inventoryDataTable?.download) return;
     inventoryDataTable.download("xlsx", fileName, {
       sheetName: "Sheet1",
     });
@@ -1891,7 +1578,7 @@ export default function AGSM012() {
       return;
     }
 
-    var len = mergedInvTableData.getData();
+    var len = mergedInvTableData.getData().length;
     if (len == 0) {
       alertify.error("No Data exists in table for Downloading");
       return;
@@ -1899,6 +1586,7 @@ export default function AGSM012() {
 
     var date = new Date();
     var fileName = "AGSM012_MergedInventory " + date.toString() + ".xlsx";
+    if (!mergedInvTableData?.download) return;
     mergedInvTableData.download("xlsx", fileName, {
       sheetName: "Sheet1",
     });
@@ -1910,7 +1598,7 @@ export default function AGSM012() {
       return;
     }
 
-    var len = reversedInfoTableData.getData();
+    var len = reversedInfoTableData.getData().length;
     if (len == 0) {
       alertify.error("No Data exists in table for Downloading");
       return;
@@ -1918,6 +1606,7 @@ export default function AGSM012() {
 
     var date = new Date();
     var fileName = "AGSM012_ReversedInfo " + date.toString() + ".xlsx";
+    if (!reversedInfoTableData?.download) return;
     reversedInfoTableData.download("xlsx", fileName, {
       sheetName: "Sheet1",
     });
@@ -1937,7 +1626,7 @@ export default function AGSM012() {
     setSelectedOdiaTo([]);
 
     setInventoryDataTable(null);
-    setInventoryData([,]);
+    setInventoryData([]);
 
   };
 
@@ -1947,13 +1636,13 @@ export default function AGSM012() {
     setFromDtMerg(null);
     setToDtMerg(null);
     setSelectedMergedTypeMerg([]);
-    setMergedInvData([,]);
+    setMergedInvData([]);
     setMergedInvTableData(null);
 
   };
 
   const handleClearAllRev = () => {
-    setreversedInfoData([,]);
+    setreversedInfoData([]);
     setReversedInfoTableData(null);
   };
 
@@ -2664,7 +2353,7 @@ export default function AGSM012() {
                             style={{ marginTop: "1.5rem" }}
                             size="small"
                             color="info"
-                            onClick={() => getMergedInventory(true)}
+                            onClick={() => getMergedInventory()}
                           >
                             Submit
                           </MDButton>
@@ -2834,7 +2523,7 @@ export default function AGSM012() {
                       ></Grid>
                       <Grid container spacing={1}>
                         <Grid item xs={12}>
-                          <div id="inventoryTable" />
+                          <AgricoTable id="inventoryTable" rows={inventoryData} columns={inventoryInfoColumn} onReady={setInventoryDataTable} />
                           {/* <ReactTabulator
                                                       id="getCustomerTable"
                                                       ref={ref => { customerTable = ref }}
@@ -2984,7 +2673,7 @@ export default function AGSM012() {
                       ></Grid>
                       <Grid container spacing={1}>
                         <Grid item xs={12}>
-                          <div id="mergedInvTable" />
+                          <AgricoTable id="mergedInvTable" rows={mergedInvData} columns={mergedInvColumns} onReady={setMergedInvTableData} layout="fitColumns" />
                           {/* <ReactTabulator
                                                       id="getCustomerTable"
                                                       ref={ref => { customerTable = ref }}
@@ -3055,7 +2744,7 @@ export default function AGSM012() {
                       ></Grid>
                       <Grid container spacing={1}>
                         <Grid item xs={12}>
-                          <div id="reversedInfoTable" />
+                          <AgricoTable id="reversedInfoTable" rows={reversedInfoData} columns={reversedInfoColumns} onReady={setReversedInfoTableData} />
 
                           <br />
                           <p

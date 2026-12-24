@@ -12,7 +12,7 @@ import MDBox from "components/MDBox";
 import MDTypography from "components/MDTypography";
 import MDInput from "components/MDInput";
 import Preloader from "components/Preloader/Preloader";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
+import AgricoTable from "components/AgricoTable";
 import "tabulator-tables/dist/css/tabulator_simple.min.css"; //import Tabulator stylesheet
 import ReactSelect from "components/Select/ReactSelect";
 import DatePicker from "components/DateTime/DatePicker";
@@ -30,7 +30,6 @@ import alertify from "alertifyjs";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
 import "../../alertify.css";
 import "moment/locale/en-gb.js";
-import jwt from "jsonwebtoken";
 import { styled } from "@mui/material/styles";
 // Material Dashboard 2 React example components
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
@@ -47,14 +46,13 @@ import authorsTableData from "layouts/tables/data/authorsTableData";
 import projectsTableData from "layouts/tables/data/projectsTableData";
 import routes from "routes";
 
-import axiosAPI from "../../axiosAPI";
+import axiosAPI, { screenAccess } from "agricoApi";
 import serverDetails from "../../variables/serverDetails";
 import Tooltip from "@mui/material/Tooltip";
 import EventRepeat from "@mui/icons-material/EventRepeat";
 import Event from "@mui/icons-material/Event";
 import Today from "@mui/icons-material/Today";
 import MultipleSelect from "components/Select/MultiSelect";
-import { GetAuthorization } from "../../utils";
 import AGSM003Receiving from "./AGSM003Receiving";
 
 export default function AGSM003({ reportOnly = false }) {
@@ -152,414 +150,183 @@ export default function AGSM003({ reportOnly = false }) {
     setAllValues({ ...allValues, [e.target.name]: e.target.value });
   };
 
-  const fetchDetails = () => {
-    setLoading(true);
-    if (serverDetails.devMode) {
-      setRestricted(false);
-    }
-    GetAuthorization()
-      .then(async (data) => {
-        await validateUser(data.accessToken, data.refreshToken);
-        if (!reportOnly) {
-          return getGroupPlantId(data.accessToken).finally(() => setLoading(false));
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      try {
+        const access = await screenAccess(reportOnly ? "AGSM004" : "AGSM003");
+        const allowed = access.PS_AUTH_DML === "Y" || serverDetails.devMode;
+        setRestricted(!allowed);
+        setAdmin(allowed);
+        setReadWriteAccess(access.LS_READ_WRITE_FLAG !== "RL_RW");
+        if (!allowed) return;
+        if (reportOnly) {
+          await Promise.all([getGroupPlantId(), getProdCat(), getStatusList(), getStoreLocation()]);
+        } else {
+          await getGroupPlantId();
         }
-        return Promise.all([
-          getGroupPlantId(data.accessToken),
-          getProdCat(data.accessToken),
-          getStatusList(data.accessToken),
-          getStoreLocation(data.accessToken),
-        ]).finally(() => {
-          setLoading(false);
-        });
-      })
-      .catch((e) => {
+      } catch (error) {
+        alertify.error(error.message);
+      } finally {
         setLoading(false);
-        alertify.error(e?.message || "Unable to load receiving details");
+      }
+    }
+    fetchData();
+  }, [reportOnly]);
+
+  const getGroupPlantId = async () => {
+    let data = {
+      adid: serverDetails.PersonalNo,
+      //serverDetails.PersonalNo
+    };
+    var url = "api/common/getGroupPlant";
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.filter(row => String(row[1]) === "4603").map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = String(row[1]);
+          items.push(obj);
+        });
+        setPlant(items);
+        if (!items.length) { return; }
+        setSelectedPlant(items[0]);
+        if (!reportOnly) { return; }
+        return Promise.all([
+          getBusinessCd(items[0]),
+          getCustDesc(items[0]),
+          getOrdTyp(items[0]),
+          getOdia(items[0]),
+        ]);
       });
   };
-  //page load
-  useEffect(() => {
-    fetchDetails();
-  }, []);
 
-  useEffect(() => {
-    if (getCustomerTable && getCustomerTable.length != 0) {
-      setSelectedCustomerTable(
-        new Tabulator("#selCustomerTable", {
-          // pagination: "local", //enable local pagination.
-          // paginationSize: 12,
-          data: getCustomerTable,
-          columns: customerOrderColumn.filter(column => !column.editor && (!reportOnly || column.formatter !== "rowSelection")),
-          height: 400,
-          layout: "fitDataFill",
-        })
-      );
-    }
-  }, [getCustomerTable, storeLocation]);
-
-  const validateUser = async (accessToken, refreshToken) => {
-    try {
-      var plant = "4603";
-      //if (serverDetails.PersonalNo === ``)
-      {
-        var userDetails = jwt.verify(refreshToken, serverDetails.REFRESH_KEY);
-        console.log(userDetails);
-        plant = userDetails.payload.plant;
-        serverDetails.PersonalNo = userDetails.payload.id;
-        serverDetails.Plant = userDetails.payload.plant;
-        serverDetails.Company = userDetails.payload.company;
-      }
-
-      if (
-        serverDetails.PersonalNo == null ||
-        serverDetails.PersonalNo == undefined ||
-        serverDetails.PersonalNo === ``
-      ) {
-        window.location.href = "#/signin";
-      }
-
-      var userId = serverDetails.PersonalNo;
-      var pageName = reportOnly ? "AGSM004" : "AGSM003";
-
-      var authDetails = await getScreenAuth(
-        plant,
-        userId,
-        pageName,
-        accessToken
-      );
-
-      if (authDetails) {
-        // if (authDetails.payload.PS_AUTH_USER_SCR != "Y") {
-        //   setRestricted(true);
-        // } else {
-        setRestricted(false);
-        if (authDetails.payload.PS_AUTH_DML == "Z") {
-          setRestricted(true);
-          setAdmin(false);
-        } else if (authDetails.payload.PS_AUTH_DML == "Y") {
-          setAdmin(true);
-          if (authDetails.payload.LS_READ_WRITE_FLAG == "RL_RW") {
-            setReadWriteAccess(false);
-            alertify.success(
-              "You are authorized to make changes from this page"
-            );
-          } else {
-            setReadWriteAccess(true);
-            alertify.error(
-              "You are not authorized to make changes from this page"
-            );
-          }
-        } else {
-          alertify.error(
-            "You are not authorized to make changes from this page"
-          );
+  const getOdia = async (value) => {
+    let data = {
+      plant: value.value,
+    };
+    return Promise.all([
+      axiosAPI.post("api/agsm003/odiaList", data),
+      axiosAPI.post("api/agsm003/lengthList", data),
+      axiosAPI.post("api/agsm003/thickList", data),
+    ])
+      .then(([odia, length, thick]) => {
+        if (odia.data?.length) {
+          let varData = [];
+          odia.data?.map((x) => varData.push(x.toFixed(2)));
+          setOdiaData(varData);
+        } else if (odia.data?.length === 0) {
+          setOdiaData([]);
         }
-        // }
-      } else {
-        setRestricted(true);
-        setAdmin(false);
-      }
-    } catch {
-      setRestricted(true);
-      setAdmin(false);
-      if (serverDetails.devMode == false) {
-        window.location.href = "#/signin";
-      }
-    }
 
-    if (serverDetails.devMode == true) {
-      setRestricted(false);
-      setAdmin(true);
-    }
-  };
-
-  const getScreenAuth = (plantCd, userId, pageName, accessToken) =>
-    new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/users/screenAuth";
-
-      if (serverDetails.devMode == true) {
-        //(userId = "198447"), (pageName = "TSMCPPF001");
-      }
-      var data = { plantCd: plantCd, user: userId, page: pageName };
-
-      axiosAPI.post(url, data, defaultOptions).then((response) => {
-        if (response.statusText != "" && response.statusText != "OK") {
-          reject(null);
-        } else {
-          var encryptUserInfo = response.data;
-          var authDetails = jwt.verify(
-            encryptUserInfo,
-            serverDetails.SCREEN_AUTH_KEY
-          );
-          if (authDetails) {
-            resolve(authDetails);
-          } else {
-            reject(null);
-          }
+        if (length.data?.length) {
+          let varData = [];
+          length.data?.map((x) => varData.push(x.toFixed(2)));
+          setLengthData(varData);
+        } else if (length.data?.length === 0) {
+          setLengthData([]);
         }
-      }).catch(reject);
-    });
 
-  const getGroupPlantId = async (accessToken) => {
-    return new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      let data = {
-        adid: serverDetails.PersonalNo,
-        //serverDetails.PersonalNo
-      };
-      var url = "api/common/getGroupPlant";
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.filter(row => String(row[1]) === "4603").map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = String(row[1]);
-              items.push(obj);
-            });
-            setPlant(items);
-            if (!items.length) { resolve(); return; }
-            setSelectedPlant(items[0]);
-            if (!reportOnly) { resolve(); return; }
-            Promise.all([
-              getBusinessCd(items[0], accessToken),
-              getCustDesc(items[0], accessToken),
-              getOrdTyp(items[0], accessToken),
-              getOdia(items[0], accessToken),
-            ]).finally(() => {
-              resolve();
-            });
-          }
-        })
-        .catch((x) => {
-          reject();
-        });
-    });
+        if (thick.data?.length) {
+          let varData = [];
+          thick.data?.map((x) => varData.push(x.toFixed(2)));
+          setThickData(varData);
+        } else if (thick.data?.length === 0) {
+          setThickData([]);
+        }
+      });
   };
 
-  const getOdia = async (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      let data = {
-        plant: value.value,
-      };
-      Promise.all([
-        axiosAPI.post("api/agsm003/odiaList", data, defaultOptions),
-        axiosAPI.post("api/agsm003/lengthList", data, defaultOptions),
-        axiosAPI.post("api/agsm003/thickList", data, defaultOptions),
-      ])
-        .then(([odia, length, thick]) => {
-          if (odia.statusText != "" && odia.statusText != "OK") {
-            //reject(odia.statusText);
-          } else if (odia.data?.length) {
-            let varData = [];
-            odia.data?.map((x) => varData.push(x.toFixed(2)));
-            setOdiaData(varData);
-          } else if (odia.data?.length === 0) {
-            setOdiaData([]);
-          }
-
-          if (length.statusText != "" && length.statusText != "OK") {
-            //reject(length.statusText);
-          } else if (length.data?.length) {
-            let varData = [];
-            length.data?.map((x) => varData.push(x.toFixed(2)));
-            setLengthData(varData);
-          } else if (length.data?.length === 0) {
-            setLengthData([]);
-          }
-
-          if (thick.statusText != "" && thick.statusText != "OK") {
-            //reject(thick.statusText);
-          } else if (thick.data?.length) {
-            let varData = [];
-            thick.data?.map((x) => varData.push(x.toFixed(2)));
-            setThickData(varData);
-          } else if (thick.data?.length === 0) {
-            setThickData([]);
-          }
-        })
-        .finally(() => {
-          resolve();
+  const getCustDesc = async (value) => {
+    var url = "api/ttsm007/GetCustDesc";
+    let data = {
+      plant: value.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[1];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setCustomerDesc(items);
+      });
   };
 
-  const getCustDesc = async (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/ttsm007/GetCustDesc";
-      let data = {
-        plant: value.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[1];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setCustomerDesc(items);
-          }
-        })
-        .finally(() => {
-          resolve();
+  const getOrdTyp = async (value) => {
+
+    var url = "api/ttsm007/GetOrdTyp";
+    let data = {
+      plant: value.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[1];
+          items.push(obj);
         });
-    });
+        setOrdType(items);
+      });
   };
 
-  const getOrdTyp = async (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-
-      var url = "api/ttsm007/GetOrdTyp";
-      let data = {
-        plant: value.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = row[1];
-              items.push(obj);
-            });
-            setOrdType(items);
-          }
-        })
-        .finally(() => {
-          resolve();
+  const getStatusList = async () => {
+    var url = "api/agsm003/status";
+    return axiosAPI
+      .post(url, {})
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var val = row.split(":");
+          var obj = new Object();
+          obj.label = val[1];
+          obj.value = val[0];
+          items.push(obj);
         });
-    });
+        setStatusList(items);
+        let obj = items.find((o) => o.value === "VA");
+        setSelectStatus(obj);
+      });
   };
 
-  const getStatusList = async (accessToken) => {
-    return new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/agsm003/status";
-      axiosAPI
-        .post(url, {}, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var val = row.split(":");
-              var obj = new Object();
-              obj.label = val[1];
-              obj.value = val[0];
-              items.push(obj);
-            });
-            setStatusList(items);
-            let obj = items.find((o) => o.value === "VA");
-            setSelectStatus(obj);
-          }
-        })
-        .finally(() => {
-          resolve();
+  const getStoreLocation = async () => {
+    var url = "api/agsm003/getStoreLocation";
+    return axiosAPI
+      .get(url)
+      .then((response) => {
+        var items = [];
+        response.data?.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setStoreLocation(items);
+      });
   };
 
-  const getStoreLocation = async (accessToken) => {
-    return new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/agsm003/getStoreLocation";
-      axiosAPI
-        .get(url, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data?.map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setStoreLocation(items);
-          }
-        })
-        .finally(() => {
-          resolve();
+  const getProdCat = async () => {
+    var url = "api/ttsm007/GetProdCat";
+    return axiosAPI
+      .post(url, {})
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[0];
+          obj.value = row[1];
+          items.push(obj);
         });
-    });
-  };
-
-  const getProdCat = async (accessToken) => {
-    return new Promise((resolve, reject) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/ttsm007/GetProdCat";
-      axiosAPI
-        .post(url, {}, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[0];
-              obj.value = row[1];
-              items.push(obj);
-            });
-            setProdCat(items);
-          }
-        })
-        .finally(() => {
-          resolve();
-        });
-    });
+        setProdCat(items);
+      });
   };
 
   const handlePlantChange = (value) => {
@@ -590,84 +357,64 @@ export default function AGSM003({ reportOnly = false }) {
     });
     setSelectedCoilType(coilTypeList[0]);
     setSelectedCustomerTable(null);
-    setCustomerTable([,]);
+    setCustomerTable([]);
 
     setSelectedPlant(value);
 
     if (value) {
       setLoading(true);
-      GetAuthorization().then((data) => {
-        Promise.all([
-          getCustDesc(value, data.accessToken),
-          getOrdTyp(value, data.accessToken),
-          getBusinessCd(value, data.accessToken),
-          getOdia(value, data.accessToken),
-        ]).finally(() => {
-          setLoading(false);
-        });
+      Promise.all([
+        getCustDesc(value),
+        getOrdTyp(value),
+        getBusinessCd(value),
+        getOdia(value),
+      ]).catch(error => alertify.error(error.message))
+        .finally(() => {
+        setLoading(false);
       });
     }
   };
 
-  const getBusinessCd = async (value, accessToken) => {
-    return new Promise((resolve) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + accessToken,
-        },
-      };
-      var url = "api/ttsm007/getBUnitCd";
-      let data = {
-        plant: value.value,
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
-          } else {
-            var items = [];
-            response.data.map((row) => {
-              var obj = new Object();
-              obj.label = row[1];
-              obj.value = row[0];
-              items.push(obj);
-            });
-            setBunit(items[0]);
-          }
-        })
-        .finally(() => {
-          resolve();
+  const getBusinessCd = async (value) => {
+    var url = "api/ttsm007/getBUnitCd";
+    let data = {
+      plant: value.value,
+    };
+    return axiosAPI
+      .post(url, data)
+      .then((response) => {
+        var items = [];
+        response.data.map((row) => {
+          var obj = new Object();
+          obj.label = row[1];
+          obj.value = row[0];
+          items.push(obj);
         });
-    });
+        setBunit(items[0]);
+      });
   };
 
   const handleStatusChange = (value) => {
     setSelectStatus(value);
-    setCustomerTable([,]);
+    setCustomerTable([]);
   };
 
   const handleOdiaFrmChange = (e) => {
     setSelectedOdiaFrm(e);
-    setCustomerTable([,]);
+    setCustomerTable([]);
   };
 
   const handleCoilTypeChange = (e) => {
     setSelectedCoilType(e);
-    setCustomerTable([,]);
+    setCustomerTable([]);
   };
 
   const handleOdiaToChange = (e) => {
     setSelectedOdiaTo(e);
-    setCustomerTable([,]);
+    setCustomerTable([]);
   };
 
   const btnBatchDetails = async () => {
-    var defaultOptions = {
-      headers: {
-        Authorization: "Bearer " + localStorage.getItem("tmm_accessToken"),
-      },
-    };
 
     var d = {
       Plant: selectedPlant.value ? selectedPlant.value : "",
@@ -675,17 +422,13 @@ export default function AGSM003({ reportOnly = false }) {
     };
     var url = "api/agsm003/getBatchDetails";
 
-    axiosAPI.post(url, d, defaultOptions).then((response) => {
-      if (response.statusText != "" && response.statusText != "OK") {
-        //reject(response.statusText);
+    axiosAPI.post(url, d).then((response) => {
+      if (response.data[1]) {
+        // setCustomerTable(response.data[1]);
       } else {
-        if (response.data[1]) {
-          // setCustomerTable(response.data[1]);
-        } else {
-          alertify.error("No Data Found");
-        }
+        alertify.error("No Data Found");
       }
-    });
+    }).catch(error => alertify.error(error.message));
   };
 
   const getDataBtnSubmit = async () => {
@@ -845,119 +588,113 @@ export default function AGSM003({ reportOnly = false }) {
 
     url = "api/agsm003/getCoils";
     setLoading(true);
-    GetAuthorization().then((token) => {
-      var defaultOptions = {
-        headers: {
-          Authorization: "Bearer " + token.accessToken,
-        },
-      };
-      axiosAPI
-        .post(url, data, defaultOptions)
-        .then((response) => {
-          if (response.statusText != "" && response.statusText != "OK") {
-            //reject(response.statusText);
+    axiosAPI
+      .post(url, data)
+      .then((response) => {
+        if (response.statusText != "" && response.statusText != "OK") {
+
+          alertify.error("No Data Found");
+          setCustomerTable([]);
+        } else {
+          var tempInvoiceNoCount = {};
+
+          if (response.data.length == 0) {
             alertify.error("No Data Found");
-            setCustomerTable([,]);
+            setCustomerTable([]);
           } else {
-            var tempInvoiceNoCount = {};
+            //handling response data
 
-            if (response.data.length == 0) {
-              alertify.error("No Data Found");
-              setCustomerTable([,]);
-            } else {
-              //handling response data
-
-              var rows = [];
-              for (var i in response.data) {
-                var rowdata = response.data[i];
-                rows.push({
-                  rowId: i,
-                  AGE: rowdata.AGE,
-                  ARISING: rowdata.ARISING,
-                  BALANCE_SLIT_SEC: rowdata.BALANCE_SLIT_SEC,
-                  BILLET: rowdata.BILLET,
-                  BILLET_PIECE: rowdata.BILLET_PIECE,
-                  BOTTOM_REMARKS: rowdata.BOTTOM_REMARKS,
-                  EIC_CD_EDGE: rowdata.EIC_CD_EDGE,
-                  EIC_CD_EPA: rowdata.EIC_CD_EPA,
-                  EIC_CD_PLANT: rowdata.EIC_CD_PLANT,
-                  EIC_CD_PROD: rowdata.EIC_CD_PROD,
-                  EIC_CD_QLTY_ACTL: rowdata.EIC_CD_QLTY_ACTL,
-                  EIC_CD_STATUS: rowdata.EIC_CD_STATUS,
-                  EIC_CD_YRD: rowdata.EIC_CD_YRD,
-                  EIC_DT_INVOICE: rowdata.EIC_DT_INVOICE,
-                  EIC_DT_LOADING: rowdata.EIC_DT_LOADING,
-                  EIC_DT_PIECE_UPD: rowdata.EIC_DT_PIECE_UPD,
-                  EIC_ID_COIL: rowdata.EIC_ID_COIL,
-                  EIC_ID_LOC_X: rowdata.EIC_ID_LOC_X,
-                  EIC_ID_LOC_Y: rowdata.EIC_ID_LOC_Y,
-                  EIC_ID_OP_DECSN: rowdata.EIC_ID_OP_DECSN,
-                  EIC_ID_POS: rowdata.EIC_ID_POS,
-                  EIC_ITEM_NO: rowdata.EIC_ITEM_NO,
-                  EIC_MARK_CUST: rowdata.EIC_MARK_CUST,
-                  EIC_MK_CUSTOMER: rowdata.EIC_MK_CUSTOMER,
-                  EIC_MS_PIECE_ACTL: rowdata.EIC_MS_PIECE_ACTL,
-                  EIC_NO_INVOICE: rowdata.EIC_NO_INVOICE,
-                  EIC_NO_DELIVERY: rowdata.EIC_NO_DELIVERY,
-                  EIC_NO_MATNR: rowdata.EIC_NO_MATNR,
-                  EIC_REMARKS: rowdata.EIC_REMARKS,
-                  EIC_SEC1: rowdata.EIC_SEC1,
-                  EIC_SEC2: rowdata.EIC_SEC2,
-                  EIC_LENGTH: rowdata.EIC_LENGTH,
-                  EIC_TDC_ACTL: rowdata.EIC_TDC_ACTL,
-                  EIC_WO_NO: rowdata.EIC_WO_NO,
-                  EPA_AGE: rowdata.EPA_AGE,
-                  EPA_PASSED_PROC: rowdata.EPA_PASSED_PROC,
-                  EPA_Passed_Proc: rowdata.EPA_Passed_Proc,
-                  FILE_NAME: rowdata.FILE_NAME,
-                  GROSS_YILED: rowdata.GROSS_YILED,
-                  INV_DAYS: rowdata.INV_DAYS,
-                  MS_SCRAP: rowdata.MS_SCRAP,
-                  VEHICAL_NO: rowdata.VEHICAL_NO,
-                  ORDER_ITEM: rowdata.ORDER_ITEM,
-                  ORDER_NO: rowdata.ORDER_NO,
-                  ORDER_STATUS: rowdata.ORDER_STATUS,
-                  ORDER_TYPE: rowdata.ORDER_TYPE,
-                  PASSED_PROC: rowdata.PASSED_PROC,
-                  PRIME: rowdata.PRIME,
-                  PRIME_YIELD: rowdata.PRIME_YIELD,
-                  PROCESSED_PRM: rowdata.PROCESSED_PRM,
-                  PROC_DAYS: rowdata.PROC_DAYS,
-                  PROD_GRP: rowdata.PROD_GRP,
-                  EIC_NO_CAST: rowdata.EIC_NO_CAST,
-                  QUALITY_DESC: rowdata.QUALITY_DESC,
-                  RESIDUAL_WEIGHT: rowdata.RESIDUAL_WEIGHT,
-                  SALVAGING_REMARKS: rowdata.SALVAGING_REMARKS,
-                  SCRAP_REMARKS: rowdata.SCRAP_REMARKS,
-                  STATUS_DESC: rowdata.STATUS_DESC,
-                  TIME: rowdata.TIME,
-                  TOP_REMARKS: rowdata.TOP_REMARKS,
-                  TRANSIT_LEAD: rowdata.TRANSIT_LEAD,
-                  WORK_CENTER: rowdata.WORK_CENTER,
-                  txtLocX: rowdata.txtLocX,
-                  txtLocY: rowdata.txtLocY,
-                  txtLocZ: rowdata.txtLocZ,
-                  txtRemarks: rowdata.txtRemarks,
-                  txtyrd: rowdata.txtyrd,
-                });
-                if (tempInvoiceNoCount[rowdata.EIC_NO_INVOICE]) {
-                  tempInvoiceNoCount[rowdata.EIC_NO_INVOICE] += 1;
-                } else {
-                  tempInvoiceNoCount[rowdata.EIC_NO_INVOICE] = 1;
-                }
+            var rows = [];
+            for (var i in response.data) {
+              var rowdata = response.data[i];
+              rows.push({
+                rowId: i,
+                AGE: rowdata.AGE,
+                ARISING: rowdata.ARISING,
+                BALANCE_SLIT_SEC: rowdata.BALANCE_SLIT_SEC,
+                BILLET: rowdata.BILLET,
+                BILLET_PIECE: rowdata.BILLET_PIECE,
+                BOTTOM_REMARKS: rowdata.BOTTOM_REMARKS,
+                EIC_CD_EDGE: rowdata.EIC_CD_EDGE,
+                EIC_CD_EPA: rowdata.EIC_CD_EPA,
+                EIC_CD_PLANT: rowdata.EIC_CD_PLANT,
+                EIC_CD_PROD: rowdata.EIC_CD_PROD,
+                EIC_CD_QLTY_ACTL: rowdata.EIC_CD_QLTY_ACTL,
+                EIC_CD_STATUS: rowdata.EIC_CD_STATUS,
+                EIC_CD_YRD: rowdata.EIC_CD_YRD,
+                EIC_DT_INVOICE: rowdata.EIC_DT_INVOICE,
+                EIC_DT_LOADING: rowdata.EIC_DT_LOADING,
+                EIC_DT_PIECE_UPD: rowdata.EIC_DT_PIECE_UPD,
+                EIC_ID_COIL: rowdata.EIC_ID_COIL,
+                EIC_ID_LOC_X: rowdata.EIC_ID_LOC_X,
+                EIC_ID_LOC_Y: rowdata.EIC_ID_LOC_Y,
+                EIC_ID_OP_DECSN: rowdata.EIC_ID_OP_DECSN,
+                EIC_ID_POS: rowdata.EIC_ID_POS,
+                EIC_ITEM_NO: rowdata.EIC_ITEM_NO,
+                EIC_MARK_CUST: rowdata.EIC_MARK_CUST,
+                EIC_MK_CUSTOMER: rowdata.EIC_MK_CUSTOMER,
+                EIC_MS_PIECE_ACTL: rowdata.EIC_MS_PIECE_ACTL,
+                EIC_NO_INVOICE: rowdata.EIC_NO_INVOICE,
+                EIC_NO_DELIVERY: rowdata.EIC_NO_DELIVERY,
+                EIC_NO_MATNR: rowdata.EIC_NO_MATNR,
+                EIC_REMARKS: rowdata.EIC_REMARKS,
+                EIC_SEC1: rowdata.EIC_SEC1,
+                EIC_SEC2: rowdata.EIC_SEC2,
+                EIC_LENGTH: rowdata.EIC_LENGTH,
+                EIC_TDC_ACTL: rowdata.EIC_TDC_ACTL,
+                EIC_WO_NO: rowdata.EIC_WO_NO,
+                EPA_AGE: rowdata.EPA_AGE,
+                EPA_PASSED_PROC: rowdata.EPA_PASSED_PROC,
+                EPA_Passed_Proc: rowdata.EPA_Passed_Proc,
+                FILE_NAME: rowdata.FILE_NAME,
+                GROSS_YILED: rowdata.GROSS_YILED,
+                INV_DAYS: rowdata.INV_DAYS,
+                MS_SCRAP: rowdata.MS_SCRAP,
+                VEHICAL_NO: rowdata.VEHICAL_NO,
+                ORDER_ITEM: rowdata.ORDER_ITEM,
+                ORDER_NO: rowdata.ORDER_NO,
+                ORDER_STATUS: rowdata.ORDER_STATUS,
+                ORDER_TYPE: rowdata.ORDER_TYPE,
+                PASSED_PROC: rowdata.PASSED_PROC,
+                PRIME: rowdata.PRIME,
+                PRIME_YIELD: rowdata.PRIME_YIELD,
+                PROCESSED_PRM: rowdata.PROCESSED_PRM,
+                PROC_DAYS: rowdata.PROC_DAYS,
+                PROD_GRP: rowdata.PROD_GRP,
+                EIC_NO_CAST: rowdata.EIC_NO_CAST,
+                QUALITY_DESC: rowdata.QUALITY_DESC,
+                RESIDUAL_WEIGHT: rowdata.RESIDUAL_WEIGHT,
+                SALVAGING_REMARKS: rowdata.SALVAGING_REMARKS,
+                SCRAP_REMARKS: rowdata.SCRAP_REMARKS,
+                STATUS_DESC: rowdata.STATUS_DESC,
+                TIME: rowdata.TIME,
+                TOP_REMARKS: rowdata.TOP_REMARKS,
+                TRANSIT_LEAD: rowdata.TRANSIT_LEAD,
+                WORK_CENTER: rowdata.WORK_CENTER,
+                txtLocX: rowdata.txtLocX,
+                txtLocY: rowdata.txtLocY,
+                txtLocZ: rowdata.txtLocZ,
+                txtRemarks: rowdata.txtRemarks,
+                txtyrd: rowdata.txtyrd,
+              });
+              if (tempInvoiceNoCount[rowdata.EIC_NO_INVOICE]) {
+                tempInvoiceNoCount[rowdata.EIC_NO_INVOICE] += 1;
+              } else {
+                tempInvoiceNoCount[rowdata.EIC_NO_INVOICE] = 1;
               }
-              setInvoiceNoCount(tempInvoiceNoCount);
-              setCustomerTable(rows);
             }
+            setInvoiceNoCount(tempInvoiceNoCount);
+            setCustomerTable(rows);
           }
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-      // } else {
-      //     alertify.error("Please Select Plant!");
-      // }
-    });
+        }
+      })
+      .catch(error => alertify.error(error.message))
+      .finally(() => {
+        setLoading(false);
+      });
+    // } else {
+    //     alertify.error("Please Select Plant!");
+    // }
   };
 
   const options = {
@@ -1854,13 +1591,14 @@ export default function AGSM003({ reportOnly = false }) {
       return;
     }
 
-    var len = selectedCustomerTable.getData();
+    var len = selectedCustomerTable.getData().length;
     if (len == 0) {
       alertify.error("No Data exists in table for Downloading");
       return;
     }
     var date = new Date();
     var fileName = "AGSM003 " + date.toString() + ".xlsx";
+    if (!selectedCustomerTable?.download) return;
     selectedCustomerTable.download("xlsx", fileName, {
       sheetName: "Sheet1",
     });
@@ -1897,7 +1635,7 @@ export default function AGSM003({ reportOnly = false }) {
     setSelectedOdiaTo([]);
 
     setSelectedCustomerTable(null);
-    setCustomerTable([,]);
+    setCustomerTable([]);
   };
 
   return (
@@ -2486,7 +2224,7 @@ export default function AGSM003({ reportOnly = false }) {
                     ></Grid>
                     <Grid container spacing={1}>
                       <Grid item xs={12}>
-                        <div id="selCustomerTable" />
+                        <AgricoTable id="selCustomerTable" rows={getCustomerTable} columns={customerOrderColumn.filter(column => !column.editor && (!reportOnly || column.formatter !== "rowSelection"))} onReady={setSelectedCustomerTable} height={400} revision={storeLocation} />
                         <br />
                         <p
                           color="black"

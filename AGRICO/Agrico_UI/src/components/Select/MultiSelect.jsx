@@ -30,6 +30,7 @@ function getStyles(name, val, theme) {
 
 export default function MultipleSelect(props) {
   const theme = useTheme();
+  const id = React.useId();
 
   const handleChange = (event) => {
     const {
@@ -44,8 +45,7 @@ export default function MultipleSelect(props) {
   return (
     <FormControl sx={{ height: "45px", width: "100%" }}>
       <Select
-        labelId="demo-multiple-checkbox-label"
-        id="demo-multiple-checkbox"
+        id={props.id || id}
         multiple
         displayEmpty
         value={props.value ? props.value : []}
@@ -60,7 +60,7 @@ export default function MultipleSelect(props) {
           return selected?.join(", ");
         }}
         MenuProps={MenuProps}
-        inputProps={{ "aria-label": "Without label" }}
+        inputProps={{ "aria-label": props.label || props.placeholder || "Select options" }}
       >
         <MenuItem disabled value="">
           <em>Data</em>
