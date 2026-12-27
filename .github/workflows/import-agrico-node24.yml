@@ -1,0 +1,45 @@
+name: Add verified Agrico Node.js ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-agrico-node24.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.repository == 'xanponcage-ux/gnu-gcc-portable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Verify and commit the official Windows x64 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=AGRICO/tools/node-v24.24.0-win-x64.zip
+          expected=97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc
+          if test -f "$archive"; then
+            printf '%s  %s\n' "$expected" "$archive" | sha256sum -c -
+            exit 0
+          fi
+          download="$(mktemp)"
+          trap 'rm -f "$download"' EXIT
+          curl --fail --show-error --silent --location --retry 2 --max-time 60 \
+            --output "$download" \
+            https://nodejs.org/download/release/v24.24.0/node-v24.24.0-win-x64.zip
+          printf '%s  %s\n' "$expected" "$download" | sha256sum -c -
+          unzip -tq "$download"
+          mkdir -p "$(dirname "$archive")"
+          mv "$download" "$archive"
+          git add -- "$archive"
+          test "$(git diff --cached --name-only)" = "$archive"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Add official portable Node.js 24.24.0 for Agrico Windows x64'
+          git push origin HEAD:refs/heads/main
