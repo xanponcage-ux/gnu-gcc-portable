@@ -195,3 +195,68 @@ node AGRICO\tests\receipt-errors.cjs
 ```
 
 The API test checks an active form at 59 minutes and 59 seconds, token renewal at one hour, an idle session with a recent background renewal, and the twelve-hour shift limit. The client test checks a single renewal for ten concurrent expired requests, one processed save, no unsafe replays and no late responses after logout. The receipt test checks the four Oracle failure points and verifies rollback even when the diagnostic query fails.
+
+## 2026-12-28 Agrico UI setup with portable Node.js 24
+
+The official Windows x64 archive [`node-v24.24.0-win-x64.zip`](tools/node-v24.24.0-win-x64.zip) includes Node.js **v24.24.0** and npm **11.21.3**. Its SHA-256 matches the [Node.js release checksum](https://nodejs.org/en/blog/release/v24.24.0#shasums).
+
+Run these commands from the rough `gnu-gcc-portable` checkout in a fresh Windows Command Prompt.
+
+```cmd
+cd /d "D:\Office Work\Striver\gnu-gcc-portable"
+git pull --ff-only origin main
+certutil -hashfile "AGRICO\tools\node-v24.24.0-win-x64.zip" SHA256
+```
+
+Compare the hash to this value before extracting.
+
+```text
+97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc
+```
+
+Run the next block from the same checkout. It extracts to `%LOCALAPPDATA%\AgricoTools\node-v24.24.0-win-x64`. If Windows lacks `tar.exe`, use **Extract All** in File Explorer and select `%LOCALAPPDATA%\AgricoTools` as the destination.
+
+```cmd
+set "AGRICO_TOOLS=%LOCALAPPDATA%\AgricoTools"
+if not exist "%AGRICO_TOOLS%" mkdir "%AGRICO_TOOLS%"
+tar.exe -xf "AGRICO\tools\node-v24.24.0-win-x64.zip" -C "%AGRICO_TOOLS%"
+```
+
+Activate this version in the frontend CMD window.
+
+```cmd
+set "AGRICO_TOOLS=%LOCALAPPDATA%\AgricoTools"
+set "PATH=%AGRICO_TOOLS%\node-v24.24.0-win-x64;%PATH%"
+where node
+where npm
+node -v
+npm -v
+```
+
+The first `node` and `npm` paths should point to `AgricoTools` and the version commands should print `v24.24.0` and `11.21.3`. Repeat the activation block in each new frontend CMD. Run the Oracle backend in its own CMD using the existing Node installation.
+
+After applying the Agrico changes with `Apply-AGRINXT-To-Office.cmd`, install the frontend dependencies once and start the UI. `npm ci` uses the registry configured for your machine.
+
+```cmd
+cd /d "D:\AGRICO\Agrico_UI"
+npm ci
+npm start
+```
+
+Open `http://localhost:3000/AGRICOMES/#/signin` or use the URL printed in the terminal.
+
+### Check Webpack and Sass warnings before deployment
+
+`WARN_WEBPACK_ASSET_OUTSIDE_OUTPUT_PATH` concerns the named asset's output location. The Sass legacy JS API message is a deprecation warning from `sass-loader`. In the development server, wait for the final compile status and verify that the page and its images load.
+
+For deployment, stop the development server and run the production build. Read the exit code on the next line, then check the output.
+
+```cmd
+cd /d "D:\AGRICO\Agrico_UI"
+npm run build
+echo %ERRORLEVEL%
+dir "build\index.html"
+dir "build\static\media"
+```
+
+Deploy the production output only after the build exits with `0` and the expected assets are present. If the warning persists in the production build, compare the listed filenames to `build\asset-manifest.json` and confirm that the files are under `build`. A failed build or missing assets needs investigation before deployment.
