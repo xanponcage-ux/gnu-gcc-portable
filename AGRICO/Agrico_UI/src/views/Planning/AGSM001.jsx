@@ -36,7 +36,7 @@ export default function AGSM001() {
   const [access, setAccess] = useState(null);
   const [scheduleDate, setScheduleDate] = useState(null);
   const [shift, setShift] = useState("");
-  const [subject, setSubject] = useState("");
+  const [customSubject, setCustomSubject] = useState(null);
   const [upload, setUpload] = useState(blankUpload);
   const [stock, setStock] = useState([]);
   const [allocating, setAllocating] = useState(null);
@@ -46,8 +46,15 @@ export default function AGSM001() {
   const [error, setError] = useState("");
   const fileInput = useRef(null);
   const saving = useRef(false);
-  const { status } = useMemo(() => reconcileRawMaterials(upload.blocks, stock), [upload, stock]);
-  const allAllocated = upload.rowCount > 0 && [...status.values()].every(row => row.complete);
+  const includedBlocks = useMemo(() => upload.blocks
+    .map(block => ({ ...block, rows: block.rows.filter(row => !row.excluded) }))
+    .filter(block => block.rows.length > 0), [upload.blocks]);
+  const { status } = useMemo(() => reconcileRawMaterials(includedBlocks, stock), [includedBlocks, stock]);
+  const allAllocated = status.size > 0 && [...status.values()].every(row => row.complete);
+  const excludedCount = upload.rowCount - status.size;
+  const routesInPlan = [...new Set(includedBlocks.map(block => block.route))];
+  const proposedSubject = routesInPlan.length ? `Dispatch Plan from ${routesInPlan.join(", ")}` : "";
+  const subject = customSubject ?? (proposedSubject.length <= 200 ? proposedSubject : "Agrico Dispatch Plan");
 
   useEffect(() => {
     let active = true;
@@ -69,7 +76,7 @@ export default function AGSM001() {
     setStock([]);
     setAllocating(null);
     setFileName("");
-    setSubject("");
+    setCustomSubject(null);
     setNotice("");
     setError("");
     if (fileInput.current) fileInput.current.value = "";
@@ -91,10 +98,9 @@ export default function AGSM001() {
       await loadStock();
       setUpload(schedule);
       setFileName(file.name);
-      const routes = [...new Set(schedule.blocks.map(block => block.route))];
-      const proposedSubject = `Dispatch Plan from ${routes.join(", ")}`;
-      setSubject(proposedSubject.length <= 200 ? proposedSubject : "Agrico Dispatch Plan");
-      setNotice(`Loaded ${schedule.rowCount} material rows in ${schedule.blocks.length} dispatch blocks.`);
+      const truckPlans = schedule.blocks.length === 1 ? "truck plan" : "truck plans";
+      const materialRows = schedule.rowCount === 1 ? "FG material row" : "FG material rows";
+      setNotice(`Loaded ${schedule.blocks.length} dispatch ${truckPlans} across ${schedule.rowCount} ${materialRows}.`);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -102,16 +108,20 @@ export default function AGSM001() {
     }
   };
 
-  const applyRawMaterials = (rmMaterialNos) => {
+  const updateRow = (seq, update) => {
     setUpload(previous => ({
       ...previous,
       blocks: previous.blocks.map(block => ({
         ...block,
-        rows: block.rows.map(row => row.seq === allocating.seq ? { ...row, rmMaterialNos } : row),
+        rows: block.rows.map(row => row.seq === seq ? update(row) : row),
       })),
     }));
-    setAllocating(null);
     setError("");
+  };
+
+  const applyRawMaterials = (rmMaterialNos) => {
+    updateRow(allocating.seq, row => ({ ...row, rmMaterialNos }));
+    setAllocating(null);
   };
 
   const saveSchedule = async () => {
@@ -131,7 +141,7 @@ export default function AGSM001() {
         scheduleDate: date,
         shift,
         subject: subject.trim(),
-        blocks: upload.blocks,
+        blocks: includedBlocks,
       });
       clearUpload();
       const message = `${saved.message} Schedule ID ${saved.scheduleId} · ${saved.rowCount} material row(s).`;
@@ -199,7 +209,7 @@ export default function AGSM001() {
                   <Grid item xs={12} md={5}>
                     <TextField label="Subject Title" value={subject} size="small" fullWidth
                       inputProps={{ maxLength: 200 }} disabled={busy || !access.canWrite}
-                      onChange={event => setSubject(event.target.value)} />
+                      onChange={event => setCustomSubject(event.target.value)} />
                   </Grid>
                 </Grid>
                 <div className="agrico-plan-actions">
@@ -221,8 +231,16 @@ export default function AGSM001() {
                   </MDButton>
                   <MDTypography role="status" variant="caption">
                     {busy ? "Processing…" : notice} {fileName && `(${fileName})`}
+                    {excludedCount > 0 && ` · ${excludedCount} excluded`}
                   </MDTypography>
                 </div>
+                {!busy && upload.rowCount > 0 && !allAllocated && (
+                  <MDTypography variant="caption" display="block">
+                    {status.size
+                      ? "Allocate the full weight for every included FG row before saving."
+                      : "Restore at least one FG row to save."}
+                  </MDTypography>
+                )}
               </>
             )}
           </MDBox>
@@ -231,7 +249,10 @@ export default function AGSM001() {
           <MDBox mt={5} key={index}>
             <AgricoPlanTable title="Dispatch Preview" heading={block.heading} rows={block.rows}
               fileName={`AGSM001_Dispatch_${index + 1}.xlsx`} onError={setError} disabled={busy}
-              renderRawMaterials={row => (
+              onToggleRow={access?.canWrite
+                ? seq => updateRow(seq, row => ({ ...row, excluded: !row.excluded }))
+                : undefined}
+              renderRawMaterials={row => row.excluded ? "Excluded" : (
                 <>
                   <MDButton size="small" color="info" disabled={busy || !access?.canWrite}
                     aria-label={`Select raw materials for FG row ${row.seq}`} onClick={() => setAllocating(row)}>
@@ -247,7 +268,7 @@ export default function AGSM001() {
           </MDBox>
         ))}
         {allocating && <AgricoRawMaterialDialog key={allocating.seq} row={allocating} stock={stock}
-          available={reconcileRawMaterials(upload.blocks, stock, allocating.seq).available}
+          available={reconcileRawMaterials(includedBlocks, stock, allocating.seq).available}
           onClose={() => setAllocating(null)} onApply={applyRawMaterials} />}
       </MDBox>
     </DashboardLayout>

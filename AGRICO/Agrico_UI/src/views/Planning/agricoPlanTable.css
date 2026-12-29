@@ -46,6 +46,19 @@
   min-width: 64px;
 }
 
+.agrico-plan-table .agrico-plan-excluded-row {
+  background-color: #f2f2f2;
+  color: #595959;
+}
+
+.agrico-plan-table .agrico-plan-excluded-row td:not(.agrico-plan-row-action) {
+  text-decoration: line-through;
+}
+
+.agrico-plan-table .agrico-plan-row-action {
+  width: 4rem;
+}
+
 .agrico-plan-table tfoot {
   font-weight: 700;
 }

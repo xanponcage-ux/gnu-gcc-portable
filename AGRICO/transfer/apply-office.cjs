@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
-const defaultChangeSet = "2026-12-29-agrico-planning";
+const defaultChangeSet = "2026-12-29-agrico-review";
 const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 
 function relativePath(value) {
@@ -111,6 +111,20 @@ function sourcePatch(job, original) {
     throw new Error("New file already exists with different contents");
   }
   if (!job.blocks?.length) throw new Error("Missing source change blocks");
+  let conflict;
+  for (const blocks of [job.blocks, ...(job.previousBlocks || [])]) {
+    const result = patchSourceBlocks(doc.lines, desired.lines, blocks, hash);
+    if (result.lines) {
+      return Buffer.from(doc.bom + result.lines.join(doc.eol) +
+        (doc.trailing ? doc.eol : ""), "utf8");
+    }
+    conflict = result.conflict;
+  }
+  throw new Error("Changed or ambiguous block near source line " + conflict + ". No files written.");
+}
+
+function patchSourceBlocks(originalLines, desiredLines, blocks, hash) {
+  const patched = [...originalLines];
   const normal = lines => lines.map(line => line.trimEnd());
   const hits = (lines, length, first, expected) => {
     const matches = [];
@@ -119,20 +133,20 @@ function sourcePatch(job, original) {
     }
     return matches;
   };
-  for (const [length, first, before, start, end] of job.blocks) {
-    const text = desired.lines.slice(start, end);
+  for (const [length, first, before, start, end] of blocks) {
+    const text = desiredLines.slice(start, end);
     const after = normal(text);
-    const lines = normal(doc.lines);
+    const lines = normal(patched);
     const oldAt = hits(lines, length, first, before);
     const newAt = hits(lines, after.length, digest(after[0]), hash(after));
     const within = (found, size, at, count) => found.every(i => i >= at && i + size <= at + count);
     if (oldAt.length === 1 && within(newAt, text.length, oldAt[0], length)) {
-      doc.lines.splice(oldAt[0], length, ...text);
+      patched.splice(oldAt[0], length, ...text);
     } else if (newAt.length !== 1 || !within(oldAt, length, newAt[0], text.length)) {
-      throw new Error("Changed or ambiguous block near source line " + (start + 1) + ". No files written.");
+      return { conflict: start + 1 };
     }
   }
-  return Buffer.from(doc.bom + doc.lines.join(doc.eol) + (doc.trailing ? doc.eol : ""), "utf8");
+  return { lines: patched };
 }
 
 function snapshot(file) {

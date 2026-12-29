@@ -41,7 +41,7 @@ mock("express-ctx", {
     ref: "ref"
   }
 });
-let fail, phase, diagnosed, rolled, closed, committed, history;
+let fail, phase, diagnosed, rolled, closed, committed, history, receivingSql;
 const privilegeError = Object.assign(Error('ORA-01031: insufficient privileges'), {
   errorNum: 1031
 });
@@ -52,6 +52,11 @@ function step(result) {
 }
 const connection = {
   async execute(sql, bind, options) {
+    if (sql.startsWith("SELECT coils.*")) {
+      receivingSql = sql;
+      assert.deepEqual(bind, { Plant: "4603", invoiceNo: "123" });
+      return { rows: [] };
+    }
     assert.equal(options.autoCommit, false);
     if (sql.includes("SYS_CONTEXT")) {
       diagnosed++;
@@ -92,9 +97,24 @@ const connection = {
   }
 };
 const {
+  getReceivingCoils,
   saveReceivingLot
 } = r("./src/repository/AGSM003ReceivingQuery");
 async function test() {
+  const filters = { Plant: "4603", invoiceNo: "123", invoiceDate: "", deliveryNo: "", coilId: "" };
+  for (const view of ["intransit", "received"]) {
+    await getReceivingCoils({ ...filters, view });
+    assert.match(receivingSql, /V_CODES_AG status[\s\S]*?status.CD_TYPE = 'AGRIST'[\s\S]*?status.CD_VALUE = coils.EIC_CD_STATUS\) AS STATUS_DESC/);
+    assert.match(receivingSql, /V_MAKT material[\s\S]*?material.MANDT = '600'[\s\S]*?material.MATNR = TRIM\(coils.EIC_NO_MATNR\)\) AS MATERIAL_DESC/);
+    assert.match(receivingSql, /V_EPA_PROC_LINE_AG plant[\s\S]*?plant.EPL_CD_EPA = coils.EIC_CD_EPA\) AS PLANT_NAME/);
+    assert.match(receivingSql, /AND EIC_NO_INVOICE = :invoiceNo/);
+    if (view === "received") {
+      assert.match(receivingSql, /FROM V_INPUT_COIL_AG coils[\s\S]*?EIC_CD_STATUS = 'VF'/);
+    } else {
+      assert.match(receivingSql, /FROM V_INPUT_COIL_INT_AG coils[\s\S]*?EIC_READ_FLAG = 'N'/);
+    }
+  }
+
   const original = console.error;
   try {
     for (fail = 0; fail < 5; fail++) {
@@ -126,7 +146,7 @@ async function test() {
   } finally {
     console.error = original;
   }
-  console.log("PASS receipt. All 4 failures preserved, same connection, diagnostic failure also safe, rollback on error and commit once on success.");
+  console.log("PASS receipt lookups for both views and bound invoice filter. All 4 failures preserved, same connection, diagnostic failure also safe, rollback on error and commit once on success.");
 }
 test().catch(e => {
   console.error(e);

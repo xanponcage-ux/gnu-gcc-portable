@@ -21,7 +21,7 @@ export async function getRawMaterials(connection?: oracledb.Connection): Promise
   // TCT_RM_QTY stores MT to three decimals, so allocate in whole kg.
   const { rows } = await query.executeQuery<[string, string | null, number]>(
     `SELECT stock.material_no,
-            (SELECT MAX(maktx) FROM AGRIDBA.T_MAKT_AG
+            (SELECT MAX(maktx) FROM V_MAKT
               WHERE mandt = '600' AND matnr = stock.material_no) AS material_desc,
             stock.available_kg
        FROM (

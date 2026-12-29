@@ -22,6 +22,7 @@ const connection = {
   async execute(sql, bind, options) {
     assert.equal(options.autoCommit, false);
     if (sql.includes("stock.available_kg")) {
+      assert.match(sql, /FROM V_MAKT\s+WHERE mandt = '600' AND matnr = stock\.material_no/);
       assert.match(sql, /FROM V_INPUT_COIL_AG/);
       assert.match(sql, /EIC_CD_STATUS = 'VF'/);
       assert.match(sql, /SUM\(EIC_MS_PIECE_ACTL\) \* 1000/);

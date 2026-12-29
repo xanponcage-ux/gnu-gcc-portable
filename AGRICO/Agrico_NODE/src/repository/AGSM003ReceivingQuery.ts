@@ -24,9 +24,14 @@ export const getReceivingCoils = async (filters: ReceivingFilters) => {
   const source = received ? "V_INPUT_COIL_AG" : "V_INPUT_COIL_INT_AG";
   const statusFilter = received ? "EIC_CD_STATUS = 'VF'" : "EIC_READ_FLAG = 'N'";
   let sql = `SELECT coils.*,
-                    CAST(NULL AS VARCHAR2(100)) AS STATUS_DESC,
-                    CAST(NULL AS VARCHAR2(40)) AS MATERIAL_DESC,
-                    CAST(NULL AS VARCHAR2(100)) AS PLANT_NAME
+                    (SELECT MAX(status.CD_DESC) FROM V_CODES_AG status
+                      WHERE status.CD_TYPE = 'AGRIST'
+                        AND status.CD_VALUE = coils.EIC_CD_STATUS) AS STATUS_DESC,
+                    (SELECT MAX(material.MAKTX) FROM V_MAKT material
+                      WHERE material.MANDT = '600'
+                        AND material.MATNR = TRIM(coils.EIC_NO_MATNR)) AS MATERIAL_DESC,
+                    (SELECT MAX(plant.EPL_EPA_DESC) FROM V_EPA_PROC_LINE_AG plant
+                      WHERE plant.EPL_CD_EPA = coils.EIC_CD_EPA) AS PLANT_NAME
                FROM ${source} coils
               WHERE EIC_CD_EPA = :Plant AND ${statusFilter}`;
   const binds: any = { Plant: filters.Plant };

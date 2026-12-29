@@ -1,4 +1,7 @@
-import Icon from "@mui/material/Icon";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import DescriptionIcon from "@mui/icons-material/Description";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import SettingsIcon from "@mui/icons-material/Settings";
 import LoginPage from "views/LoginPage/LoginPage";
 import NotAvailable from "views/LoginPage/NotAvailable";
 import AGSM001 from "views/Planning/AGSM001";
@@ -10,9 +13,9 @@ import AgricoPendingScreen from "views/CommonModule/AgricoPendingScreen";
 import FullScreenNavBar from "examples/Navbars/FullScreenNavbar";
 import PasswordReset from "views/LoginPage/passwordReset";
 import QueryPage from "views/CommonModule/QueryPage";
-const routes = [
+export const agricoModules = [
   {
-    name: "Planning & Scheduling", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 2,
+    name: "Planning & Scheduling", icon: <DashboardIcon />, columns: 1, rowsPerColumn: 2,
     collapse: [{
       name: "Planning", collapse: [
         { name: "Receive Raw Material", route: "/agsm003", component: <AGSM003 /> },
@@ -21,7 +24,7 @@ const routes = [
     }],
   },
   {
-    name: "Operations & Dispatch", icon: <Icon>local_shipping</Icon>, columns: 1, rowsPerColumn: 1,
+    name: "Operations & Dispatch", icon: <LocalShippingIcon />, columns: 1, rowsPerColumn: 1,
     collapse: [{
       name: "Operations", collapse: [
         { name: "Plan Confirmation", route: "/agsm002", component: <AGSM002 /> },
@@ -29,7 +32,7 @@ const routes = [
     }],
   },
   {
-    name: "Reports", icon: <Icon>description</Icon>, columns: 1, rowsPerColumn: 4,
+    name: "Reports", icon: <DescriptionIcon />, columns: 1, rowsPerColumn: 4,
     collapse: [{
       name: "Pages", collapse: [
         { name: "Inventory Report", route: "/agsm004", component: <AGSM004 /> },
@@ -46,7 +49,7 @@ const routes = [
     }],
   },
   {
-    name: "Common", icon: <Icon>settings</Icon>, columns: 1, rowsPerColumn: 2,
+    name: "Common", icon: <SettingsIcon />, columns: 1, rowsPerColumn: 2,
     collapse: [{
       name: "Pages", collapse: [
         {
@@ -60,9 +63,13 @@ const routes = [
       ]
     }],
   },
+];
+
+const routes = [
+  ...agricoModules,
   {
     name: "User",
-    icon: <Icon>dashboard</Icon>,
+    icon: <DashboardIcon />,
     columns: 1,
     rowsPerColumn: 2,
     collapse: [

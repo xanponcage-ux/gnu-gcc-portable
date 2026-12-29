@@ -132,3 +132,17 @@ Check previews the source patches. Apply repeats preflight, backs up the origina
 - **Oracle save.** One `SCH_SEQ` ID and timestamp cover both staging tables. The API calls `AGRIDBA.A1AEB003(plant, scheduleId, LS_OUT_FLAG)` after both inserts. It uses the existing `Y` or `Y-<message>` success convention and sends the dispatch email after commit. A live Oracle test is needed to verify the procedure's publication and stock reservation behavior.
 - **Receive Raw Material (AGSM003).** The grid and download follow the supplied column order. Received lists `VF` records. Fill in the `STATUS_DESC`, `MATERIAL_DESC`, and `PLANT_NAME` SQL expressions in `AGSM003ReceivingQuery.ts` when those lookups are ready.
 - **Navigation.** Plan Confirmation is under Operations & Dispatch. Inventory and Production use AGSM004 and AGSM005 for screen authorization. AGSM006–AGSM009 are placeholders.
+
+## 2026-12-29 — Dashboard, Planning and Receiving review fixes
+
+From the rough GitHub checkout in Windows Command Prompt, pull main and run the checks before applying the office changes. This change set includes the earlier Planning update and also works on an office copy that already has it.
+
+```cmd
+git pull --ff-only origin main
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-29-agrico-review
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-29-agrico-review
+```
+
+- The dashboard opens with four module tiles in order. Open a tile to see its screens.
+- In Planning, the upload notice counts truck plans first and FG material rows second. The delete icon crosses out a row and releases its RM allocation. Use the undo icon to restore the row. Totals, Excel exports and Save use included rows. Every included FG row must be fully allocated before Save.
+- Receiving uses `V_CODES_AG` for status descriptions, `V_MAKT` for material descriptions and `V_EPA_PROC_LINE_AG` for plant names. Planning also uses `V_MAKT` for its RM lookup.
