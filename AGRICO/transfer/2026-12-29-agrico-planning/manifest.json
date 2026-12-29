@@ -1,0 +1,579 @@
+{
+  "changeSet": "2026-12-29-agrico-planning",
+  "files": [
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/app.ts",
+      "SourceSHA256": "35a78efa88deb7eadf8a9aaa085b8323529827f14ce2fb004a506f21408a095a",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "fa203f01c0ef09a76b6812e6dee77f3190de3987cd1aee96112d73b28178f5d5",
+          "edab754d0d698b788d0082881525136db0f8ad7f723a94ba2713c42390d04028",
+          168,
+          176
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/controllers/AGSM001Controller.ts",
+      "SourceSHA256": "a3a2f8096a5e9bc4fdd98194a679a2c6afc4d1457e6d51ab8106eb353a90ab17",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "722bc95be6ff6bf45e5017c71883eb6509353d0e8c5b6acd90d0cbb0a6b67573",
+          "a7518f1e03a0b695855b8c94da52efd2e85bde14f0e432b7ace825ab983c3f63",
+          11,
+          27
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/models/AGSM001Model.ts",
+      "SourceSHA256": "059dbb29e810bb42af9ff5e64691a0b599158771a11308bdc23ba24c124aa453",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "8cdd63c55b081db0848137e63f9a4afb924233ae2950f9b06b2faa045bb52e54",
+          "96bd7ec121831d24ee2ace9b632cf0e508e0ed7a6636ff5079fadb0fe0571117",
+          5,
+          15
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM001Query.ts",
+      "SourceSHA256": "1a0da135593b90f78465600f9a2f6db58fcfff51febaea9c639a7154576dddd7",
+      "NewFile": false,
+      "blocks": [
+        [
+          7,
+          "2d5344064826c241dc69bec519cd54af2299b89e1d1ad928ff6c4ec1b2f0b195",
+          "afe30e7f94354fed2106c62553682481d76633eab9b6b69873635cc7d4d8e9d9",
+          1,
+          9
+        ],
+        [
+          74,
+          "b1e1d3a259c491a3c558538f804d8db48f9fc6a995654805981a834ac6dee272",
+          "e0d904a92967cc29be329af8ae023485cca856e1d23045f09cea2c24dca269f3",
+          16,
+          183
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/repository/AGSM003ReceivingQuery.ts",
+      "SourceSHA256": "2df27118e756f8a1a7573db8a5f49f79393e6b4d2728b65ff59e77add11fc5e4",
+      "NewFile": false,
+      "blocks": [
+        [
+          11,
+          "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2",
+          "90b30032a7793689714db182d83fa6e86361d623f8758e7349c535199ddabd9c",
+          19,
+          34
+        ],
+        [
+          7,
+          "bab322c8b71e028d5cdc6cd1e30439e5b8c8d9172b89e3d0559d9bd8d17a9a7a",
+          "ea92431a191b36c0c24e55ae34266a698b81e82027bccf948c700ee8b74fc323",
+          47,
+          54
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/routes/AGSM001Route.ts",
+      "SourceSHA256": "3506a551bde7bcf5ba94dd9e873e640ca8472b880d73474040d74f6097a500e8",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "5c85121e8bf13c0056dd5b0d207581a3507c4befb52b3525f64bf2fd3dec5993",
+          "ed8dc3573872429a45fd97792c9f2beea8839df8a5a2bcf61eef4a56a1c10952",
+          5,
+          12
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_NODE",
+      "File": "src/utils/agricoPlan.ts",
+      "SourceSHA256": "b70f96043a423b202732e6008a061c4e91a8b197f1932b6f4845512ee2bf2aec",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "0fd30d1073c340478ffaf50f14b898b99a6fb82eb7298916e044a37840b08b7a",
+          "65c4323ebfc3984cd8818c0d664e4a1f4b71584ceac1cb3f8d345a825177588a",
+          0,
+          5
+        ],
+        [
+          7,
+          "e4588b0a87898959da9ffb4d6d09e468b943e93e98b7676252b67069bbb9129c",
+          "49c760454b671ca875580c7a56b2905d51e3965651243e215c6e60c246c3b452",
+          20,
+          35
+        ],
+        [
+          27,
+          "98b98b0ea4b46223321b96ed4d5748b14518bff17a3fde3b302fd85c50ab1dda",
+          "999dc918e1e4afc935ee898f9b44793673bbc529cebf468d3cca2107d219edec",
+          62,
+          113
+        ],
+        [
+          25,
+          "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af",
+          "8e8125577c22c3e39f074370bab3b23bdf566934970ddafb0ea759c7e5680403",
+          119,
+          144
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/examples/Navbars/FullScreenNavbar.jsx",
+      "SourceSHA256": "30a976f7cbcb2a6f2fb8b5adb9f97094d626ce64ff6adf4a362710a9f5f035c2",
+      "NewFile": false,
+      "blocks": [
+        [
+          9,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bc9668f699052f5ce7bad19cf1db5b02f0979fbd26a3e099fdbae67ba33b5d7f",
+          34,
+          44
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/routes.js",
+      "SourceSHA256": "5eff7b98ec95c039aba10e61714cc069972c1ec548b06ca281b59a6d9b400b2d",
+      "NewFile": false,
+      "blocks": [
+        [
+          29,
+          "faaeb361b57053b06839bcf997378b76242e748e971b2fc60570f7b5f37c8f74",
+          "f9b6ec85141d46f6f3870034601e56168b6e43e70a196d291853acdde67a440d",
+          4,
+          62
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/CommonModule/AgricoPendingScreen.jsx",
+      "SourceSHA256": "c5a4c9fb0fe60687a2e2acfcdd055439c074d3ca66708ce80ebd9c2df18f6425",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM001.jsx",
+      "SourceSHA256": "e7a332fb93eb638d59f9297705507cb216a740d005ee079ba1ab86c7ccde482d",
+      "NewFile": false,
+      "blocks": [
+        [
+          4,
+          "1f2d3fda08f031a38a55b5db63d320b62f43262cd6388b316dc0eb99dde569ad",
+          "f80e322e078105f59ba43cad07f50cabee2c9762034b6456d1902a68b1b2fee7",
+          0,
+          4
+        ],
+        [
+          6,
+          "b44c8276341b3ef975b06d0c0d5d73a5f06ee35c76b809607873d1a8ab0d3dee",
+          "c711480796bc499330658d95a877b3c760ce0a79260a7953d2a6bdf756153d9f",
+          14,
+          22
+        ],
+        [
+          12,
+          "3df5a425e23e060b14102a40c77f7da37ae97874b558f9a9a00bdd5bc2179156",
+          "baa2ff85483faadd5cb924d3dbae3f33c3b9ff58674f11991fc993dc8bf425ad",
+          37,
+          53
+        ],
+        [
+          11,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "4ed5013b03d94b50292c8d84e34397269cbcd29f359b4d839dad0a87d275311f",
+          65,
+          84
+        ],
+        [
+          6,
+          "fe15ddd13b60cd383a799125eb6d5533fc0a63804a591e7d3d80165ad7ed113d",
+          "78f9954fca5a3e57ccd0febfe8cecc5e14ac16b756b67a00a4df477c6ade5334",
+          87,
+          94
+        ],
+        [
+          8,
+          "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af",
+          "2fdd47343ded343619e28b1747809bec9ac3eeb64044bb8c6b3e27cf64235921",
+          101,
+          121
+        ],
+        [
+          11,
+          "51aa74c3da9860560b29ed6c9efd678b588eb7f295933ab8cccf05e117700376",
+          "94c5838fc986b229c32d79b796dcd3f7cce8c1b94f913bb7589cf166c5814767",
+          133,
+          151
+        ],
+        [
+          14,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "5f8fe3b6499b74ca3bb15dd63316564082bb67bd4d7948150fbd9ab98cc0bf5b",
+          161,
+          175
+        ],
+        [
+          9,
+          "c64f19a9d643f9909c05e965002abf185fabbbbe84dee0730b52e12ef3d3006b",
+          "3fd8e4106ff5f3a5666b1a6d2bc6214c20f946a8916b77c6ce401f32b05c3d51",
+          229,
+          254
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM002.jsx",
+      "SourceSHA256": "1ee8f3adc544d976b055871b16b49b43e0ac3b53d9ddfb7b2f4b711320527ef8",
+      "NewFile": false,
+      "blocks": [
+        [
+          7,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "871b59e62a27dca8127010ed0c7914730e7eefd99631ca2038fd3840fd4eb250",
+          103,
+          110
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AGSM003Receiving.jsx",
+      "SourceSHA256": "eb1c7629e25b6cdff4a819ce7cb9aff3c23cbc6c31120aea93d118dd5f3fff44",
+      "NewFile": false,
+      "blocks": [
+        [
+          56,
+          "126f7cd6f5137d1a85e243c4b0cd96fcdafb300f01750871ffec9c5d50421d02",
+          "3ea62ef9f9cc4bf412f2dd8932327a203586d4a0c821a3e593e8b9234e166ba8",
+          17,
+          54
+        ],
+        [
+          13,
+          "45a6adbbd81b5e674a28e6b6f4095bf59b42038969ddad222adf2df8412b4063",
+          "d7d7d1674cdb6168eac408170270b6e2788c9753099011c46db80c01ed7c764b",
+          63,
+          69
+        ],
+        [
+          13,
+          "593f722ad2f1e4e6a185600ea55abb62708234ff9da29544ede1ac95e4872405",
+          "68696c70721152650e6b15f73bbbdcfc5a7de3b07d35bc6b6a3e182ae268bb56",
+          126,
+          139
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AgricoPlanTable.jsx",
+      "SourceSHA256": "41ef2dc8428655a8ba0aa65848be038a82b21ff278b47f5e5d1b42b2c6150019",
+      "NewFile": false,
+      "blocks": [
+        [
+          7,
+          "9c27976be0c9a2eca709258cc49d6c1317676ddb1d5f20fb810db1ed08f71f6f",
+          "ed4fe4d7b7896f8950783c8352e2178bf4c89848d958f17f38f7905187d055d5",
+          8,
+          15
+        ],
+        [
+          8,
+          "8bf5a0366088b49a5f1d498af070c4eca806dc340e80864643b3d1a996cb29c1",
+          "bd2c59986287416a8f4019a8a94f7ac5a046c159a06c9c653156645ebbe47ec0",
+          44,
+          55
+        ],
+        [
+          6,
+          "cb8ae0e5fdde4b732caa0806d732f41d57bb1f48f08c0978ecb032884c1ad1be",
+          "793877307371ed5fd51d0203c9c897cebb84cb49c3677b721baa9ab8e62ad51f",
+          60,
+          67
+        ],
+        [
+          6,
+          "94a254a33ae6c2432230e49619f891024e5bb1c0c10f3e94360256e8d309263b",
+          "71f97a88393b6fcf59ec7d65885dfeed7bb58d9680efc9c2811dbb567c81c5e4",
+          70,
+          77
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/AgricoRawMaterialDialog.jsx",
+      "SourceSHA256": "6acbc36cb2a5440c13ac835d414e141cb90b737eda0b92f2274955e77e78d4f6",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanApi.js",
+      "SourceSHA256": "72ae0c44c7efd7de067f552792303c928f2168c4ef128acbc372e5a69f859c09",
+      "NewFile": false,
+      "blocks": [
+        [
+          5,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "b489791b55cd317e895bd6cc3f3bdb8686acce7f3f67f131d7e7ac3e75249dca",
+          2,
+          12
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoPlanWorkbook.js",
+      "SourceSHA256": "87d186a5eda37c277b06e5148a99fca3ee1c1f199baf1d6ef1cb92e41815fa62",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "59a7c3e35481876ee63517e5a71201cc452e01fcb9a359eef237b7fbd15deec2",
+          "442cd116b4f0f36d1cea47355a0f2c2c55da687fd6d8a3702396bc86d15d48b8",
+          4,
+          12
+        ],
+        [
+          34,
+          "39dfe9dafef819381e5069fab16911989cf693569a4f8a878c14a7bffe9cea33",
+          "ad94824fb58b0534eb1e795fe796b755a6659a902bc2f98d99fd56abd0c3a4cc",
+          30,
+          104
+        ],
+        [
+          18,
+          "b3599f41bdbd2fd03d1112fffd10d143487f9206df50ff5f88a5ebf7f07b930c",
+          "20f3ca8c76d5f3ba719ac5ce94be2e56c935e360b70a817869a0e03c918897b1",
+          111,
+          147
+        ],
+        [
+          7,
+          "89c95e36246e6530b91c4c3d9133c5cc2af26f6b332b0154d14c1c1be3205dd3",
+          "a411df708944340f80938a59fffb962bfb1b8430e56d6a23745a48a996d3cab0",
+          154,
+          161
+        ],
+        [
+          16,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "e88d2a711dc6e334b267dbaf7ce3c4aac805ce83af48a8c27ed9d4ae0ce1ff16",
+          164,
+          196
+        ],
+        [
+          23,
+          "b29890f749eb922f38435ee65d31eec16f573d0c5789c5df2c5ad2efd33c2165",
+          "0240dbce5c80da6026d77f1c7944e7bffa4836242d2a327af12d1eea6110d44c",
+          210,
+          242
+        ],
+        [
+          22,
+          "cd1f33aafa307e66c8f85e3e411c45864ffc485f1b551cea9ccb06a8dcdfbf80",
+          "f7ac4e2000984e9a320e273fff7ac46dfc0aff2ffb2c337a24a5c7b34aa704f8",
+          262,
+          284
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Planning/agricoRawMaterials.js",
+      "SourceSHA256": "05b2339dec4ef02eafda3eb7926755988a69c6a9522cbb4b717720b08659e9ec",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Reports/AGSM004.jsx",
+      "SourceSHA256": "ae6b6ba99bb1adbb9f428b4f20a4c2fe356375559658c13ecd72bf5d736a78b3",
+      "NewFile": false,
+      "blocks": [
+        [
+          6,
+          "9abf3e6700d98954fe8bbe11cbda048f525400b21632402972b47c423c1be127",
+          "aae66802cdd363c17d9b13d41ebebbbd774774b78c7a7c8ff0f602ed1418d1b6",
+          0,
+          6
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Reports/AGSM005.jsx",
+      "SourceSHA256": "664d6a73ad21f849e9e139a3719d50d72a22d3590a9033ab2b86d10be5342c4c",
+      "NewFile": true
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Reports/AGSM006.jsx",
+      "SourceSHA256": "8dc3b08c1d381fe9aec43338a06e0abf1621841aacb092b7fe9a293a478b09c3",
+      "NewFile": false,
+      "blocks": [
+        [
+          7,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "ccb9bfabbfc0e6137f2ac859c379695f103aa827c7fb92a17195e140ce8c7a7e",
+          53,
+          60
+        ],
+        [
+          7,
+          "52644cb7c9711bc8ddfacbc35c98c073f82f579c765a2cb4afc166fd6eb74c8c",
+          "49d319d280a103b7f71f9aa48f2831a112f32952341179e58ad687dcc6412b0a",
+          111,
+          118
+        ],
+        [
+          7,
+          "f61f5bbc379fd349ffd484746f91dcd132c4bb0b0a919ca7ec94604bf9ca2435",
+          "0b8613661165a5e4a856d46b413dbc4d44b4a4cccddbfd2158826ccc7336d288",
+          125,
+          132
+        ],
+        [
+          7,
+          "883e83b3ea9e737512e43d47878e81adadf2e8e5ac799128b75668653cbe69c8",
+          "9d1803db8bfa3b3270f86aa1c0e02fb4635809ffd4d0a1b6a5ec4c7fe6b0494f",
+          153,
+          160
+        ],
+        [
+          7,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "0eaabdcd7b7520366c1d89dc319411895ac37b07782023ff0107da392434d679",
+          173,
+          180
+        ],
+        [
+          7,
+          "56349996bc052103fa7feadeff274e05c1e97ead772e927548dcae053b3ce63d",
+          "1589088ac36e6db6fca94373c31abbb0f8c6347058c65eacd3bddddd981abcc1",
+          276,
+          283
+        ],
+        [
+          7,
+          "e0e5008e83f96cd2cae456581faec3b6f48709d26996ad24dfde16a36453fcc0",
+          "8c54d625bd9e3e8d2c1eba9e585f5069ce5e2ca7b33e158b4b3da84b2e3825f4",
+          962,
+          969
+        ],
+        [
+          7,
+          "01da504fa52c31270036b4d74251facd3109c1a29918ac6bef1df49c0024e7c3",
+          "1fe28a7ee1733cc362958c26a74d604b5985d3341703e8dde07288aa3b875536",
+          1003,
+          1010
+        ]
+      ]
+    },
+    {
+      "Project": "Agrico_UI",
+      "File": "src/views/Reports/AGSM012.jsx",
+      "SourceSHA256": "2ebcaa1786acbdd6b09e6d21cc3178625c8ed873c6084771e7333252109de30b",
+      "NewFile": false,
+      "blocks": [
+        [
+          7,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "d3c3122f36471d32b421de52c5ec3477fc42cf9a1d8ea7f43bd94590c6c8aca7",
+          51,
+          58
+        ],
+        [
+          7,
+          "52644cb7c9711bc8ddfacbc35c98c073f82f579c765a2cb4afc166fd6eb74c8c",
+          "b2fc2a58cdd44c0bcf11b7a11f9e8d5bfd3a0822346be8ffcc27e5f02177a3e7",
+          179,
+          186
+        ],
+        [
+          7,
+          "f61f5bbc379fd349ffd484746f91dcd132c4bb0b0a919ca7ec94604bf9ca2435",
+          "0b8613661165a5e4a856d46b413dbc4d44b4a4cccddbfd2158826ccc7336d288",
+          193,
+          200
+        ],
+        [
+          7,
+          "34806e70df5eb25a80dc14dfe0b98b179a48342839cbcdd654a04d2cc83a80be",
+          "c03146c3c8b5db8c5dad2275054732faf363a382397cb8c5c319b5d884246936",
+          456,
+          463
+        ],
+        [
+          7,
+          "b948db8d4aa10d950df0bb9bfb824e0acccec88b559056d4554873f08c40de68",
+          "7d16ad73f5dc16dfb4fe257b1c4753a5dc5e2b4091fd1892d5abbc3d79b534a9",
+          1469,
+          1476
+        ],
+        [
+          7,
+          "f38a0f18378a4624fe74baac754aad3f1550f26f215e460ebf0be995d66202a1",
+          "f9ca4eeff146c3dcaf79d02c0c5d4ed86e8cb07f2f54664449a68dd6d5eda320",
+          1525,
+          1532
+        ],
+        [
+          7,
+          "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af",
+          "796b1aaf9b5d3a684cc933f00e3ac2439fcbffaf49d0c4dbe4f1a3a89f46ce05",
+          1564,
+          1571
+        ],
+        [
+          7,
+          "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af",
+          "c351f9546e6873a9c2e84eccd4cfc75532a5b0ce11bdf572e93039fa04a6ac11",
+          1584,
+          1591
+        ],
+        [
+          7,
+          "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af",
+          "b6def728fa61c177dcbee7c7305fe2379d8f22a3ab1d62484cca67d663fa91d6",
+          1604,
+          1611
+        ],
+        [
+          7,
+          "01da504fa52c31270036b4d74251facd3109c1a29918ac6bef1df49c0024e7c3",
+          "20ecfe100aed7805b508db0b5b715631ecec2d3122af2ccafc7d9cfc4b0f67c7",
+          1650,
+          1657
+        ]
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import { downloadPlanTable } from "./agricoPlanWorkbook";
 import "./agricoPlanTable.css";
 
 export default function AgricoPlanTable({
-  title, heading, rows, onEdit, disabled, fileName, onError, actions, children,
+  title, heading, rows, onEdit, disabled, fileName, onError, actions, children, renderRawMaterials,
 }) {
   const totals = planTableTotals(rows);
 
@@ -45,8 +45,11 @@ export default function AgricoPlanTable({
         <div className="agrico-plan-grid">
           <table className="agrico-plan-table" aria-label={heading}>
             <thead>
-              <tr><th colSpan={7} className="agrico-plan-heading">{heading}</th></tr>
-              <tr>{planColumns.map(column => <th key={column} scope="col">{column}</th>)}</tr>
+              <tr><th colSpan={planColumns.length + Number(Boolean(renderRawMaterials))} className="agrico-plan-heading">{heading}</th></tr>
+              <tr>
+                {planColumns.map(column => <th key={column} scope="col">{column}</th>)}
+                {renderRawMaterials && <th scope="col">Raw Materials</th>}
+              </tr>
             </thead>
             <tbody>
               {rows.map((row, index) => (
@@ -58,6 +61,7 @@ export default function AgricoPlanTable({
                   <td>{editableCell(row, "quantity", "Quantity")}</td>
                   <td>{row.totalBundles ?? "—"}</td>
                   <td>{row.totalWeight ?? "—"}</td>
+                  {renderRawMaterials && <td>{renderRawMaterials(row)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -67,6 +71,7 @@ export default function AgricoPlanTable({
                 <td>{totals?.pieces ?? "—"}</td>
                 <td>{totals?.bundles ?? "—"}</td>
                 <td>{totals?.weight ?? "—"}</td>
+                {renderRawMaterials && <td />}
               </tr>
             </tfoot>
           </table>

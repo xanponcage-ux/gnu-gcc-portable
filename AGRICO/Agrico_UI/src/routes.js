@@ -5,29 +5,58 @@ import AGSM001 from "views/Planning/AGSM001";
 import AGSM002 from "views/Planning/AGSM002";
 import AGSM003 from "views/Planning/AGSM003";
 import AGSM004 from "views/Reports/AGSM004";
-import AGSM006 from "views/Reports/AGSM006";
-import AGSM012 from "views/Reports/AGSM012";
+import AGSM005 from "views/Reports/AGSM005";
+import AgricoPendingScreen from "views/CommonModule/AgricoPendingScreen";
 import FullScreenNavBar from "examples/Navbars/FullScreenNavbar";
 import PasswordReset from "views/LoginPage/passwordReset";
 import QueryPage from "views/CommonModule/QueryPage";
 const routes = [
   {
-    name: "Planning & Scheduling", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 3,
+    name: "Planning & Scheduling", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 2,
     collapse: [{
       name: "Planning", collapse: [
-        { name: "Plan Upload", route: "/agsm001", component: <AGSM001 /> },
-        { name: "Plan Confirmation", route: "/agsm002", component: <AGSM002 /> },
-        { name: "Receive Raw Material", route: "/agsm003", component: <AGSM003 key="receive" /> },
+        { name: "Receive Raw Material", route: "/agsm003", component: <AGSM003 /> },
+        { name: "Planning", route: "/agsm001", component: <AGSM001 /> },
       ]
     }],
   },
   {
-    name: "Reports", icon: <Icon>dashboard</Icon>, columns: 1, rowsPerColumn: 2,
+    name: "Operations & Dispatch", icon: <Icon>local_shipping</Icon>, columns: 1, rowsPerColumn: 1,
+    collapse: [{
+      name: "Operations", collapse: [
+        { name: "Plan Confirmation", route: "/agsm002", component: <AGSM002 /> },
+      ]
+    }],
+  },
+  {
+    name: "Reports", icon: <Icon>description</Icon>, columns: 1, rowsPerColumn: 4,
     collapse: [{
       name: "Pages", collapse: [
-        { name: "Production Report", route: "/agsm006", component: <AGSM006 /> },
-        { name: "In-transit / RM Receiving Report", route: "/agsm004", component: <AGSM004 /> },
-        { name: "Inventory", route: "/agsm012", component: <AGSM012 /> },
+        { name: "Inventory Report", route: "/agsm004", component: <AGSM004 /> },
+        { name: "Production Report", route: "/agsm005", component: <AGSM005 /> },
+        {
+          name: "Dispatch Report", route: "/agsm006",
+          component: <AgricoPendingScreen screenId="AGSM006" module="Reports" page="Dispatch Report" />,
+        },
+        {
+          name: "Consumption Report", route: "/agsm007",
+          component: <AgricoPendingScreen screenId="AGSM007" module="Reports" page="Consumption Report" />,
+        },
+      ]
+    }],
+  },
+  {
+    name: "Common", icon: <Icon>settings</Icon>, columns: 1, rowsPerColumn: 2,
+    collapse: [{
+      name: "Pages", collapse: [
+        {
+          name: "Master Screen", route: "/agsm008",
+          component: <AgricoPendingScreen screenId="AGSM008" module="Common" page="Master Screen" />,
+        },
+        {
+          name: "Interface Data Enquiry", route: "/agsm009",
+          component: <AgricoPendingScreen screenId="AGSM009" module="Common" page="Interface Data Enquiry" />,
+        },
       ]
     }],
   },

@@ -15,6 +15,16 @@ export async function defaults(req: Request, res: Response) {
   }
 }
 
+export async function rawMaterials(req: Request, res: Response) {
+  try {
+    const materials = await AGSM001.prototype.getRawMaterials();
+    return res.status(200).json({ materials });
+  } catch (error) {
+    console.error("AGSM001 raw materials", error);
+    return res.status(500).json({ message: agricoErrorMessage(error, "Unable to load raw material stock.") });
+  }
+}
+
 export async function save(req: Request, res: Response) {
   try {
     const upload = parseScheduleUpload(req.body);

@@ -35,9 +35,10 @@ export default function FullScreenNavBar(props) {
 
   const Routs = [
     { link: "#/agsm003", text: "Receive Raw Material", icon: <PrecisionManufacturingIcon fontSize="large" color="info" /> },
-    { link: "#/agsm006", text: "Production Report", icon: <FactoryIcon fontSize="large" color="info" /> },
-    { link: "#/agsm004", text: "In-transit / RM Receiving Report", icon: <AvTimerIcon fontSize="large" color="info" /> },
-    { link: "#/agsm012", text: "Inventory", icon: <InventoryIcon fontSize="large" color="info" /> },
+    { link: "#/agsm001", text: "Planning", icon: <EventRepeatIcon fontSize="large" color="info" /> },
+    { link: "#/agsm002", text: "Plan Confirmation", icon: <AvTimerIcon fontSize="large" color="info" /> },
+    { link: "#/agsm004", text: "Inventory Report", icon: <InventoryIcon fontSize="large" color="info" /> },
+    { link: "#/agsm005", text: "Production Report", icon: <FactoryIcon fontSize="large" color="info" /> },
   ];
 
   const closeNav = () => {

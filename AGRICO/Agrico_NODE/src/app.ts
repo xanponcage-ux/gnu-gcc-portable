@@ -169,6 +169,8 @@ export class App {
     this.app.use("/api/agsm003/", AGSM003Route);
     this.app.use("/api/ttsm004/", TTSM004Route);
     this.app.use("/api/ttsm005/", TTSM005Route);
+    this.app.use("/api/agsm004/", AGSM012Route);
+    this.app.use("/api/agsm005/", AGSM006Route);
     this.app.use("/api/agsm006/", AGSM006Route);
     this.app.use("/api/ttsm009/", TTSM009Route);
     this.app.use("/api/ttsm007/", TTSM007Route);

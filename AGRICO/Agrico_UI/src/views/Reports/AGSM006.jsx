@@ -54,7 +54,7 @@ import Today from "@mui/icons-material/Today";
 
 import "../../tabulatorCss.scss";
 
-export default function AGSM006() {
+export default function AGSM006({ screenId = "AGSM006", page = "Production Inquiry" }) {
   const [state, setState] = React.useState({
     checkedA: true,
   });
@@ -112,7 +112,7 @@ export default function AGSM006() {
     async function fetchData() {
       setLoading(true);
       try {
-        const access = await screenAccess("AGSM006");
+        const access = await screenAccess(screenId);
         const allowed = access.PS_AUTH_DML === "Y" || serverDetails.devMode;
         setRestricted(!allowed);
         setAdmin(allowed);
@@ -126,7 +126,7 @@ export default function AGSM006() {
       }
     }
     fetchData();
-  }, []);
+  }, [screenId]);
 
   const getGroupPlantId = () => {
 
@@ -154,7 +154,7 @@ export default function AGSM006() {
   const getProcessList = (value) => {
 
     // var url = "api/ttsm007/GetCustDesc";
-    var url = "api/agsm006/getProcess";
+    var url = `api/${screenId.toLowerCase()}/getProcess`;
     let data = {
       plant: value.value,
     };
@@ -174,7 +174,7 @@ export default function AGSM006() {
 
   const getMatGrp = (value) => {
 
-    var url = "api/agsm006/getMatGrp";
+    var url = `api/${screenId.toLowerCase()}/getMatGrp`;
     let data = {
       plant: value.value,
     };
@@ -277,7 +277,7 @@ export default function AGSM006() {
       // SchedDtFrom: SchedDtFrm,
       // SchedDtTo: SchedDtTo,
     };
-    url = "api/agsm006/getProdInqData";
+    url = `api/${screenId.toLowerCase()}/getProdInqData`;
 
     axiosAPI
       .post(url, data)
@@ -963,7 +963,7 @@ export default function AGSM006() {
       return;
     }
     var date = new Date();
-    var fileName = "AGSM006 " + date.toString() + ".xlsx";
+    var fileName = `${screenId} ${date.toString()}.xlsx`;
     if (!prodInquiryTable?.download) return;
     prodInquiryTable.download("xlsx", fileName, {
       sheetName: "Sheet1",
@@ -1004,7 +1004,7 @@ export default function AGSM006() {
       <DefaultNavbar
         routes={routes}
         module="Reports"
-        page="Production Inquiry"
+        page={page}
       />
       <Grid
         container

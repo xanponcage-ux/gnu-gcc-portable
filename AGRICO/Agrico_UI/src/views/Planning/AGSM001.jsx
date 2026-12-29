@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
 import MDBox from "components/MDBox";
@@ -15,6 +15,8 @@ import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DefaultNavbar from "examples/Navbars/DefaultNavbar";
 import routes from "routes";
 import AgricoPlanTable from "./AgricoPlanTable";
+import AgricoRawMaterialDialog from "./AgricoRawMaterialDialog";
+import { reconcileRawMaterials } from "./agricoRawMaterials";
 import AgricoRibbon, { AgricoRibbonAction } from "./AgricoRibbon";
 import { planRequest } from "./agricoPlanApi";
 import { downloadScheduleSample, readScheduleFile } from "./agricoPlanWorkbook";
@@ -36,12 +38,16 @@ export default function AGSM001() {
   const [shift, setShift] = useState("");
   const [subject, setSubject] = useState("");
   const [upload, setUpload] = useState(blankUpload);
+  const [stock, setStock] = useState([]);
+  const [allocating, setAllocating] = useState(null);
   const [fileName, setFileName] = useState("");
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const fileInput = useRef(null);
   const saving = useRef(false);
+  const { status } = useMemo(() => reconcileRawMaterials(upload.blocks, stock), [upload, stock]);
+  const allAllocated = upload.rowCount > 0 && [...status.values()].every(row => row.complete);
 
   useEffect(() => {
     let active = true;
@@ -60,11 +66,19 @@ export default function AGSM001() {
 
   const clearUpload = () => {
     setUpload(blankUpload);
+    setStock([]);
+    setAllocating(null);
     setFileName("");
     setSubject("");
     setNotice("");
     setError("");
     if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const loadStock = async () => {
+    const { materials } = await planRequest("agsm001", "rawMaterials");
+    if (!Array.isArray(materials)) throw new Error("Unable to load raw material stock.");
+    setStock(materials);
   };
 
   const uploadSchedule = async event => {
@@ -74,6 +88,7 @@ export default function AGSM001() {
     setBusy(true);
     try {
       const schedule = await readScheduleFile(file);
+      await loadStock();
       setUpload(schedule);
       setFileName(file.name);
       const routes = [...new Set(schedule.blocks.map(block => block.route))];
@@ -87,8 +102,20 @@ export default function AGSM001() {
     }
   };
 
+  const applyRawMaterials = (rmMaterialNos) => {
+    setUpload(previous => ({
+      ...previous,
+      blocks: previous.blocks.map(block => ({
+        ...block,
+        rows: block.rows.map(row => row.seq === allocating.seq ? { ...row, rmMaterialNos } : row),
+      })),
+    }));
+    setAllocating(null);
+    setError("");
+  };
+
   const saveSchedule = async () => {
-    if (!access?.canWrite || busy || saving.current || !upload.rowCount) return;
+    if (!access?.canWrite || busy || saving.current || !allAllocated) return;
     const date = dateValue(scheduleDate);
     if (!date || !shift || !subject.trim()) {
       setError("Enter the Schedule Date, Shift and Subject Title.");
@@ -107,11 +134,18 @@ export default function AGSM001() {
         blocks: upload.blocks,
       });
       clearUpload();
-      const message = `Saved ${saved.rowCount} material rows. Schedule IDs ${saved.scheduleIds.join(", ")}.`;
+      const message = `${saved.message} Schedule ID ${saved.scheduleId} · ${saved.rowCount} material row(s).`;
       const mailNotice = saved.mailSent ? "Dispatch email sent." : "Dispatch email could not be sent.";
       setNotice([message, mailNotice, !saved.mailSent && saved.mailMessage].filter(Boolean).join(" "));
     } catch (error) {
       setError(error.message);
+      if (error.status === 409) {
+        try {
+          await loadStock();
+        } catch (stockError) {
+          setError([error.message, stockError.message].join(" "));
+        }
+      }
     } finally {
       saving.current = false;
       setBusy(false);
@@ -128,14 +162,14 @@ export default function AGSM001() {
 
   return (
     <DashboardLayout>
-      <DefaultNavbar routes={routes} module="Planning & Scheduling" page="Plan Upload" />
+      <DefaultNavbar routes={routes} module="Planning & Scheduling" page="Planning" />
       <MDBox pt={10} pb={3}>
         <Card>
           <AgricoRibbon title="Filters">
             <AgricoRibbonAction title="Clear Upload" disabled={busy || !fileName} onClick={clearUpload}>
               <ClearAllIcon />
             </AgricoRibbonAction>
-            <AgricoRibbonAction title="Save" onClick={saveSchedule} disabled={busy || !access?.canWrite || !upload.rowCount}>
+            <AgricoRibbonAction title="Save" onClick={saveSchedule} disabled={busy || !access?.canWrite || !allAllocated}>
               <SaveIcon />
             </AgricoRibbonAction>
           </AgricoRibbon>
@@ -196,9 +230,25 @@ export default function AGSM001() {
         {upload.blocks.map((block, index) => (
           <MDBox mt={5} key={index}>
             <AgricoPlanTable title="Dispatch Preview" heading={block.heading} rows={block.rows}
-              fileName={`AGSM001_Dispatch_${index + 1}.xlsx`} onError={setError} disabled={busy} />
+              fileName={`AGSM001_Dispatch_${index + 1}.xlsx`} onError={setError} disabled={busy}
+              renderRawMaterials={row => (
+                <>
+                  <MDButton size="small" color="info" disabled={busy || !access?.canWrite}
+                    aria-label={`Select raw materials for FG row ${row.seq}`} onClick={() => setAllocating(row)}>
+                    {status.get(row.seq)?.complete ? "Edit Selection" : "Select RM"}
+                  </MDButton>
+                  <MDTypography variant="caption" display="block">
+                    {status.get(row.seq)?.complete
+                      ? `${row.rmMaterialNos.length} material(s) assigned`
+                      : status.get(row.seq)?.error}
+                  </MDTypography>
+                </>
+              )} />
           </MDBox>
         ))}
+        {allocating && <AgricoRawMaterialDialog key={allocating.seq} row={allocating} stock={stock}
+          available={reconcileRawMaterials(upload.blocks, stock, allocating.seq).available}
+          onClose={() => setAllocating(null)} onApply={applyRawMaterials} />}
       </MDBox>
     </DashboardLayout>
   );

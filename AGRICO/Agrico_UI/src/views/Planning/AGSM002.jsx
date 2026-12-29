@@ -104,7 +104,7 @@ export default function AGSM002() {
 
   return (
     <DashboardLayout>
-      <DefaultNavbar routes={routes} module="Planning & Scheduling" page="Plan Confirmation" />
+      <DefaultNavbar routes={routes} module="Operations & Dispatch" page="Plan Confirmation" />
       <MDBox pt={10} pb={3}>
         <Card>
           <AgricoRibbon title="Filters">

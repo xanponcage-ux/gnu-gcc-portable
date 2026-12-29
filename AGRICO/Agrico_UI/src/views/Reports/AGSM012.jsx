@@ -52,7 +52,7 @@ import Today from "@mui/icons-material/Today";
 
 import "../../tabulatorCss.scss";
 
-export default function AGSM012() {
+export default function AGSM012({ screenId = "AGSM012", page = "Inventory Information" }) {
   const [state, setState] = React.useState({
     checkedA: true,
   });
@@ -180,7 +180,7 @@ export default function AGSM012() {
     async function fetchData() {
       setLoading(true);
       try {
-        const access = await screenAccess("AGSM012");
+        const access = await screenAccess(screenId);
         const allowed = access.PS_AUTH_DML === "Y" || serverDetails.devMode;
         setRestricted(!allowed);
         setAdmin(allowed);
@@ -194,7 +194,7 @@ export default function AGSM012() {
       }
     }
     fetchData();
-  }, []);
+  }, [screenId]);
 
   const getGroupPlantId = () => {
 
@@ -457,7 +457,7 @@ export default function AGSM012() {
     data = { ...data, ...allValues };
 
     if (selectedPlant?.value === "4603") {
-      url = "api/agsm012/getInventoryData";
+      url = `api/${screenId.toLowerCase()}/getInventoryData`;
     }
 
     axiosAPI
@@ -1470,7 +1470,7 @@ export default function AGSM012() {
     data = { ...data, ...allValuesMerg };
 
     // if (bUnit.label === "TUBES") {
-    url = "api/agsm012/mergedinv";
+    url = `api/${screenId.toLowerCase()}/mergedinv`;
     // }
 
     axiosAPI
@@ -1526,7 +1526,7 @@ export default function AGSM012() {
       mergeBatch: allValuesRev.mergeBatch
     };
 
-    var url = "api/agsm012/getReversedBatchInfo";
+    var url = `api/${screenId.toLowerCase()}/getReversedBatchInfo`;
 
     axiosAPI
       .post(url, data)
@@ -1565,7 +1565,7 @@ export default function AGSM012() {
     }
 
     var date = new Date();
-    var fileName = "AGSM012_GroundInventory " + date.toString() + ".xlsx";
+    var fileName = `${screenId}_GroundInventory ` + date.toString() + ".xlsx";
     if (!inventoryDataTable?.download) return;
     inventoryDataTable.download("xlsx", fileName, {
       sheetName: "Sheet1",
@@ -1585,7 +1585,7 @@ export default function AGSM012() {
     }
 
     var date = new Date();
-    var fileName = "AGSM012_MergedInventory " + date.toString() + ".xlsx";
+    var fileName = `${screenId}_MergedInventory ` + date.toString() + ".xlsx";
     if (!mergedInvTableData?.download) return;
     mergedInvTableData.download("xlsx", fileName, {
       sheetName: "Sheet1",
@@ -1605,7 +1605,7 @@ export default function AGSM012() {
     }
 
     var date = new Date();
-    var fileName = "AGSM012_ReversedInfo " + date.toString() + ".xlsx";
+    var fileName = `${screenId}_ReversedInfo ` + date.toString() + ".xlsx";
     if (!reversedInfoTableData?.download) return;
     reversedInfoTableData.download("xlsx", fileName, {
       sheetName: "Sheet1",
@@ -1651,7 +1651,7 @@ export default function AGSM012() {
       <DefaultNavbar
         routes={routes}
         module="Reports"
-        page="Inventory Information"
+        page={page}
       />
       <Grid
         container

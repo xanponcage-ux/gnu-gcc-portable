@@ -1,6 +1,6 @@
 import React from "react";
-import AGSM003 from "../Planning/AGSM003";
+import AGSM012 from "./AGSM012";
 
 export default function AGSM004() {
-  return <AGSM003 reportOnly />;
+  return <AGSM012 screenId="AGSM004" page="Inventory Report" />;
 }

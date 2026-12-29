@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
-const defaultChangeSet = "2026-12-24-react19-session";
+const defaultChangeSet = "2026-12-29-agrico-planning";
 const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 
 function relativePath(value) {

@@ -115,3 +115,20 @@ AGRIDBA.T_SCHEDULE_TEMP_AG : table to fill the fg details uploaded by user.
 AGRIDBA.T_SCHEDULE_CONS_TEMP_AG : table to fill the FG-RM mapping selected by user in screen  :TCT_SCH_ID & TCT_SEQ_NO will identify each of the FG row (one TCT_SCH_ID for one session of "upload excel" taken using SCH_SEQ sequecne created in DB(same to be implemented for T_SCHEDULE_TEMP_AG table) , for all the tables in excelwe willhave one sch id , different rows across different tables will be identified using seq no in sequential manner suppose tablA 3 rows and table B 4 rows then table B 2nd row will have seq :5)
                                   Now this table is to stor mapping. SO corresponding RM Seq no(TCT_RM_SEQ_NO) and RM material(TCT_RM_NO_MATNR) and RM qty(TCT_RM_QTY) allotted selected in dialog  will be stored in this table.
 ```
+
+## 2026-12-29 — Planning, receiving, and office transfer
+
+Run these commands in Windows Command Prompt from the root of the rough GitHub checkout. The office folders under `D:\AGRICO` should already have the December 24 application updates.
+
+```cmd
+git pull --ff-only origin main
+AGRICO\Apply-AGRINXT-To-Office.cmd check "D:\AGRICO" 2026-12-29-agrico-planning
+AGRICO\Apply-AGRINXT-To-Office.cmd apply "D:\AGRICO" 2026-12-29-agrico-planning
+```
+
+Check previews the source patches. Apply repeats preflight, backs up the original files, and updates the two office working folders. If check reports a conflict, compare the reported file with the office copy before proceeding.
+
+- **Planning (AGSM001).** Download the updated sample. Each block starts with Route, Truck Size (MT), Day/Night (`D` or `N`), and Dispatch Date. Use the RM button per FG row. The workbook supplies the required weight in whole kilograms. Each allocation reduces stock available to later FG rows, including across dispatch blocks and sheets. `TCT_RM_QTY` stores metric tonnes to three decimals.
+- **Oracle save.** One `SCH_SEQ` ID and timestamp cover both staging tables. The API calls `AGRIDBA.A1AEB003(plant, scheduleId, LS_OUT_FLAG)` after both inserts. It uses the existing `Y` or `Y-<message>` success convention and sends the dispatch email after commit. A live Oracle test is needed to verify the procedure's publication and stock reservation behavior.
+- **Receive Raw Material (AGSM003).** The grid and download follow the supplied column order. Received lists `VF` records. Fill in the `STATUS_DESC`, `MATERIAL_DESC`, and `PLANT_NAME` SQL expressions in `AGSM003ReceivingQuery.ts` when those lookups are ready.
+- **Navigation.** Plan Confirmation is under Operations & Dispatch. Inventory and Production use AGSM004 and AGSM005 for screen authorization. AGSM006–AGSM009 are placeholders.

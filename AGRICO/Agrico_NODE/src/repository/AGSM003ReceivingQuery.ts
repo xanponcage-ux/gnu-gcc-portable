@@ -20,11 +20,15 @@ export interface ReceivingRow {
 }
 
 export const getReceivingCoils = async (filters: ReceivingFilters) => {
-  // V_* names are the existing Agrico synonyms, not database views.
-  let sql =
-    filters.view === "received"
-      ? "SELECT * FROM V_INPUT_COIL_AG WHERE  EIC_CD_EPA = :Plant"
-      : "SELECT * FROM V_INPUT_COIL_INT_AG WHERE EIC_READ_FLAG = 'N' AND EIC_CD_EPA = :Plant";
+  const received = filters.view === "received";
+  const source = received ? "V_INPUT_COIL_AG" : "V_INPUT_COIL_INT_AG";
+  const statusFilter = received ? "EIC_CD_STATUS = 'VF'" : "EIC_READ_FLAG = 'N'";
+  let sql = `SELECT coils.*,
+                    CAST(NULL AS VARCHAR2(100)) AS STATUS_DESC,
+                    CAST(NULL AS VARCHAR2(40)) AS MATERIAL_DESC,
+                    CAST(NULL AS VARCHAR2(100)) AS PLANT_NAME
+               FROM ${source} coils
+              WHERE EIC_CD_EPA = :Plant AND ${statusFilter}`;
   const binds: any = { Plant: filters.Plant };
   if (filters.invoiceDate) {
     sql +=
@@ -44,7 +48,7 @@ export const getReceivingCoils = async (filters: ReceivingFilters) => {
     binds.coilId = filters.coilId;
   }
   sql +=
-    filters.view === "received"
+    received
       ? " ORDER BY EIC_DT_INVOICE, EIC_ID_COIL"
       : " ORDER BY EIC_DT_INVOICE, EIC_ID_MESSAGE";
   return query.executeQuery(sql, binds);

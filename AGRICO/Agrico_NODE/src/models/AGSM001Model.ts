@@ -6,6 +6,10 @@ export default class AGSM001 {
     return repository.getScheduleDefaults();
   }
 
+  getRawMaterials() {
+    return repository.getRawMaterials();
+  }
+
   saveSchedule(upload: ScheduleUpload, userId: string) {
     return repository.saveSchedule(upload, userId);
   }
