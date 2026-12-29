@@ -39,8 +39,8 @@ function CurrentWeek() {
     //{     
     weeknum = Math.floor((daynum + day - 1) / 7) + 1;
     if (weeknum > 52) {
-      nYear = new Date(new Date().getFullYear() + 1, 0, 1);
-      nday = nYear.getDay() - dowOffset;
+      var nYear = new Date(new Date().getFullYear() + 1, 0, 1);
+      var nday = nYear.getDay() - dowOffset;
       nday = nday >= 0 ? nday : nday + 7;
       /*if the next year starts before the middle of
             the week, it is week #1 of that year*/

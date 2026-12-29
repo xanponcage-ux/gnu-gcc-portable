@@ -10,7 +10,12 @@ import oracledb from "oracledb";
 var CryptoJS = require("crypto-js");
 import transporter from "../mailler";
 
-import { closePool, sessionId as generateSession, startSession, webClient } from "./agricoSession";
+import {
+  closePool,
+  sessionId as generateSession,
+  startSession,
+  webClient,
+} from "./agricoSession";
 import { agricoErrorMessage } from "../utils/agricoErrorMessage";
 export { getNewToken, logout } from "./agricoSession";
 
@@ -87,8 +92,12 @@ function openPool(user: string, password: string, id: string) {
   setValue("user", user + "_" + id);
   // poolMin=1 checks credentials without an extra standalone password attempt.
   return oracledb.createPool({
-    user, password, connectString: env.dbUri as string,
-    poolMin: 1, poolMax: 10, poolAlias: user + "_" + id,
+    user,
+    password,
+    connectString: env.dbUri as string,
+    poolMin: 1,
+    poolMax: 10,
+    poolAlias: user + "_" + id,
   });
 }
 
@@ -105,7 +114,10 @@ export const login = async (req: Request, res: Response) => {
     const username = decrypted.username;
     const password = decrypted.password;
     if (!username || !password || !/^\d{6}$/.test(String(decrypted.passcode))) {
-      return res.json({ status: false, Err: "Enter your username, password and six-digit passcode." });
+      return res.json({
+        status: false,
+        Err: "Enter your username, password and six-digit passcode.",
+      });
     }
     pending = await openPool(username, password, sessionId);
     let passcodeDetails = await UserModel.prototype.getPasscode(
@@ -113,7 +125,8 @@ export const login = async (req: Request, res: Response) => {
       "USR_PCODE_NEW_FL, AGRIDBA.F_PASS_DECRYPT(USR_PASSCODE)"
     );
     passcodeDetails.rows = passcodeDetails.rows?.[0];
-    if (!passcodeDetails.rows) return res.json({ status: false, Err: "User not found" });
+    if (!passcodeDetails.rows)
+      return res.json({ status: false, Err: "User not found" });
     if (passcodeDetails.rows[0] !== "N") {
       if (
         passcodeDetails.rows[1]?.toString() !== decrypted.passcode?.toString()
@@ -155,15 +168,31 @@ export const login = async (req: Request, res: Response) => {
     }
 
     const results = await UserModel.prototype.getUserById(username);
-    if (!results?.rows?.length) return res.json({ status: false, Err: "User not found" });
-    const response = startSession(req, res, username, sessionId, pending, results);
+    if (!results?.rows?.length)
+      return res.json({ status: false, Err: "User not found" });
+    const response = startSession(
+      req,
+      res,
+      username,
+      sessionId,
+      pending,
+      results
+    );
     pending = undefined;
     return response;
   } catch (error: any) {
-    console.error("Agrico sign-in", { worker: process.pid, code: error?.errorNum || error?.code || "failed" });
-    const databaseError = error?.errorNum || /^ORA-\d{5}/.test(error?.name || "");
-    return res.json({ status: false, Err: databaseError
-      ? agricoErrorMessage(error, "Sign-in failed.") : "Unable to sign in. Please contact support." });
+    console.error("Agrico sign-in", {
+      worker: process.pid,
+      code: error?.errorNum || error?.code || "failed",
+    });
+    const databaseError =
+      error?.errorNum || /^ORA-\d{5}/.test(error?.name || "");
+    return res.json({
+      status: false,
+      Err: databaseError
+        ? agricoErrorMessage(error, "Sign-in failed.")
+        : "Unable to sign in. Please contact support.",
+    });
   } finally {
     await closePool(pending);
   }
@@ -191,7 +220,8 @@ export const genaratePasscode = async (req: any, res: Response) => {
       CryptoJS.enc.Utf8
     );
     const separator = decrypted.indexOf(":");
-    if (separator <= 0) return res.json({ status: false, Err: "Missing credentials." });
+    if (separator <= 0)
+      return res.json({ status: false, Err: "Missing credentials." });
     const username = decrypted.slice(0, separator);
     const password = decrypted.slice(separator + 1);
     pending = await openPool(username, password, sessionId);
@@ -200,7 +230,8 @@ export const genaratePasscode = async (req: any, res: Response) => {
       "USR_PCODE_NEW_FL, AGRIDBA.F_PASS_DECRYPT(USR_PASSCODE), USR_MAILID"
     );
     passcodeDetails = passcodeDetails.rows?.[0];
-    if (!passcodeDetails) return res.json({ status: false, Err: "User not found" });
+    if (!passcodeDetails)
+      return res.json({ status: false, Err: "User not found" });
     if (req.body.isForgot) {
       if (
         !passcodeDetails[2]
@@ -245,9 +276,7 @@ export const genaratePasscode = async (req: any, res: Response) => {
             status: false,
             Err: "NP-New passcode Required!",
           });
-        } else if (
-          !/^\d{6}$/.test(String(req.body.newPasscode))
-        ) {
+        } else if (!/^\d{6}$/.test(String(req.body.newPasscode))) {
           return res.status(200).json({
             status: false,
             Err: "New Passcode Error",
@@ -267,7 +296,10 @@ export const genaratePasscode = async (req: any, res: Response) => {
       }
     }
   } catch (error: any) {
-    return res.json({ status: false, Err: agricoErrorMessage(error, "Could not generate passcode.") });
+    return res.json({
+      status: false,
+      Err: agricoErrorMessage(error, "Could not generate passcode."),
+    });
   } finally {
     await closePool(pending);
   }
@@ -316,8 +348,14 @@ export const resetPassword = async (req: any, res: Response) => {
             key
           ).toString();
           var WHITELISTURL: any = env.whitelistdUrl;
-          const origin = WHITELISTURL?.[0]?.length > 10 ? WHITELISTURL[0] : "http://localhost:3000";
-          const resetUrl = origin + "/AGRICOMES/#/resetPassword/" + encodeURIComponent(ciphertext);
+          const origin =
+            WHITELISTURL?.[0]?.length > 10
+              ? WHITELISTURL[0]
+              : "http://localhost:3000";
+          const resetUrl =
+            origin +
+            "/AGRICOMES/#/resetPassword/" +
+            encodeURIComponent(ciphertext);
           const mailOptions = {
             from: "epaissupport@tatasteel.com", // sender address
             to: emailDetails[0], // list of receivers
@@ -381,9 +419,10 @@ export const resetPassword = async (req: any, res: Response) => {
 export const screenAuth = async (req: Request, res: Response) => {
   try {
     const user = webClient(req) ? req.user : req.body.user;
-    const permission = (code: string, access: string) => webClient(req)
-      ? { payload: { PS_AUTH_DML: code, LS_READ_WRITE_FLAG: access } }
-      : encryptUserInfo(code, access);
+    const permission = (code: string, access: string) =>
+      webClient(req)
+        ? { payload: { PS_AUTH_DML: code, LS_READ_WRITE_FLAG: access } }
+        : encryptUserInfo(code, access);
     var page = req.body.page;
     var plantCd = req.body.plantCd;
 
@@ -405,7 +444,12 @@ export const screenAuth = async (req: Request, res: Response) => {
     }
     return res.json(permission("Z", ""));
   } catch (error) {
-    return res.status(400).json({ message: agricoErrorMessage(error, "Could not check screen access.") });
+    console.log(error);
+    return res
+      .status(400)
+      .json({
+        message: agricoErrorMessage(error, "Could not check screen access."),
+      });
   }
 };
 

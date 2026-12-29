@@ -8,7 +8,7 @@
     "serve": "nodemon src/agrinxtserver.ts",
     "dev": "ts-node-dev --respawn --transpile-only src/agrinxtserver.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc"  
+    "build": "tsc"
   },
   "repository": {
     "type": "git",
@@ -33,7 +33,7 @@
     "moment": "^2.29.1",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.4",
-    "oracledb": "^5.3.0",
+    "oracledb": "26.2.0",
     "passport": "^0.4.1",
     "passport-http-bearer": "^1.0.1",
     "passport-local": "^1.0.0",
